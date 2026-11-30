@@ -473,26 +473,50 @@ function createAcceptedMotionController(getMotion) {
     }
     const GLYPHS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     const t0=performance.now(),T=LED_TILE;
+    // The counter does not move during the flip, so its box is read once instead of once per
+    // frame — an offsetWidth after a mask write is a forced synchronous layout.
+    const w=counter.offsetWidth,h=counter.offsetHeight;
+    // Re-writing a mask re-rasterizes it. Most frames change only one of the three layers, and
+    // through the 43–84 % stretch the radius is constant, so identical writes are skipped.
+    const painted={old:'',counter:'',edge:''};
+    const stamp=value=>Math.round(value*10)/10;
     const draw=()=>{
       if(current.ended){clear();return;}
-      const k=(performance.now()-t0)/duration,w=counter.offsetWidth,h=counter.offsetHeight,wipe=ledLerp(0,w,(k-.11)/.32);
-      if(k<.43)setLedMask(old,[[ledDots(ledLerp(LED_FULL,LED_DOT,k/.14)),`${T}px ${T}px`,'repeat'],[`linear-gradient(to right, transparent ${wipe}px, #000 ${wipe}px)`,'100% 100%','no-repeat']]);
-      else old.style.visibility='hidden';
+      const k=(performance.now()-t0)/duration,wipe=ledLerp(0,w,(k-.11)/.32);
+      if(k<.43){
+        const radius=ledLerp(LED_FULL,LED_DOT,k/.14),key=stamp(radius)+'|'+stamp(wipe);
+        if(painted.old!==key){
+          painted.old=key;
+          setLedMask(old,[[ledDots(radius),`${T}px ${T}px`,'repeat'],[`linear-gradient(to right, transparent ${wipe}px, #000 ${wipe}px)`,'100% 100%','no-repeat']]);
+        }
+      }else old.style.visibility='hidden';
       scan.style.transform=`translateX(${wipe}px)`;scan.style.opacity=k>.09&&k<.45?'1':'0';
       if(k>=1){clear();return;}
       tick++;
-      // Once a line has fully locked it goes back to one text node: per-letter spans round their
-      // sub-pixel positions slightly differently, which would show as a flicker at the hand-back.
       for(const d of decoders)if(!d.done&&k>=d.from+d.span){d.el.textContent=d.text;d.done=true;}
-      for(const {from,span,cells,done} of decoders)if(!done)cells.forEach(({cell,ch},i)=>{
-        const lock=from+(cells.length>1?i/(cells.length-1):0)*span;
-        if(k<lock-.08)cell.style.visibility='hidden';
-        else if(k<lock&&ch.trim()){cell.style.visibility='';if(tick%2===0||cell.textContent===ch)cell.textContent=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];}
-        else{cell.style.visibility='';cell.textContent=ch;}
+      // Letters wait in cipher, then lock one by one. A frame now writes a handful of glyphs
+      // instead of rewriting every unresolved character, and visibility is only touched on change.
+      for(const {from,span,cells,done} of decoders)if(!done)cells.forEach((entry,i)=>{
+        const {cell,ch}=entry,lock=from+(cells.length>1?i/(cells.length-1):0)*span,visible=k>=lock-.08;
+        if(entry.hidden!==!visible){entry.hidden=!visible;cell.style.visibility=visible?'':'hidden';}
+        if(!visible)return;
+        if(k<lock&&ch.trim()){
+          if(tick>=(entry.next??0)){entry.next=tick+2+(i%4);cell.textContent=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];}
+        }else if(!entry.locked||cell.textContent!==ch){entry.locked=true;cell.textContent=ch;}
       });
       const row=k<.43?0:Math.floor(ledLerp(0,h+T,(k-.43)/.41)/T)*T,r=k<.84?LED_DOT:ledLerp(LED_DOT,LED_FULL,(k-.84)/.16);
-      setLedMask(counter,[[ledDots(r),`${T}px ${T}px`,'repeat'],[`linear-gradient(to bottom, #000 ${row}px, transparent ${row}px)`,'100% 100%','no-repeat']]);
-      if(k>=.43&&k<.9){edge.style.visibility='';setLedMask(edge,[[ledDots(LED_DOT),`${T}px ${T}px`,'repeat'],[`linear-gradient(to bottom, transparent ${row-T*2}px, #000 ${row-T*2}px, #000 ${row}px, transparent ${row}px)`,'100% 100%','no-repeat']]);}
+      const counterKey=stamp(r)+'|'+row;
+      if(painted.counter!==counterKey){
+        painted.counter=counterKey;
+        setLedMask(counter,[[ledDots(r),`${T}px ${T}px`,'repeat'],[`linear-gradient(to bottom, #000 ${row}px, transparent ${row}px)`,'100% 100%','no-repeat']]);
+      }
+      if(k>=.43&&k<.9){
+        edge.style.visibility='';
+        if(painted.edge!==String(row)){
+          painted.edge=String(row);
+          setLedMask(edge,[[ledDots(LED_DOT),`${T}px ${T}px`,'repeat'],[`linear-gradient(to bottom, transparent ${row-T*2}px, #000 ${row-T*2}px, #000 ${row}px, transparent ${row}px)`,'100% 100%','no-repeat']]);
+        }
+      }
       else edge.style.visibility='hidden';
       frame=requestAnimationFrame(draw);
     };

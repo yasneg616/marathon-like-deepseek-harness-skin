@@ -39,7 +39,9 @@ function createTokenActivityStore(ctx) {
   ctx.effect(() => {
     window.addEventListener('storage', onStorage); document.addEventListener('visibilitychange', onVisible);
     const disconnect = ctx.connection?.generation?.subscribe(onVisible);
-    if (ctx.connection?.rpc?.call) { read(); timer = setInterval(read, 15000); }
+    // The daily counter is a calendar, not a live meter: five minutes is enough for the HUD and
+    // keeps the session-log rescan off the host while a turn is streaming.
+    if (ctx.connection?.rpc?.call) { read(); timer = setInterval(read, 300000); }
     else publish({ status: 'unavailable' });
     return () => { disposed = true; if (timer !== undefined) clearInterval(timer); controller?.abort(); disconnect?.(); listeners.clear(); window.removeEventListener('storage', onStorage); document.removeEventListener('visibilitychange', onVisible); };
   }, `${ID}: daily token activity`);

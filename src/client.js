@@ -253,9 +253,10 @@ window.__ModuleLoader__.load({
         // Host stylesheets are injected lazily, one per module, as bundles load. The skin holds
         // the paint back until every module it was authored against has appeared, so a late
         // bundle only ever adds to a correct picture; an incomplete one is never shown.
-        // A sweep is coalesced to one animation frame, and only <style> insertions count, so
-        // token streaming (text nodes and elements) never reaches the rewrite path.
-        let sweep = 0;
+        // A sweep is coalesced to one animation frame, and a rewrite re-parses the whole injected
+        // stylesheet, so a burst of late bundles is throttled to one rewrite per second. The
+        // settle timer below covers the case where the last insertion lands inside that window.
+        let sweep = 0, lastSweep = -Infinity;
         const hostStyle = node => node?.nodeType === 1 && node.tagName === 'STYLE' && node !== style;
         const observer = new MutationObserver(records => {
           if (sweep) return;
@@ -266,11 +267,14 @@ window.__ModuleLoader__.load({
               .some(node => hostStyle(node) || [...node.querySelectorAll?.('style') || []].some(hostStyle));
           });
           if (!relevant) return;
-          sweep = requestAnimationFrame(() => { sweep = 0; refreshStyles(); });
+          if (Date.now() - lastSweep < 1000) return;
+          sweep = requestAnimationFrame(() => { sweep = 0; lastSweep = Date.now(); refreshStyles(); });
         });
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+        // characterData is not watched: token streaming rewrites text nodes several times a second
+        // and never inserts a stylesheet, so those records were pure observer traffic.
+        observer.observe(document.head, { childList: true, subtree: true });
         // Some bundles append their stylesheet to <body> instead of <head>.
-        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+        observer.observe(document.body, { childList: true, subtree: true });
         // A missing structural module must not leave the initial stylesheet blank indefinitely.
         // Explicitly retry once after the bounded four-second grace period.
         const settleTimer = setTimeout(refreshStyles, 4100);
@@ -376,6 +380,6 @@ window.__ModuleLoader__.load({
       installModelControls(ctx, useAppearance);
     }
 
-    return { inject: ['slots', 'locale', 'theme', 'layout', 'uiWorkspace', 'connection'], apply, syncCaptionProbe, createDotMotion, dotRateLevel, tokenOverrides, workspaceContext, formatWorkspaceIndex, normalizePalettes, normalizeCanvas, resolveMode, makeScheme, contrast, DEFAULT_PALETTES, PALETTE_PRESETS, modelControlSnapshot, effortSelection, modelPopoverPlacement, effortVisual, selectionIdentity, createMaxEpisode, acceptedDuration, ACCEPTED_MOTION, rankWorkspaces, moveInOrder, workspaceNumbers, markWorkspaceReorder, migrateIdentity, MARATHON_EGGS, MARATHON_FINALE, MARATHON_SEQUENCE, MARATHON_SEQUENCE_WINDOW, MARATHON_THEME, MARATHON_PREF, MARATHON_SCENES, normalizeMarathonText, matchMarathonKeyword, normalizeMarathonState, advanceMarathonSequence, createMarathonGate, createMarathonStore, recordMarathonTrigger, installMarathonProtocol, workspaceActivity, createStatusRelay };
+    return { inject: ['slots', 'locale', 'theme', 'layout', 'uiWorkspace', 'connection'], apply, syncCaptionProbe, createDotMotion, dotRateLevel, tokenOverrides, workspaceContext, formatWorkspaceIndex, normalizePalettes, normalizeCanvas, resolveMode, makeScheme, contrast, DEFAULT_PALETTES, PALETTE_PRESETS, installModelControls, modelControlSnapshot, effortSelection, modelPopoverPlacement, effortVisual, selectionIdentity, createMaxEpisode, acceptedDuration, ACCEPTED_MOTION, rankWorkspaces, moveInOrder, workspaceNumbers, markWorkspaceReorder, migrateIdentity, MARATHON_EGGS, MARATHON_FINALE, MARATHON_SEQUENCE, MARATHON_SEQUENCE_WINDOW, MARATHON_THEME, MARATHON_PREF, MARATHON_SCENES, normalizeMarathonText, matchMarathonKeyword, normalizeMarathonState, advanceMarathonSequence, createMarathonGate, createMarathonStore, recordMarathonTrigger, installMarathonProtocol, workspaceActivity, createStatusRelay };
   }
 });
