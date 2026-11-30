@@ -7,12 +7,34 @@
 // Motion 'full' runs both, 'quiet' keeps the meter only, 'off' (or reduced motion) runs nothing.
 // Frames are requested only while some dot is still lit.
 const DOT_PITCH=14,DOT_OFFSET=6,DOT_SIZE=2,GRID_CROSS=56,GRID_FIRST=20;
+const dotAt=i=>i*DOT_PITCH+DOT_OFFSET;
 const RATE_COLS=24,RATE_ROWS=5,RATE_PITCH=3,RATE_TICK=90;
 // Characters per second mapped onto the meter's five rows (log scale: a trickle still shows).
 function dotRateLevel(charsPerSecond){return Math.max(0,Math.min(1,Math.log10(1+Math.max(0,charsPerSecond))/Math.log10(1+600)));}
 function dotStageRoot(){return document.querySelector('[data-phase]:has([data-composer-card])');}
 function runningSessions(snapshot){let n=0;for(const status of snapshot?.values?.()??[])if(status?.running===true)n++;return n;}
 
+// The ring lights the cells whose distance falls in (r − band, r + .35 band). Each row resolves
+// the x span that can hold the annulus, so the loop visits the ring instead of the whole grid and
+// only hits pay for a square root. Exported for the numeric-equivalence test.
+function dotRingEnergy(energy,cols,rows,wave,r,band,fade){
+  const outer=r+band*.35,inner=r-band;
+  if(outer<=0)return;
+  const outer2=outer*outer,inner2=inner>0?inner*inner:0;
+  for(let y=0;y<rows;y++){
+    const dy=dotAt(y)-wave.y,dy2=dy*dy;
+    if(dy2>=outer2)continue;
+    const xOut=Math.sqrt(outer2-dy2);
+    const x0=Math.max(0,Math.ceil((wave.x-xOut-DOT_OFFSET)/DOT_PITCH));
+    const x1=Math.min(cols-1,Math.floor((wave.x+xOut-DOT_OFFSET)/DOT_PITCH));
+    for(let x=x0;x<=x1;x++){
+      const d2=(dotAt(x)-wave.x)**2+dy2;
+      if(d2<=inner2||d2>=outer2)continue;
+      const d=Math.sqrt(d2)-r,k=y*cols+x,v=(1-Math.abs(d)/band)*fade;
+      if(v>energy[k])energy[k]=v;
+    }
+  }
+}
 function createDotMotion({getMotion,statusSource}){
   // Without a canvas, observers or frames (a test sandbox, an old host) the skin still loads; the
   // dots simply stay off.
@@ -90,23 +112,7 @@ function createDotMotion({getMotion,statusSource}){
       const w=waves[i],t=(now-w.t0)/1000;
       if(w.kind==='ring'){
         const r=t*900,band=46;if(r>Math.hypot(fw,fh)){waves.splice(i,1);continue;}
-        // Same annulus as the hypot version, priced without a square root per dot: the ring is
-        // dist ∈ (r − band, r + .35 band), so each row resolves the x range it can touch and the
-        // remaining dots are rejected on squared distance. Only hits pay for the root.
-        const fade=1-t*.45,outer=r+band*.35,inner=r-band;
-        if(outer<=0){continue;}
-        const outer2=outer*outer,inner2=inner>0?inner*inner:0;
-        for(let y=0;y<rows;y++){
-          const dy=at(y)-w.y,dy2=dy*dy;
-          if(dy2>=outer2)continue;
-          const xOut=Math.sqrt(outer2-dy2),xIn=inner>0?Math.sqrt(Math.max(0,inner2-dy2)):0;
-          const x0=Math.max(0,Math.ceil((w.x-xOut-DOT_OFFSET)/DOT_PITCH)),x1=Math.min(cols-1,Math.floor((w.x+xOut-DOT_OFFSET)/DOT_PITCH));
-          for(let x=x0;x<=x1;x++){
-            const d2=(at(x)-w.x)**2+dy2;if(d2<=inner2||d2>=outer2)continue;
-            const d=Math.sqrt(d2)-r,k=y*cols+x,v=(1-Math.abs(d)/band)*fade;
-            if(v>energy[k])energy[k]=v;
-          }
-        }
+        dotRingEnergy(energy,cols,rows,w,r,band,1-t*.45);
       }else{
         const yPos=t*1100-40;if(yPos>fh+40){waves.splice(i,1);continue;}
         for(let y=0;y<rows;y++){const d=Math.abs(at(y)-yPos);if(d<34)for(let x=0;x<cols;x++){const k=y*cols+x;energy[k]=Math.max(energy[k],(1-d/34)*(x%4===0?1:.7));}}
