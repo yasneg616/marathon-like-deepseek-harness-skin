@@ -1,0 +1,143 @@
+/* ──────────────────────────────────────────────────────────────────────────────────────────
+   question-acid — the DSH question panel, drawn in the Marathon / Industrial Acid language.
+   Owned by this skin: it lives in its own source file (not inline in client.js) so the panel
+   can be tuned without touching the shell. build.cjs concatenates it last, so it wins ties.
+   Every rule is gated on html[data-industrial-acid], so the panel keeps the host's own styling
+   while the skin is off.
+   Matched only through stable hooks: [data-question-key], [data-option-row], [data-option-line],
+   [role], aria-checked, plus the host's CSS-module *suffixes* (`_card`, `_number`, `_checkbox`).
+   No `Prefix_local` token appears here, so the skin's module-hash rewrite leaves this file alone
+   and a DSH build change cannot silently point these rules at the wrong component.
+   ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+html[data-industrial-acid] [data-question-key]{
+  --dsw-radius-xl:0px;
+  --dsw-radius-lg:0px;
+  --dsw-radius-md:0px;
+  --dsw-radius-sm:0px;
+  --dsw-radius-xs:0px;
+  --dsw-elevation-panel:none;
+  --dsw-alias-border-l2:var(--acid-rule);
+  --dsw-alias-interactive-bg-hover:transparent;
+}
+
+/* ── the slab ─────────────────────────────────────────────────────────────────────────────── */
+html[data-industrial-acid] [data-question-key] > section,
+html[data-industrial-acid] [data-question-key] > [class*="_card"],
+html[data-industrial-acid] [data-question-key] > div{
+  border:1px solid var(--acid-rule);
+  border-radius:0;
+  box-shadow:6px 6px 0 rgb(0 0 0 / .38);
+  font-family:var(--acid-mono,'Cascadia Code',Consolas,monospace);
+}
+
+/* ── header: the eyebrow and the title read like a masthead ──────────────────────────────── */
+html[data-industrial-acid] [data-question-key] header{
+  border-bottom:1px solid var(--acid-rule);
+}
+html[data-industrial-acid] [data-question-key] header > div:first-child > div:first-child{
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  font-family:var(--acid-mono,'Cascadia Code',Consolas,monospace);
+  font-size:10px;
+  color:var(--acid-ws-context,var(--acid-lime));
+}
+html[data-industrial-acid] [data-question-key] header h2{
+  font-family:var(--acid-mono,'Cascadia Code',Consolas,monospace);
+  font-weight:700;
+  letter-spacing:.035em;
+}
+
+/* ── options: framed rows, framed number, inverted selection ─────────────────────────────── */
+/* accepted-motion prepends a full-size overlay span (.acid-fx) into every button, so that
+   overlay — not the number — is the button's first span. Matching it with span:first-child
+   painted background:var(--acid-ws-context-fore) across the whole checked row and left only
+   the row's 1px accent border behind. Key off the host's own classes instead. */
+html[data-industrial-acid] [data-question-key] [data-option-row]{
+  border:1px solid var(--acid-rule);
+  border-radius:0;
+  transition:none;
+}
+html[data-industrial-acid] [data-question-key] [data-option-row]:hover{
+  background:color-mix(in srgb, var(--acid-ws-context,var(--acid-lime)) 12%, transparent);
+  border-color:color-mix(in srgb, var(--acid-ws-context,var(--acid-lime)) 38%, transparent);
+}
+html[data-industrial-acid] [data-question-key] [data-option-row]:has([aria-checked="true"]){
+  background:var(--acid-ws-context,var(--acid-lime));
+  border-color:var(--acid-ws-context,var(--acid-lime));
+  color:var(--acid-ws-context-fore,var(--acid-ink));
+  box-shadow:inset 4px 0 0 var(--acid-ws-context-fore,var(--acid-ink));
+}
+html[data-industrial-acid] [data-question-key] [data-option-row]:has([aria-checked="true"])::after{
+  content:'';
+  position:absolute;
+  top:0;
+  right:0;
+  border-top:9px solid var(--acid-ws-context-fore,var(--acid-ink));
+  border-left:9px solid transparent;
+}
+html[data-industrial-acid] [data-question-key] [aria-checked="true"]{
+  --dsw-alias-label-primary:var(--acid-ws-context-fore,var(--acid-ink));
+  --dsw-alias-label-primary-foreground:var(--acid-ws-context,var(--acid-lime));
+  --dsw-alias-label-secondary:var(--acid-ws-context-fore,var(--acid-ink));
+  --dsw-alias-label-tertiary:var(--acid-ws-context-fore,var(--acid-ink));
+  --dsw-alias-label-caption:var(--acid-ws-context-fore,var(--acid-ink));
+  --dsw-alias-label-secondary-dimmed:var(--acid-ws-context-fore,var(--acid-ink));
+  color:var(--acid-ws-context-fore,var(--acid-ink));
+}
+
+/* the leading cell: numbered box for single select, square box for multi select */
+html[data-industrial-acid] [data-question-key] [data-option-row] [class*="_number"],
+html[data-industrial-acid] [data-question-key] [class*="_checkbox"]::before{
+  border:1px solid var(--acid-rule);
+  border-radius:0;
+  background:transparent;
+  color:var(--acid-ws-context,var(--acid-lime));
+  font-family:var(--acid-mono,'Cascadia Code',Consolas,monospace);
+  font-weight:700;
+  font-size:11px;
+}
+html[data-industrial-acid] [data-question-key] [data-option-row]:has([aria-checked="true"]) [class*="_number"],
+html[data-industrial-acid] [data-question-key] [data-option-row]:has([aria-checked="true"]) [class*="_checkbox"]::before{
+  background:var(--acid-ws-context-fore,var(--acid-ink));
+  border-color:var(--acid-ws-context-fore,var(--acid-ink));
+  color:var(--acid-ws-context,var(--acid-lime));
+}
+html[data-industrial-acid] [data-question-key] [class*="_checkbox"]::before{
+  width:15px;
+  height:15px;
+}
+/* the tick is a 12px outline icon inside the 14px square; at this size its stroke reads a
+   touch thin, so a zero-offset shadow dilates the glyph without changing its geometry */
+html[data-industrial-acid] [data-question-key] [class*="_checkbox"] > svg{
+  filter:drop-shadow(0 0 .5px currentColor);
+}
+
+/* the recommended badge loses its pill */
+html[data-industrial-acid] [data-question-key] [data-option-line] > :nth-child(2){
+  border:1px solid currentColor;
+  border-radius:0;
+  padding:0 4px;
+  font-family:var(--acid-mono,'Cascadia Code',Consolas,monospace);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+
+/* ── controls ────────────────────────────────────────────────────────────────────────────── */
+html[data-industrial-acid] [data-question-key] button{
+  border-radius:0;
+}
+html[data-industrial-acid] [data-question-key] button:focus-visible,
+html[data-industrial-acid] [data-question-key] [role="radio"]:focus-visible,
+html[data-industrial-acid] [data-question-key] [role="checkbox"]:focus-visible{
+  outline:2px solid var(--acid-ws-context,var(--acid-lime));
+  outline-offset:2px;
+}
+html[data-industrial-acid] [data-question-key] footer{
+  border-top:1px solid var(--acid-rule);
+}
+html[data-industrial-acid] [data-question-key] footer button{
+  font-family:var(--acid-mono,'Cascadia Code',Consolas,monospace);
+  letter-spacing:.06em;
+}
