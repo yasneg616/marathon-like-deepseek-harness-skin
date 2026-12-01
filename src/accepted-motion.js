@@ -374,12 +374,18 @@ function createAcceptedMotionController(getMotion) {
     statuses.set(node,{text,run:current});
   }
   function panelKind(node) { return node.matches(moduleSelector('.haSm5q_details'))?'trace':node.matches(moduleSelector('.acid-dialog,.AnXs9G_panel,dialog'))?'dialog':'menu'; }
+  // One traversal per call: the button and composer selector lists are joined, so a large added
+  // subtree is walked once instead of twice. The exclusion test runs on the root only — a subtree
+  // that belongs to one of our own layers is marked at its top, so re-checking every descendant
+  // would only add a `closest()` walk up the tree per node.
   function prepare(root) {
+    if(!root||root.nodeType!==1)return;
     if(excluded(root))return;
-    if(root instanceof Element&&root.matches('button'))decorateButton(root);
-    for(const button of root.querySelectorAll?.('button')||[])decorateButton(button);
-    if(root instanceof Element&&root.matches(composerSelector()))decorateComposer(root);
-    for(const composer of root.querySelectorAll?.(composerSelector())||[])decorateComposer(composer);
+    if(root.matches('button'))decorateButton(root);
+    if(root.matches(composerSelector()))decorateComposer(root);
+    for(const node of root.querySelectorAll('button,'+composerSelector())){
+      if(node.localName==='button')decorateButton(node);else decorateComposer(node);
+    }
   }
   function scanPanels() {
     scanShellSurfaces();
@@ -544,8 +550,20 @@ function createAcceptedMotionController(getMotion) {
   prepare(document);scanPanels();
   // Scan in the mutation callback. The callback already sees the DOM after the records, and a
   // panel is found by a document query, not by how deep or how far along it sits in the added tree.
+  // Decoration stays synchronous (it must land before the frame is painted) but is deduplicated: a
+  // batch is collapsed to its outermost nodes, because a node inside another added node is already
+  // covered by that node's own query. Streaming a long answer used to scan the same subtree once
+  // per record, which is what made `prepare` the most expensive function in a recorded session
+  // (37.7 s of JavaScript time).
   const observer=new MutationObserver(records=>{
-    for(const record of records)for(const node of record.addedNodes||[])if(node.nodeType===1)prepare(node);
+    const added=[];
+    for(const record of records)for(const node of record.addedNodes||[]){
+      if(node.nodeType!==1)continue;
+      let covered=false;
+      for(const other of added)if(other.contains(node)){covered=true;break;}
+      if(!covered)added.push(node);
+    }
+    for(const node of added)if(node.isConnected)prepare(node);
     scanPanels();
   });
   observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['open','hidden','aria-expanded','aria-selected','aria-hidden','class','data-state','data-sidebar-collapsed','data-sidebar-right-open','data-sidebar-right-panel']});
