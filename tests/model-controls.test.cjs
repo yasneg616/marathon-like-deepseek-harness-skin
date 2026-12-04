@@ -39,3 +39,17 @@ test('popover remains within the usable viewport on a narrow, short window', () 
   assert.equal(position.width,296);assert.ok(position.left>=12);assert.ok(position.left+position.width<=308);
   assert.ok(position.top>=136);assert.ok(position.top+position.maxHeight<=600);
 });
+test('the model slot declares the options child slot so plugin rows keep an outlet', () => {
+  // The host only hands a component its renderSlot when the registration declares that child
+  // slot. Without the declaration, plugins bound to conversation.input.model.options (the
+  // agent-team switch, for instance) register successfully but never render.
+  const registered = [];
+  const scope = { slots: {
+    inject: (_name, factory) => factory(),
+    register: (options, Component) => { registered.push({ options, Component }); return () => {}; }
+  } };
+  api.installModelControls({ inject: (_deps, factory) => factory(scope) }, () => ({}));
+  assert.equal(registered.length, 1);
+  assert.equal(registered[0].options.name, 'conversation.input.model');
+  assert.deepEqual(normalize(registered[0].options.children), { 'conversation.input.model.options': { kind: 'list', scope: 'session' } });
+});
