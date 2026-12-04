@@ -57,10 +57,32 @@ const MARK_FAMILIES=Object.freeze(['totem','registration','data','hazard']);
 function markSeed(id){let hash=2166136261;for(const ch of String(id))hash=Math.imul(hash^ch.charCodeAt(0),16777619);return hash>>>0;}
 function markRandom(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function markFamily(slot){const n=Number.isInteger(slot)&&slot>=0?slot:0;return MARK_FAMILIES[(n+Math.floor(n/4))%MARK_FAMILIES.length];}
-function workspaceMarks(ids,numbers){
+// The mark is generated from the workspace id, so "this icon does not feel right" can never be
+// fixed by anything the user does. These candidates are the same generators at fixed seeds:
+// the library is code, not artwork, and a pick simply overrides the hash.
+const MARK_CANDIDATE_SEEDS=Object.freeze([7,19,31,47,71,97,131,173]);
+const MARK_CANDIDATES=Object.freeze(MARK_FAMILIES.flatMap(family=>MARK_CANDIDATE_SEEDS.map(seed=>
+  Object.freeze({id:`${family}:${seed}`,family,seed}))));
+const MARK_CANDIDATE_BY_ID=new Map(MARK_CANDIDATES.map(candidate=>[candidate.id,candidate]));
+const WORKSPACE_MARKS_PREF=`${ID}:workspace-marks`;
+function normalizeWorkspaceMarks(value){
+  const out={};
+  if(!value||typeof value!=='object')return out;
+  for(const[id,choice]of Object.entries(value))if(MARK_CANDIDATE_BY_ID.has(choice))out[id]=choice;
+  return out;
+}
+function markChoiceFor(id,choices){
+  const candidate=choices?.[id]&&MARK_CANDIDATE_BY_ID.get(choices[id]);
+  return candidate?{family:candidate.family,seed:candidate.seed}:null;
+}
+function workspaceMarks(ids,numbers,choices){
   let map={};try{map=JSON.parse(localStorage.getItem(IDENTITY_PREF))?.map||{};}catch{}
   const ordered=[...ids].sort((a,b)=>(numbers?.[a]??1e9)-(numbers?.[b]??1e9));
-  return Object.fromEntries(ids.map(id=>[id,{family:markFamily(Number.isInteger(map[id])?map[id]:ordered.indexOf(id)),seed:markSeed(id)}]));
+  return Object.fromEntries(ids.map(id=>{
+    const picked=markChoiceFor(id,choices);
+    if(picked)return[id,picked];
+    return[id,{family:markFamily(Number.isInteger(map[id])?map[id]:ordered.indexOf(id)),seed:markSeed(id)}];
+  }));
 }
 const MARK_INK='currentColor';
 const MARK_SHAPES={
@@ -503,13 +525,13 @@ function WorkspaceFlyout({state,color,custom,onColor,t,onEnter,onLeave,onClose,m
         h('button',{type:'button',className:'acid-ws-color-reset',disabled:!custom,onClick:()=>onColor(null)},t('ws.color.reset'))))),document.body);
 }
 
-function SidebarNext({items,numbers,workspaceId,colors={},colorSet='neon',onColor,onPick,onPreview,t,motion,toggleSidebar,statusSource=idleStatusSource}){
+function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSet='neon',onColor,onPick,onPreview,t,motion,toggleSidebar,statusSource=idleStatusSource}){
   const [list,setList]=React.useState(null),[tick,setTick]=React.useState(0),[fly,setFly]=React.useState(null),[collapsed,setCollapsed]=React.useState(false);
   const timers=React.useRef({}),flyRef=React.useRef(null),expanded=React.useRef(new Set());
   flyRef.current=fly;
   const ids=items.map(item=>String(item.workspaceId));
   const identity=React.useMemo(()=>workspaceIdentity(ids,numbers,colors),[ids.join('|'),JSON.stringify(numbers||{}),colors,colorSet]);
-  const marks=React.useMemo(()=>workspaceMarks(ids,numbers),[identity]);
+  const marks=React.useMemo(()=>workspaceMarks(ids,numbers,markChoices),[identity,markChoices]);
   const byId=React.useMemo(()=>new Map(items.map((item,i)=>[String(item.workspaceId),{item,index:i}])),[items]);
   const statuses=React.useSyncExternalStore(statusSource.subscribe,statusSource.getSnapshot,statusSource.getSnapshot);
   const activity=React.useMemo(()=>workspaceActivity(items,statuses),[items,statuses]);

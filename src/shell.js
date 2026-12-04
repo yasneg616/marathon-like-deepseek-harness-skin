@@ -85,7 +85,7 @@ function csHead(n,en,label){return h('div',{className:'acid-cs-head'},h('span',n
 function csSegmented(options,value,onPick,label){
   return h('div',{className:'acid-cs-seg',role:'group','aria-label':label},...options.map(([key,text])=>h('button',{key,type:'button','aria-pressed':value===key,onClick:()=>onPick(key)},text)));
 }
-function ColorSystem({t,appearance,updateAppearance,items,numbers,identity,marks,activity,setWorkspaceColor}){
+function ColorSystem({t,appearance,updateAppearance,items,numbers,identity,marks,activity,setWorkspaceColor,setWorkspaceMark}){
   const [open,setOpen]=React.useState(null);
   const mode=appearance.mode,palette=appearance.palettes[mode],scheme=makeScheme(mode,palette);
   const setPalette=next=>updateAppearance({palettes:{...appearance.palettes,[mode]:{...palette,...next}}});
@@ -111,6 +111,19 @@ function ColorSystem({t,appearance,updateAppearance,items,numbers,identity,marks
           expanded?h('div',{className:'acid-cs-edit'},
             h('div',{className:'acid-cs-picks',role:'group','aria-label':t('ws.color')},...setColors.map((choice,i)=>h('button',{key:i,type:'button','aria-label':choice,'aria-pressed':choice===color,style:{background:choice},onClick:()=>setWorkspaceColor(id,choice)}))),
             h(ColorField,{field:'ws.color',prefix:`acid-cs-${id}`,value:color,t,onColor:choice=>setWorkspaceColor(id,choice)}),
+            // The mark is generated from the id, so this is the only way to say "not this one".
+            // Candidates are the same generators at fixed seeds; AUTO hands the workspace back to
+            // the id-derived mark, and every surface (strip, HUD, mask) follows this choice.
+            h('div',{className:'acid-cs-marks',role:'group','aria-label':t('cs.marks')},
+              h('button',{type:'button',className:'acid-cs-mark-auto','data-on':!appearance.workspaceMarks?.[id]?'':undefined,
+                'aria-pressed':!appearance.workspaceMarks?.[id],onClick:()=>setWorkspaceMark(id,null)},
+                h('b',null,'AUTO'),h('small',null,t('cs.markAuto'))),
+              ...MARK_CANDIDATES.map(candidate=>{
+                const picked=appearance.workspaceMarks?.[id]===candidate.id;
+                return h('button',{key:candidate.id,type:'button',className:'acid-cs-mark-pick','data-on':picked?'':undefined,'aria-pressed':picked,
+                  'aria-label':`${t('cs.marks')} · ${candidate.family} ${candidate.seed}`,style:{'--acid-ws-id':color},
+                  onClick:()=>setWorkspaceMark(id,candidate.id)},h(WorkspaceMark,{mark:candidate,className:'acid-cs-mark'}));
+              })),
             h('button',{type:'button',className:'acid-cs-reset',disabled:!custom,onClick:()=>setWorkspaceColor(id,null)},t('cs.resetAuto'))):null);
       }))),
     h('div',{className:'acid-cs-col'},
@@ -163,7 +176,7 @@ function Masthead(props){
   const statuses=React.useSyncExternalStore(statusSource.subscribe,statusSource.getSnapshot,statusSource.getSnapshot);
   const activity=workspaceActivity(items,statuses);
   const ids=items.map(item=>String(item.workspaceId));
-  const marks=React.useMemo(()=>workspaceMarks(ids,numbers),[ids.join('|'),JSON.stringify(numbers)]);
+  const marks=React.useMemo(()=>workspaceMarks(ids,numbers,appearance.workspaceMarks),[ids.join('|'),JSON.stringify(numbers),appearance.workspaceMarks]);
   const tokenStore=props.tokenStore??EMPTY_TOKEN_STORE;
   const tokenView=React.useSyncExternalStore(tokenStore.subscribe,tokenStore.getSnapshot,tokenStore.getSnapshot);
   const shownId=workspace?String(workspace.workspaceId):null;
@@ -348,11 +361,11 @@ function Masthead(props){
       if(id===workspace?.workspaceId){props.goHome();return;}
       props.motion()?.captureStage();props.pickWorkspace(id);
     }}):null,
-    appearance.sidebarStyle!=='classic'?h(SidebarNext,{items,numbers,workspaceId:workspace?.workspaceId,colors:appearance.workspaceColors,colorSet:appearance.colorSet,onColor:props.setWorkspaceColor,t:props.t,motion:props.motion,toggleSidebar:props.toggleSidebar,statusSource:props.statusSource,onPick:id=>{
+    appearance.sidebarStyle!=='classic'?h(SidebarNext,{items,numbers,workspaceId:workspace?.workspaceId,colors:appearance.workspaceColors,markChoices:appearance.workspaceMarks,colorSet:appearance.colorSet,onColor:props.setWorkspaceColor,t:props.t,motion:props.motion,toggleSidebar:props.toggleSidebar,statusSource:props.statusSource,onPick:id=>{
       if(id===workspace?.workspaceId){props.goHome();return;}
       props.motion()?.captureStage();props.pickWorkspace(id);
     }}):null,
-    paletteOpen?h(NativeDialog,{title:props.t('cs.title'),className:'acid-cs-dialog',onClose:()=>setPaletteOpen(false)},props.updateAppearance?h(ColorSystem,{t:props.t,appearance,updateAppearance:props.updateAppearance,items:ordered,numbers,identity,marks,activity,setWorkspaceColor:props.setWorkspaceColor}):h(props.paletteSettings,{t:props.t,prefix:'acid-masthead-palette'})):null,
+    paletteOpen?h(NativeDialog,{title:props.t('cs.title'),className:'acid-cs-dialog',onClose:()=>setPaletteOpen(false)},props.updateAppearance?h(ColorSystem,{t:props.t,appearance,updateAppearance:props.updateAppearance,items:ordered,numbers,identity,marks,activity,setWorkspaceColor:props.setWorkspaceColor,setWorkspaceMark:props.setWorkspaceMark}):h(props.paletteSettings,{t:props.t,prefix:'acid-masthead-palette'})):null,
     picker?h(NativeDialog,{title:props.t('workspace'),className:'acid-workspace-dialog',onClose:()=>setPicker(false)},...ordered.map((item,i)=>{
       // Every row keeps its native pick target and gains the one thing the classic layout never
       // had: a swatch that opens the colour field for that workspace. The swatch is a sibling, not
