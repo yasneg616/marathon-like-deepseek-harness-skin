@@ -8,7 +8,7 @@
 .acid-model-trigger svg,.acid-effort-trigger svg{flex:none}
 .acid-model-name{display:var(--dsh-composer-model-text-display,block);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .acid-effort-trigger{flex:none;isolation:isolate;white-space:nowrap}
-.acid-effort-trigger>svg,.acid-effort-trigger>span{position:relative;z-index:1}
+.acid-effort-trigger>svg,.acid-effort-trigger>span:not(.acid-fx){position:relative;z-index:1}
 .acid-effort-trigger[data-max]{color:var(--acid-accent-display);border-color:var(--acid-accent-display)}
 .acid-effort-trigger[data-max]:before{content:'';pointer-events:none;position:absolute;inset:2px;border-top:1px solid var(--acid-lime);border-bottom:1px solid var(--acid-lime);opacity:.5;clip-path:polygon(0 0,28% 0,28% 100%,0 100%,0 0,72% 0,100% 0,100% 100%,72% 100%,72% 0);animation:acid-reason-split 2.6s steps(1,end) infinite}
 .acid-reason-bars{display:flex;align-items:flex-end;gap:2px;height:16px;flex:none}
