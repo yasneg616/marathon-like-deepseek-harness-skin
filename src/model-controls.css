@@ -95,3 +95,60 @@ html[data-industrial-acid] [data-slot="conversation.input.right"]{display:flex!i
 html[data-industrial-acid] .GRgSLq_standardControls,html[data-industrial-acid] .GRgSLq_trailing{display:flex!important;align-items:center!important;gap:8px;padding-right:12px;min-height:36px;box-sizing:border-box}
 html[data-industrial-acid] .GRgSLq_standardControls .acid-model-controls,html[data-industrial-acid] .GRgSLq_trailing .acid-model-controls{margin:0;padding-right:0}
 html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_trailing>button,html[data-industrial-acid] .GRgSLq_standardControls>button{align-self:center}
+
+/* 3.3 · reasoning effort as rampancy. The meter is an AI core over a dot waveform; the rest is the
+   native range (focus, pointer, keyboard) and the level names. Overflow stays inside the popover's
+   padding. Motion is drawn on canvases and WAAPI; nothing here animates on its own except the
+   effort chip's rampant bars, which stop with motion off or reduced motion. */
+.acid-reason-slider.acid-reason-core{height:228px;overflow:visible;background:var(--dsw-alias-bg-layer-1,#0B0C0D);border:1px solid var(--acid-rule);isolation:isolate}
+.acid-reason-core[data-rampant]{border-color:var(--acid-accent-display)}
+.acid-rc-owner{display:none}
+.acid-rc-field{position:absolute;left:-18px;top:-18px;width:calc(100% + 36px);height:calc(100% + 36px);pointer-events:none;z-index:0}
+.acid-rc-hud{position:absolute;left:150px;right:12px;top:12px;display:flex;align-items:flex-start;gap:12px;z-index:2;pointer-events:none;min-width:0}
+.acid-rc-led,.acid-rc-state{background:var(--dsw-alias-bg-layer-1,#0B0C0D);box-shadow:0 0 0 1px var(--acid-rule);padding:6px 10px 6px 8px}
+.acid-rc-led{display:grid}
+.acid-rc-num{font:900 50px/.82 var(--acid-display);color:var(--acid-accent-display);letter-spacing:-.02em;--rc-tile:6px;--rc-r:2.3px;-webkit-mask:radial-gradient(circle at calc(var(--rc-tile)/2) calc(var(--rc-tile)/2),#000 var(--rc-r),transparent calc(var(--rc-r) + .6px)) 0 0/var(--rc-tile) var(--rc-tile);mask:radial-gradient(circle at calc(var(--rc-tile)/2) calc(var(--rc-tile)/2),#000 var(--rc-r),transparent calc(var(--rc-r) + .6px)) 0 0/var(--rc-tile) var(--rc-tile)}
+.acid-rc-led small,.acid-rc-state small{font:700 8px/1.6 var(--acid-mono);letter-spacing:.2em;color:var(--dsw-alias-label-tertiary)}
+.acid-rc-state{display:grid;gap:2px;min-width:0}
+.acid-rc-word{font:900 20px/1 var(--acid-display);letter-spacing:.06em;color:var(--dsw-alias-label-primary);white-space:nowrap}
+.acid-rc-word i{font-style:normal}
+.acid-rc-word i[data-cipher]{font-family:'Acid Cipher',monospace!important;color:var(--acid-accent-display);opacity:.8}
+.acid-rc-bar{display:block;width:120px;max-width:100%;height:4px;margin-top:6px;background:var(--acid-rule)}
+.acid-rc-bar em{display:block;height:100%;width:0;background:var(--acid-accent-display)}
+.acid-rc-ghost{position:absolute;right:10px;top:76px;z-index:1;font:900 52px/1 var(--acid-display);color:transparent;-webkit-text-stroke:1px var(--acid-accent-display);opacity:.18;letter-spacing:.02em;white-space:nowrap;pointer-events:none;max-width:calc(100% - 20px);overflow:hidden}
+.acid-reason-core[data-level=off] .acid-rc-ghost,.acid-reason-core[data-level=none] .acid-rc-ghost{opacity:.08}
+.acid-reason-core[data-level=off] .acid-rc-word,.acid-reason-core[data-level=none] .acid-rc-word{color:var(--dsw-alias-label-tertiary)}
+.acid-reason-core:is([data-level=high],[data-level=xhigh]) .acid-rc-ghost{opacity:.3;text-shadow:3px 0 rgba(255,45,58,.4),-3px 0 rgba(0,209,224,.4)}
+.acid-reason-core:is([data-level=high],[data-level=xhigh]) .acid-rc-word{text-shadow:1px 0 #FF2D3A,-1px 0 #00D1E0}
+.acid-reason-core[data-level=max] .acid-rc-ghost{opacity:.55;-webkit-text-stroke:2px var(--acid-accent-display);text-shadow:4px 0 rgba(255,45,58,.55),-4px 0 rgba(0,209,224,.55)}
+.acid-reason-core[data-level=max] .acid-rc-word{color:var(--acid-accent-display);text-shadow:2px 0 #FF2D3A,-2px 0 #00D1E0}
+.acid-reason-core[data-level=max] .acid-rc-num{filter:drop-shadow(3px 0 #FF2D3A) drop-shadow(-3px 0 #00D1E0)}
+.acid-rc-warn{position:absolute;left:-1px;right:-1px;top:-1px;z-index:4;padding:5px 10px;background:repeating-linear-gradient(135deg,#FFB000 0 12px,#0B0C0D 12px 24px);clip-path:inset(0 100% 0 0);pointer-events:none;overflow:hidden;white-space:nowrap}
+.acid-rc-warn b{padding:2px 8px;background:#0B0C0D;color:#FFB000;font:700 10px/1.4 var(--acid-mono);letter-spacing:.16em}
+.acid-rc-crt{position:absolute;inset:0;z-index:5;background:#ECECE8;opacity:0;pointer-events:none;transform-origin:50% 60%}
+.acid-rc-hazard{position:absolute;left:-1px;right:-1px;height:8px;z-index:2;opacity:0;background:repeating-linear-gradient(135deg,var(--acid-accent-display) 0 10px,#0B0C0D 10px 20px);pointer-events:none}
+.acid-rc-hazard.top{top:-9px}.acid-rc-hazard.bottom{bottom:-9px}
+.acid-reason-core[data-rampant] .acid-rc-hazard{opacity:1}
+.acid-model-popover[data-acid-rampant]{box-shadow:0 0 0 1px var(--acid-accent-display)}
+.acid-reason-core .acid-reason-rail{left:18px;right:18px;top:158px;height:40px;z-index:3}
+.acid-reason-core .acid-reason-track{top:18px}
+.acid-reason-core .acid-reason-rail input[type=range]{height:40px}
+.acid-reason-core .acid-reason-rail input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px;border:3px solid var(--acid-accent-display);background:var(--dsw-alias-bg-layer-1,#0B0C0D);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1,#0B0C0D)}
+.acid-reason-core .acid-reason-rail input[type=range]::-moz-range-thumb{width:12px;height:12px;border:3px solid var(--acid-accent-display);background:var(--dsw-alias-bg-layer-1,#0B0C0D)}
+.acid-reason-core .acid-reason-levels{top:202px;left:18px;right:18px;z-index:3}
+/* The window layer for Max: rings, the stamp, a hazard frame. */
+.acid-rc-window{position:fixed;inset:0;z-index:1200;pointer-events:none}
+.acid-rc-fx{position:absolute;inset:0;width:100%;height:100%}
+.acid-rc-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 clamp(80px,14vw,220px)/1 var(--acid-display);color:var(--acid-accent-display);text-shadow:6px 0 #FF2D3A,-6px 0 #00D1E0,12px 12px 0 #0B0C0D;opacity:0;white-space:nowrap}
+.acid-rc-frame{position:absolute;inset:0;opacity:0;border:12px solid transparent;border-image:repeating-linear-gradient(135deg,var(--acid-accent-display) 0 14px,#0B0C0D 14px 28px) 12}
+/* The conversation's "+" grid is redrawn on a canvas while the popover is open. */
+html[data-acid-chrome=marathon] [data-phase][data-acid-rc-grid]:has([data-composer-card]){background-image:none!important;isolation:isolate}
+.acid-rc-grid{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+/* The effort chip mirrors the core: one bar per state, trading places when rampant. */
+.acid-effort-trigger[data-rc] .acid-reason-bars i{opacity:.3}
+.acid-effort-trigger[data-rc="1"] .acid-reason-bars i:nth-child(-n+1),.acid-effort-trigger[data-rc="2"] .acid-reason-bars i:nth-child(-n+2),.acid-effort-trigger[data-rc="3"] .acid-reason-bars i{opacity:1}
+.acid-effort-trigger[data-rc="3"] .acid-reason-bars i{animation:acid-rc-chip 1.26s steps(1,end) infinite}
+.acid-effort-trigger[data-rc="3"] .acid-reason-bars i:nth-child(2){animation-delay:-.42s}.acid-effort-trigger[data-rc="3"] .acid-reason-bars i:nth-child(3){animation-delay:-.84s}
+@keyframes acid-rc-chip{0%{opacity:1}33.3%{opacity:.3}66.6%{opacity:1}}
+html[data-industrial-motion=off] .acid-effort-trigger[data-rc] .acid-reason-bars i{animation:none!important}
+@media(prefers-reduced-motion:reduce){.acid-effort-trigger[data-rc] .acid-reason-bars i{animation:none!important}}

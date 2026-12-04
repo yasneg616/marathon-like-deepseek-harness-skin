@@ -46,8 +46,10 @@ test('catalog defines sixteen distinct eggs plus the finale, each with its own s
     assert.ok(scene.summary.length >= 2, egg.id);
     for (const keyword of egg.keywords || []) assert.equal(api.normalizeMarathonText(keyword), keyword, `${egg.id} keyword is stored normalized`);
   }
-  for (const egg of api.MARATHON_EGGS) assert.ok(egg.duration >= 3000 && egg.duration <= 7000, egg.id);
-  assert.ok(api.MARATHON_FINALE.duration >= 8000 && api.MARATHON_FINALE.duration <= 12000);
+  // 3.3: each egg is a full scene of its own (skippable any time with Esc or the skip key), so the
+  // ceiling rose from 7 s to 12 s; the finale is a three-act relay and may run to 20 s.
+  for (const egg of api.MARATHON_EGGS) assert.ok(egg.duration >= 3000 && egg.duration <= 12000, egg.id);
+  assert.ok(api.MARATHON_FINALE.duration >= 8000 && api.MARATHON_FINALE.duration <= 20000);
   assert.ok(new Set(Object.values(api.MARATHON_SCENES).map(scene => scene.build.toString())).size === 17, 'no two eggs share one timeline');
   const keywords = Object.fromEntries(api.MARATHON_EGGS.map(egg => [egg.id, [...egg.keywords]]));
   deepEqual(keywords.wrkncacnter, ["w'rkncacnter"]);

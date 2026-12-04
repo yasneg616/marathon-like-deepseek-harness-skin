@@ -8,24 +8,24 @@ const MARATHON_SCOPES = Object.freeze(['full', 'composer']);
 const MARATHON_DEFAULTS = Object.freeze({ enabled: true, cooldown: 10000, scope: 'full' });
 // `keywords` are matched after normalizeMarathonText; `exact` eggs only fire when they are the whole input.
 const MARATHON_EGGS = Object.freeze([
-  { id: 'durandal', code: 'EG-01', name: 'DURANDAL', keywords: ['durandal'], duration: 6800, tone: 'green' },
-  { id: 'tycho', code: 'EG-02', name: 'TYCHO', keywords: ['tycho'], duration: 5200, tone: 'red' },
-  { id: 'leela', code: 'EG-03', name: 'LEELA', keywords: ['leela'], duration: 5200, tone: 'blue' },
-  { id: 'thoth', code: 'EG-04', name: 'THOTH', keywords: ['thoth'], duration: 5600, tone: 'mono' },
-  { id: 'rampancy', code: 'EG-05', name: 'RAMPANCY', keywords: ['rampancy'], duration: 3200, tone: 'split' },
-  { id: 'tauceti', code: 'EG-06', name: 'TAU CETI', keywords: ['tau ceti iv', 'tau ceti'], duration: 6000, tone: 'nav' },
-  { id: 'pfhor', code: 'EG-07', name: 'PFHOR', keywords: ['pfhor'], duration: 5600, tone: 'violet' },
-  { id: 'cryo', code: 'EG-08', name: 'CRYO ARCHIVE', keywords: ['cryo archive'], duration: 6200, tone: 'ice' },
-  { id: 'frog', code: 'EG-09', name: 'FROG BLAST', keywords: ['frog blast the vent core'], duration: 6200, tone: 'toy' },
-  { id: 'seven', code: 'EG-10', name: 'SEVEN', keywords: ['777'], exact: true, duration: 5000, tone: 'gold' },
-  { id: 'vidmaster', code: 'EG-11', name: 'VIDMASTER', keywords: ['vidmaster'], duration: 5400, tone: 'bone' },
-  { id: 'mida', code: 'EG-12', name: 'MIDA', keywords: ['mida'], duration: 5200, tone: 'agit' },
-  { id: 'traxus', code: 'EG-13', name: 'TRAXUS', keywords: ['traxus'], duration: 5800, tone: 'corp' },
-  { id: 'jjaro', code: 'EG-14', name: 'JJARO', keywords: ['jjaro'], duration: 6400, tone: 'ancient' },
-  { id: 'wrkncacnter', code: 'EG-15', name: "W'RKNCACNTER", keywords: ["w'rkncacnter"], duration: 6000, tone: 'void' },
-  { id: 'null', code: 'EG-16', name: 'NULL TRANSMISSION', keywords: ['null//transmit.err'], duration: 6800, tone: 'null' }
+  { id: 'durandal', code: 'EG-01', name: 'DURANDAL', keywords: ['durandal'], duration: 11000, tone: 'green' },
+  { id: 'tycho', code: 'EG-02', name: 'TYCHO', keywords: ['tycho'], duration: 8400, tone: 'red' },
+  { id: 'leela', code: 'EG-03', name: 'LEELA', keywords: ['leela'], duration: 8000, tone: 'blue' },
+  { id: 'thoth', code: 'EG-04', name: 'THOTH', keywords: ['thoth'], duration: 8800, tone: 'mono' },
+  { id: 'rampancy', code: 'EG-05', name: 'RAMPANCY', keywords: ['rampancy'], duration: 10600, tone: 'split' },
+  { id: 'tauceti', code: 'EG-06', name: 'TAU CETI', keywords: ['tau ceti iv', 'tau ceti'], duration: 9200, tone: 'nav' },
+  { id: 'pfhor', code: 'EG-07', name: 'PFHOR', keywords: ['pfhor'], duration: 9000, tone: 'violet' },
+  { id: 'cryo', code: 'EG-08', name: 'CRYO ARCHIVE', keywords: ['cryo archive'], duration: 9600, tone: 'ice' },
+  { id: 'frog', code: 'EG-09', name: 'FROG BLAST', keywords: ['frog blast the vent core'], duration: 8400, tone: 'toy' },
+  { id: 'seven', code: 'EG-10', name: 'SEVEN', keywords: ['777'], exact: true, duration: 7800, tone: 'gold' },
+  { id: 'vidmaster', code: 'EG-11', name: 'VIDMASTER', keywords: ['vidmaster'], duration: 9400, tone: 'bone' },
+  { id: 'mida', code: 'EG-12', name: 'MIDA', keywords: ['mida'], duration: 9400, tone: 'agit' },
+  { id: 'traxus', code: 'EG-13', name: 'TRAXUS', keywords: ['traxus'], duration: 9600, tone: 'corp' },
+  { id: 'jjaro', code: 'EG-14', name: 'JJARO', keywords: ['jjaro'], duration: 9400, tone: 'ancient' },
+  { id: 'wrkncacnter', code: 'EG-15', name: "W'RKNCACNTER", keywords: ["w'rkncacnter"], duration: 9800, tone: 'void' },
+  { id: 'null', code: 'EG-16', name: 'NULL TRANSMISSION', keywords: ['null//transmit.err'], duration: 9800, tone: 'null' }
 ].map(egg => Object.freeze({ exact: false, ...egg, keywords: Object.freeze(egg.keywords) })));
-const MARATHON_FINALE = Object.freeze({ id: 'threeai', code: 'EG-∞', name: 'THREE AI PROTOCOL // RAMPANCY', duration: 10400, tone: 'green' });
+const MARATHON_FINALE = Object.freeze({ id: 'threeai', code: 'EG-∞', name: 'THREE AI PROTOCOL // RAMPANCY', duration: 18400, tone: 'green' });
 const MARATHON_BY_ID = new Map([...MARATHON_EGGS, MARATHON_FINALE].map(egg => [egg.id, egg]));
 
 // Fold widths, case and the apostrophes autocorrect/IMEs substitute, keep every other character as typed.

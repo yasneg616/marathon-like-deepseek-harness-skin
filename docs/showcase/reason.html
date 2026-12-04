@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant" data-industrial-acid data-industrial-mode="night" data-acid-chrome="marathon">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reasoning Effort · Rampancy Study</title>
+  <script src="/docs/showcase/host.js"></script><script src="/showcase-runtime.js"></script>
+  <script>const skinStyle=document.createElement('style');skinStyle.textContent=window.showcaseCore.CSS;document.head.append(skinStyle);</script>
+  <link rel="stylesheet" href="/docs/showcase/reason.css">
+</head>
+<body>
+  <canvas class="rs-grid" aria-hidden="true"></canvas>
+  <main class="rs-page">
+    <section class="rs-intro">
+      <small>CONCEPT · REASONING EFFORT 3.3</small>
+      <h1>思考強度 = 失控程度</h1>
+      <p>Marathon 裡 AI 想得越多就越接近 rampancy。左邊是 AI 的核心：檔位越高，環越多、轉越快、越不穩，失控時整個崩開。拖動時滑塊拖出殘影、越過檔位會「喀」一聲脈衝，高檔還會噴火花。每個檔位放開的瞬間都有自己的演出：Off 像 CRT 關機、Low 開機掃描、High 跳出過熱警告、Max 整個視窗爆開。背景的十字格也接上了：心跳漣漪從面板往外擴、拖動時十字會轉向滑塊、每個檔位放開的衝擊會傳遍整片格子，Max 會把十字一路翻成 ×。</p>
+      <div class="rs-controls">
+        <span>識別色</span><button data-tone="#FF4FD8" aria-pressed="true">粉 010</button><button data-tone="#C6F500">萊姆 001</button><button data-tone="#00D1E0">青 006</button>
+        <span>檔位組</span><button data-set="4" aria-pressed="true">Off / Low / High / Max</button><button data-set="3">Low / Med / High</button>
+        <span>動態</span><button data-motion="full" aria-pressed="true">完整</button><button data-motion="quiet">安靜</button><button data-motion="off">關閉</button>
+      </div>
+    </section>
+
+    <div class="rs-popover" role="dialog" aria-label="模型与思考">
+      <header><span>MODEL / REASONING</span><h2>模型与思考</h2><button aria-label="關閉">×</button></header>
+      <div class="rs-section"><span>01</span>模型选择</div>
+      <div class="rs-model"><b>DeepSeek-V4-Flash</b><small>DeepSeek</small></div>
+      <div class="rs-section"><span>02</span>思考强度<output class="rs-readout" aria-live="polite"></output></div>
+      <div class="rs-meter" data-level="high">
+        <canvas class="rs-field" aria-hidden="true"></canvas>
+        <b class="rs-ghost-word" aria-hidden="true">METASTABLE</b>
+        <div class="rs-warn" aria-hidden="true"><b>⚠ METASTABLE · CORE TEMPERATURE RISING</b></div>
+        <i class="rs-crt" aria-hidden="true"></i>
+        <div class="rs-hud" aria-hidden="true">
+          <div class="rs-led"><b class="rs-led-num">02</b><small>EFFORT</small></div>
+          <div class="rs-state"><small>CORE STATE</small><b class="rs-word">METASTABLE</b><i class="rs-bar"><em></em></i></div>
+        </div>
+        <div class="rs-track" aria-hidden="true"><i class="rs-fill"></i><i class="rs-thumb"></i></div>
+        <input class="rs-range" type="range" min="0" max="3" step="0.001" value="2" aria-label="思考强度">
+        <ol class="rs-ticks"></ol>
+        <i class="rs-hazard top" aria-hidden="true"></i><i class="rs-hazard bottom" aria-hidden="true"></i>
+      </div>
+      <footer>应用于下一条消息</footer>
+    </div>
+
+    <div class="rs-chip-row"><span class="rs-chip"><i class="rs-chip-bars"><i></i><i></i><i></i></i><b class="rs-chip-label">High</b>⌄</span><small>輸入框旁的晶片會跟著狀態：失控時三格交替跳動。</small></div>
+  </main>
+  <canvas class="rs-fx" aria-hidden="true"></canvas><b class="rs-stamp" aria-hidden="true">RAMPANT</b><i class="rs-frame" aria-hidden="true"></i>
+  <script src="/docs/showcase/reason.js"></script>
+</body>
+</html>
