@@ -329,3 +329,16 @@ html[data-industrial-motion=off] .acid-drawer-handle[data-state=alert]{animation
 .acid-cs-follow small{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .acid-cs-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;border-top:1px solid var(--acid-rule);font:12px/1 var(--dsw-font-family);color:var(--dsw-alias-label-secondary)}
 @media(max-width:760px){.acid-color-system{grid-template-columns:minmax(0,1fr)}.acid-cs-col+.acid-cs-col{border-left:0;border-top:1px solid var(--acid-rule)}.acid-cs-row>code,.acid-cs-tag{display:none}}
+
+/* Icon picker: the same four generators at fixed seeds, so every candidate still belongs to the
+   skin's own mark language. AUTO is the id-derived mark the workspace would have had. */
+.acid-cs-marks{display:flex;align-items:stretch;flex-wrap:wrap;gap:4px;width:100%;padding-top:10px;border-top:1px solid var(--acid-rule)}
+.acid-cs-mark-auto{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:78px;padding:0 9px;border:1px solid var(--acid-rule);border-radius:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.acid-cs-mark-auto[data-on]{background:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base)}
+.acid-cs-mark-auto>b{font:700 9px/1 var(--acid-mono);letter-spacing:.1em}
+.acid-cs-mark-auto>small{font:500 9px/1.15 var(--acid-mono);opacity:.72}
+.acid-cs-mark-pick{display:grid;place-items:center;width:32px;height:36px;padding:2px;border:1px solid var(--acid-rule);border-radius:0;background:transparent;cursor:pointer}
+.acid-cs-mark-pick:hover{border-color:var(--dsw-alias-label-primary)}
+.acid-cs-mark-pick[data-on]{border-color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-label-primary)}
+.acid-cs-mark-pick:focus-visible{outline:2px solid var(--dsw-focus-ring-color);outline-offset:2px}
+.acid-cs-mark-pick>.acid-cs-mark{pointer-events:none}

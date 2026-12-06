@@ -6,6 +6,10 @@ const css = (fs.readFileSync(path.join(root, 'src/skin.css'), 'utf8') + '\n' + f
   .concat('\n', fs.readFileSync(path.join(root, 'src/token-activity.css'), 'utf8'))
   .concat('\n', fs.readFileSync(path.join(root, 'src/marathon.css'), 'utf8'))
   .concat('\n', fs.readFileSync(path.join(root, 'src/chrome.css'), 'utf8'))
+  // The question panel is authored as its own file so it can be tuned without touching the shell.
+  // It is concatenated last on purpose: its rules are meant to win ties against the shell's
+  // generic button/header rules, and it introduces no `Prefix_local` token for the hash rewriter.
+  .concat('\n', fs.readFileSync(path.join(root, 'src/question-acid.css'), 'utf8'))
   .replaceAll('__GRID_WOFF2__', font('eventide-grid.woff2'))
   .replaceAll('__SIGNAL_WOFF2__', font('eventide-signal.woff2'))
   .replaceAll('__CIPHER_OTF__', font('acid-cipher.otf'));
