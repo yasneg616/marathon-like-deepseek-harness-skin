@@ -16,7 +16,7 @@ function makeStyle() {
   return style;
 }
 
-function motionHarness() {
+function motionHarness({ beforeMount } = {}) {
   const queue = [];
   let rafId = 0;
   const timers = new Map();
@@ -30,7 +30,7 @@ function motionHarness() {
 
   class Element {
     constructor(tag = 'div') {
-      this.tag = tag;
+      this.tag = this.localName = tag;
       this.nodeType = 1;
       this.children = [];
       this.parent = null;
@@ -86,6 +86,7 @@ function motionHarness() {
     matchesPart(selector) {
       if (selector === '*' ) return true;
       if (selector === 'button') return this.tag === 'button';
+      if (selector === '[data-composer-card=true]') return this.attrs['data-composer-card'] === 'true';
       if (selector === 'dialog') return this.tag === 'dialog';
       if (selector === 'iframe' || selector === 'canvas') return this.tag === selector;
       if (selector.includes('[role="dialog"]')) return this.attrs.role === 'dialog' && !this.classes.has('acid-dialog');
@@ -191,6 +192,7 @@ function motionHarness() {
     clearTimeout(id) { timers.delete(id); },
     window: { __ModuleLoader__: { load: module => { api = module.factory(() => ({})); } } }
   });
+  beforeMount?.(body, Element);
   const before = mos.length;
   const controller = api.createAcceptedMotionController(() => motion);
   const created = mos.slice(before);
@@ -603,4 +605,17 @@ test('classic workspace chips and ordinals paint once per frame and settle after
   assert.equal(rows[0].chips.length, 0);
   assert.equal(rows[1].chips.length, 0);
   assert.equal(observer.observing, false);
+});
+
+test('mount decorates buttons and composer cards already present in the document', () => {
+  let button, composer;
+  const r = motionHarness({ beforeMount(body, Element) {
+    button = new Element('button');
+    composer = new Element('div');
+    composer.setAttribute('data-composer-card', 'true');
+    body.append(button, composer);
+  } });
+  assert.ok(button.classList.contains('acid-layered'));
+  assert.ok(composer.classList.contains('acid-accepted-composer'));
+  r.controller.dispose();
 });

@@ -266,11 +266,14 @@ window.__ModuleLoader__.load({
         // bundle only ever adds to a correct picture; an incomplete one is never shown.
         // A sweep is coalesced to one animation frame, and a rewrite re-parses the whole injected
         // stylesheet, so a burst of late bundles is throttled to one rewrite per second. The
-        // settle timer below covers the case where the last insertion lands inside that window.
-        let sweep = 0, lastSweep = -Infinity;
+        // trailing timer preserves the final insertion even after the startup retry has fired.
+        let sweep = 0, trailing = 0, lastSweep = -Infinity;
+        const queueSweep = () => {
+          sweep = requestAnimationFrame(() => { sweep = 0; lastSweep = Date.now(); refreshStyles(); });
+        };
         const hostStyle = node => node?.nodeType === 1 && node.tagName === 'STYLE' && node !== style;
         const observer = new MutationObserver(records => {
-          if (sweep) return;
+          if (sweep || trailing) return;
           const relevant = records.some(record => {
             const target = record.target?.nodeType === 3 ? record.target.parentNode : record.target;
             if (target === style) return false;
@@ -278,8 +281,9 @@ window.__ModuleLoader__.load({
               .some(node => hostStyle(node) || [...node.querySelectorAll?.('style') || []].some(hostStyle));
           });
           if (!relevant) return;
-          if (Date.now() - lastSweep < 1000) return;
-          sweep = requestAnimationFrame(() => { sweep = 0; lastSweep = Date.now(); refreshStyles(); });
+          const delay = 1000 - (Date.now() - lastSweep);
+          if (delay > 0) trailing = setTimeout(() => { trailing = 0; queueSweep(); }, delay);
+          else queueSweep();
         });
         // characterData is not watched: token streaming rewrites text nodes several times a second
         // and never inserts a stylesheet, so those records were pure observer traffic.
@@ -292,6 +296,7 @@ window.__ModuleLoader__.load({
         return () => {
           observer.disconnect();
           clearTimeout(settleTimer);
+          if (trailing) clearTimeout(trailing);
           if (sweep) cancelAnimationFrame(sweep);
           style.remove();
           ownedStyle = undefined;
