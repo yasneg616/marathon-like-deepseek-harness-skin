@@ -82,8 +82,15 @@ function ReasonEnergy({ motion, appearance, levels, position, readout, compact =
   return compact ? null : h('span', { ref: owner, className: 'acid-max-canvas-owner', 'aria-hidden': true });
 }
 
+// Directory-less fallback: keeps the custom control mounted (disabled) instead of throwing and
+// letting the host swap in its native selector.
+const EMPTY_MODEL_STORE = Object.freeze({
+  subscribe: () => () => {},
+  getSnapshot: () => ({ current: undefined, groups: [], pending: null, retainedEffort: undefined })
+});
 function IndustrialModelControls({ locked, available, directory, load, select, t, renderSlot, useAppearance }) {
-  const state = React.useSyncExternalStore(fn => directory.subscribe(fn), () => directory.getSnapshot());
+  const store = directory ?? EMPTY_MODEL_STORE;
+  const state = React.useSyncExternalStore(fn => store.subscribe(fn), () => store.getSnapshot());
   const appearance = useAppearance(), motion = appearance.effectiveMotion;
   const accent = (appearance.effectivePalettes ?? appearance.palettes)[appearance.mode].accent;
   const snapshot = modelControlSnapshot(state, t('models.default'));
@@ -256,11 +263,14 @@ function installModelControls(ctx, useAppearance) {
       // it, plugins bound to conversation.input.model.options never render.
       children:{'conversation.input.model.options':{kind:'list',scope:'session'}},
       inject:sessionId => {
-        const directory = scope.modelDirectories.directoryFor(sessionId);
-        const available = scope.sessions.subagentAddress(sessionId) === undefined;
-        return { available, directory:directory.store, useAppearance,
-          load:()=>{if(available)directory.load().catch(()=>{});},
-          select:selection=>available?directory.select(selection):Promise.resolve(undefined) };
+        // A fresh reload can render this slot before the directory registry knows the session.
+        // Resolve defensively and hand the component a store it can subscribe to regardless.
+        let directory;
+        try { directory = scope.modelDirectories.directoryFor(sessionId); } catch { directory = undefined; }
+        const available = !!directory && scope.sessions.subagentAddress(sessionId) === undefined;
+        return { available, directory:directory?.store, useAppearance,
+          load:()=>{ if(available) directory.load().catch(()=>{}); },
+          select:selection => available ? directory.select(selection) : Promise.resolve(undefined) };
       }
     }, IndustrialModelControls));
   });
