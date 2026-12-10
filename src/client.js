@@ -148,8 +148,27 @@ window.__ModuleLoader__.load({
         return accentMemo.value;
       };
       // Strips need the native workspace rows; classic lists may have selected flat grouping.
-      const activateSidebar=style=>{if(style==='next')ctx.uiWorkspace?.view?.setGroupBy?.('workspace');};
-      ctx.effect(()=>activateSidebar(preferences.sidebarStyle),`${ID}: workspace grouping`);
+      // Returns whether the host view accepted the grouping. It is undefined until the workspace
+      // view mounts, which a cold start routinely outruns; the mount effect retries instead of
+      // silently leaving the sidebar on the native grouping.
+      const activateSidebar=style=>{
+        if(style!=='next')return true;
+        const view=ctx.uiWorkspace?.view;
+        if(!view?.setGroupBy)return false;
+        try{view.setGroupBy('workspace');return true;}catch{return false;}
+      };
+      ctx.effect(()=>{
+        if(!activateSidebar(preferences.sidebarStyle)){
+          let cancelled=false,tries=0;
+          const attempt=()=>{
+            if(cancelled)return;
+            if(activateSidebar(preferences.sidebarStyle))return;
+            if(++tries<=8)setTimeout(attempt,250*tries);
+          };
+          attempt();
+          return()=>{cancelled=true;};
+        }
+      },`${ID}: workspace grouping`);
       const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)');
       const getMotion=()=>reduce?.matches?'off':preferences.motion;
       let motionController;
