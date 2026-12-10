@@ -102,6 +102,8 @@ function createReasonCore(surface, initial) {
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const full = () => motion === 'full' && !reduced(), live = () => motion !== 'off' && !reduced();
   const tone = () => getComputedStyle(surface).getPropertyValue('--acid-accent-display').trim() || '#C6F500';
+  // Day mode (PAPER) prints the grid in ink: the theme says which colour stands for "light".
+  const ink = () => { const s = getComputedStyle(document.documentElement); return { light: s.getPropertyValue('--acid-fx-light').trim() || '#ECECE8', grey: s.getPropertyValue('--acid-fx-grey').trim() || '#5A5E5E', day: document.documentElement.dataset.industrialMode === 'day' }; };
   const timers = new Set(), later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); };
   const animations = new Set(), play = (node, frames, options) => { if (!node?.animate) return null; const a = node.animate(frames, options); animations.add(a); a.finished.then(() => animations.delete(a), () => animations.delete(a)); return a; };
 
@@ -137,8 +139,8 @@ function createReasonCore(surface, initial) {
   function drawGrid(now) {
     if (!grid.isConnected || !GW) return false;
     gctx.clearRect(0, 0, GW, GH);
-    const rb = root.getBoundingClientRect(), [px, py] = panelCentre(), cx = px - rb.left - root.clientLeft, cy = py - rb.top - root.clientTop, c = tone();
-    const lit = [0, 360, 520, 820][tier], base = [.06, .09, .1, .16][tier];
+    const rb = root.getBoundingClientRect(), [px, py] = panelCentre(), cx = px - rb.left - root.clientLeft, cy = py - rb.top - root.clientTop, c = tone(), fx = ink();
+    const lit = [0, 360, 520, 820][tier], base = [.06, .09, .1, .16][tier] * (fx.day ? 2 : 1);
     const age = now - ringAt, ringR = age * .95, ring = live() && age < 950;
     const spread = tier === 3 ? (now - spreadAt) * 1.1 : -1, far = Math.hypot(GW, GH);
     gctx.lineWidth = 1; gctx.font = "12px 'Acid Cipher'";
@@ -146,11 +148,11 @@ function createReasonCore(surface, initial) {
       const dx = gridBreak?.rows.get(j) ?? 0;
       for (let i = 0, x = 20; x < GW + 56; i++, x += 56) {
         const d = Math.hypot(x - cx, y - cy), key = j * 4096 + i, X = x + dx;
-        let col = '#ECECE8', a = base;
+        let col = fx.light, a = base;
         if (lit && d < lit) { col = c; a = .3 + .6 * Math.min(1, (1 - d / lit) * 1.6); }
-        if (ring && Math.abs(d - ringR) < 34) { col = tier ? '#ECECE8' : '#5A5E5E'; a = Math.max(.15, 1 - age / 1100); }
-        if (gridBreak?.glyphs.has(key)) { gctx.globalAlpha = Math.max(a, .7); gctx.fillStyle = tier === 3 ? c : '#ECECE8'; gctx.fillText(gridBreak.glyphs.get(key), X - 4, y + 4); continue; }
-        if (gridBreak?.blocks.has(key)) { gctx.globalAlpha = .9; gctx.fillStyle = gridBreak.blocks.get(key) ? c : '#ECECE8'; gctx.fillRect(X - 4, y - 4.5, 8, 8); continue; }
+        if (ring && Math.abs(d - ringR) < 34) { col = tier ? fx.light : fx.grey; a = Math.max(.15, 1 - age / 1100); }
+        if (gridBreak?.glyphs.has(key)) { gctx.globalAlpha = Math.max(a, .7); gctx.fillStyle = tier === 3 ? c : fx.light; gctx.fillText(gridBreak.glyphs.get(key), X - 4, y + 4); continue; }
+        if (gridBreak?.blocks.has(key)) { gctx.globalAlpha = .9; gctx.fillStyle = gridBreak.blocks.get(key) ? c : fx.light; gctx.fillRect(X - 4, y - 4.5, 8, 8); continue; }
         gctx.globalAlpha = a; gctx.strokeStyle = col; gctx.beginPath();
         if (d < spread) { gctx.moveTo(X - 4.5, y - 4.5); gctx.lineTo(X + 4.5, y + 4.5); gctx.moveTo(X + 4.5, y - 4.5); gctx.lineTo(X - 4.5, y + 4.5); }
         else { gctx.moveTo(X - 6, y); gctx.lineTo(X + 6, y); gctx.moveTo(X, y - 6); gctx.lineTo(X, y + 6); }

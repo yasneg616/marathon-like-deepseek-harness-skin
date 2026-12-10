@@ -1,0 +1,70 @@
+/* PAPER — the Marathon chrome in day mode (html[data-industrial-mode=day], set by client.js from the
+   host theme and the 画布 preference). Printed-poster logic: the day palette's surface is the stock,
+   its text is the ink, and the workspace colour is the only spot colour. The chrome tokens are
+   re-derived from the palette, so 配色 still drives everything, and paper/ink swap roles: the
+   inverted face that is white at night becomes an ink block with stock-coloured type.
+   Rules here only re-point tokens or replace values chrome.css, planar.css and sidebar-next.css
+   wrote for a dark ground. */
+html[data-acid-chrome=marathon][data-industrial-mode=day]{
+  --pp-stock:var(--acid-palette-surface,#F0F1E8);--pp-ink:var(--acid-palette-text,#111511);
+  --mf-ground:var(--pp-stock);
+  --mf-panel:color-mix(in oklab,var(--pp-stock) 55%,#fff);
+  --mf-raised:color-mix(in oklab,var(--pp-stock) 90%,var(--pp-ink));
+  --mf-deep:color-mix(in oklab,var(--pp-stock) 86%,var(--pp-ink));
+  --mf-card:color-mix(in oklab,var(--pp-stock) 94%,var(--pp-ink));
+  --mf-line:color-mix(in oklab,var(--pp-stock) 78%,var(--pp-ink));
+  --mf-line-2:color-mix(in oklab,var(--pp-stock) 58%,var(--pp-ink));
+  --mf-text:var(--pp-ink);--mf-muted:color-mix(in oklab,var(--pp-ink) 64%,var(--pp-stock));
+  --mf-paper:var(--pp-ink);--mf-ink:var(--pp-stock);
+  --mf-hatch:repeating-linear-gradient(-45deg,color-mix(in oklab,var(--pp-ink) 9%,transparent) 0 1px,transparent 1px 7px);
+  --mf-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 23v11M22.5 28.5h11' stroke='%23111511' stroke-opacity='.18' stroke-width='1'/%3E%3C/svg%3E");
+  --acid-next-bg:var(--mf-panel);--acid-next-fore:var(--pp-ink);--acid-next-block:var(--pp-stock);
+  --acid-next-line:color-mix(in oklab,var(--pp-ink) 30%,transparent);
+  --acid-next-idle:var(--mf-line);--acid-next-idle-ink:var(--mf-muted);
+  /* Effects that draw in "white" draw in ink on paper (read by createReasonCore). */
+  --acid-fx-light:var(--pp-ink);--acid-fx-dark:var(--pp-stock);--acid-fx-grey:var(--mf-muted);
+  color-scheme:light;
+}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .mP3x-q_centerCol{background-color:var(--mf-ground)}
+
+/* ── HUD: one stock slab ruled in ink. Figures are ink; the current workspace is a printed tint
+   with its colour band; the window keys are the only solid ink block, like a registration bar. */
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-masthead[data-acid-hud]{--hud-ground:var(--mf-panel);--hud-raised:var(--mf-raised);--hud-line:var(--mf-line-2);--hud-text:var(--pp-ink);--hud-muted:var(--mf-muted);border-bottom:2px solid var(--pp-ink)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-masthead[data-acid-hud] .acid-context{background:color-mix(in oklab,var(--mf-ws) 18%,var(--mf-panel))!important;box-shadow:inset 6px 0 0 var(--mf-ws)!important;border-right:1px solid var(--mf-line-2)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-masthead[data-acid-hud] .acid-window-controls{background:var(--pp-ink)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-masthead[data-acid-hud] .acid-window-controls button{color:var(--pp-stock)!important;border-bottom-color:color-mix(in oklab,var(--pp-stock) 25%,transparent)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-masthead[data-acid-hud] .acid-window-controls button:is(:hover,:focus-visible){background:var(--pp-stock)!important;color:var(--pp-ink)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-hud-op[data-state=attention] .acid-hud-op-text>span{color:var(--acid-ws-id-fore,#0B0C0D)!important}
+
+/* ── Rack: stock cards with a printed tint; the current workspace stays the full colour slab. */
+html[data-acid-chrome=marathon][data-industrial-acid][data-industrial-mode=day] .mP3x-q_sidebarCol .GAkraW_groupSection[data-acid-ws-strip]:not([data-acid-ws-active]){background:color-mix(in oklab,var(--acid-ws-id) 10%,var(--mf-card))!important}
+html[data-acid-chrome=marathon][data-industrial-acid][data-industrial-mode=day] .mP3x-q_sidebarCol .GAkraW_groupSection[data-acid-ws-strip][data-acid-ws-status]:not([data-acid-ws-active]){background:color-mix(in oklab,var(--acid-ws-id) 22%,var(--mf-card))!important}
+html[data-acid-chrome=marathon][data-industrial-acid][data-industrial-mode=day] .mP3x-q_sidebarCol .GAkraW_groupSection[data-acid-ws-strip]:not([data-acid-ws-active]) .acid-ws-mark{--mk-bg:color-mix(in oklab,var(--acid-ws-id) 22%,var(--mf-card))!important}
+html[data-acid-chrome=marathon][data-industrial-acid][data-industrial-mode=day] .mP3x-q_sidebarCol .GAkraW_groupSection[data-acid-ws-strip]:not([data-acid-ws-active]):not([data-acid-ws-status]) .acid-ws-mark{--mk-bg:var(--mf-card)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] [data-acid-ws-strip][data-acid-ws-active]:before{background:var(--pp-ink)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] [data-acid-ws-strip][data-acid-ws-active]:after{background:var(--pp-stock)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] :is([data-acid-ws-strip] .wnFoaW_projectRow,.acid-ws-command,.acid-drawer-handle,.acid-thin-expand):focus-visible{outline-color:var(--pp-ink)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-ws-command{border-color:var(--mf-line-2);color:var(--pp-ink)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-ws-command:hover{background:var(--pp-ink);color:var(--pp-stock)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-ws-command[aria-pressed=true]{color:var(--acid-ws-first-fore,#0B0C0D)}
+/* The drawer handle is the ink bar under the rack; its alert state keeps the hazard stripe. */
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-drawer-handle[data-state]:not([data-state=alert]){background:var(--pp-ink)!important;color:var(--pp-stock)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-drawer-handle[data-state]:not([data-state=alert]) :is(.acid-drawer-label,.acid-drawer-chevron){color:var(--pp-stock)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-drawer-meter>i{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--pp-stock) 45%,transparent)}
+/* Thin rack: the status lines are printed in ink. */
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-thin-line[data-status=working]{background-image:repeating-linear-gradient(180deg,transparent 0 5px,color-mix(in oklab,var(--pp-ink) 75%,transparent) 5px 7px)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-thin-line[data-status=attention]{box-shadow:0 0 0 1px var(--pp-ink)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-thin-line[data-status=done]{box-shadow:inset 0 5px 0 var(--pp-ink)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-thin-expand:is(:hover,:focus-visible){outline-color:var(--pp-ink)}
+
+/* ── Composer: a white card ruled in ink with a hard offset shadow; send is the ink block. */
+html[data-acid-chrome=marathon][data-industrial-mode=day] .GRgSLq_card{background:color-mix(in oklab,var(--pp-stock) 25%,#fff)!important;border:1px solid var(--pp-ink)!important;box-shadow:4px 4px 0 var(--pp-ink)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .GRgSLq_card .GRgSLq_primary:hover{background:color-mix(in oklab,var(--pp-ink) 80%,#000)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .GRgSLq_card .acid-layered:not(.GRgSLq_primary){background:var(--mf-panel)!important;border-color:var(--mf-line-2)!important}
+
+/* ── Menus and dialogs: the item card on stock, its rows and footers one step darker. */
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-ws-fly-new:hover{background:color-mix(in oklab,var(--pp-ink) 80%,#000)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-ws-fly-row:hover .acid-ws-fly-time{color:var(--mf-muted)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-cs-col+.acid-cs-col{background:var(--mf-deep)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-cs-swatch{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--pp-ink) 25%,transparent)}
+html[data-acid-chrome=marathon][data-industrial-mode=day] :is(.acid-ws-flyout,[data-menu-material],.acid-dialog){box-shadow:4px 4px 0 var(--pp-ink)!important}

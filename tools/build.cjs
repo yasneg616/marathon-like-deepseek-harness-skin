@@ -6,6 +6,8 @@ const css = (fs.readFileSync(path.join(root, 'src/skin.css'), 'utf8') + '\n' + f
   .concat('\n', fs.readFileSync(path.join(root, 'src/token-activity.css'), 'utf8'))
   .concat('\n', fs.readFileSync(path.join(root, 'src/marathon.css'), 'utf8'))
   .concat('\n', fs.readFileSync(path.join(root, 'src/chrome.css'), 'utf8'))
+  // Day mode (PAPER) reuses the chrome's tokens with paper and ink swapped, so it follows chrome.css.
+  .concat('\n', fs.readFileSync(path.join(root, 'src/paper.css'), 'utf8'))
   // The question panel is authored as its own file so it can be tuned without touching the shell.
   // It is concatenated last on purpose: its rules are meant to win ties against the shell's
   // generic button/header rules, and it introduces no `Prefix_local` token for the hash rewriter.

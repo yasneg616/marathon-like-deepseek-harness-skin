@@ -102,7 +102,7 @@ html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_tr
    createReasonCore rewrites data-gl-* attributes and custom properties, removed when the popover closes.
    Only the rampant hazard stripe moves on its own, and it stops with motion off or reduced motion. */
 .acid-rc-owner{display:none}
-.acid-core{position:relative;margin:6px 0 0;isolation:isolate;--core-acc:var(--acid-accent-display);--core-paper:#ECECE8;--core-ink:#0B0C0D;--core-grey:#5A5E5E;--core-dim:#3A3D3D}
+.acid-core{position:relative;margin:6px 0 0;isolation:isolate;--core-acc:var(--acid-accent-display);--core-paper:#ECECE8;--core-ink:#0B0C0D;--core-grey:#5A5E5E;--core-dim:#3A3D3D;--core-fx:var(--acid-fx-light,#ECECE8);--core-fx-on:var(--acid-fx-dark,#0B0C0D)}
 .acid-core-stripe{display:block;height:3px;margin:0 0 12px;background:var(--core-acc)}
 .acid-core[data-tier="0"] .acid-core-stripe{background:var(--core-dim)}
 .acid-core[data-tier="3"] .acid-core-stripe{height:8px;background:repeating-linear-gradient(135deg,var(--core-acc) 0 10px,var(--core-ink) 10px 20px);animation:acid-core-march .6s linear infinite}
@@ -114,9 +114,9 @@ html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_tr
 [data-gl-text]{position:relative}
 [data-gl-text][data-scr]>.acid-gl-t{visibility:hidden}
 [data-gl-text][data-scr]:after{content:attr(data-scr);position:absolute;left:0;top:0;white-space:nowrap}
-[data-gl-text][data-gl-inv]{background:#ECECE8;color:#0B0C0D!important}
+[data-gl-text][data-gl-inv]{background:var(--acid-fx-light,#ECECE8);color:var(--acid-fx-dark,#0B0C0D)!important}
 .acid-model-popover{translate:var(--jx,0) var(--jy,0)}
-.acid-model-popover[data-panel=core][data-acid-rampant]{border-color:#ECECE8;box-shadow:0 0 0 1px #ECECE8,5px 5px 0 color-mix(in srgb,var(--acid-ink) 35%,transparent)}
+.acid-model-popover[data-panel=core][data-acid-rampant]{border-color:var(--acid-fx-light,#ECECE8);box-shadow:0 0 0 1px var(--acid-fx-light,#ECECE8),5px 5px 0 color-mix(in srgb,var(--acid-ink) 35%,transparent)}
 /* Number and word: three stacked copies, two hidden until a break cuts them into slices. */
 .acid-core-hud{display:flex;align-items:center;gap:18px;min-width:0}
 .acid-core-led,.acid-core-word{display:grid;justify-items:start}
@@ -130,13 +130,13 @@ html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_tr
 .acid-core-led>b{font:900 92px/.86 var(--acid-display);font-synthesis:none;letter-spacing:-.02em;color:var(--core-acc);-webkit-mask:radial-gradient(circle at 3px 3px,#000 2.3px,transparent 2.9px) 0 0/6px 6px;mask:radial-gradient(circle at 3px 3px,#000 2.3px,transparent 2.9px) 0 0/6px 6px}
 .acid-core[data-tier="0"] .acid-core-led>b{color:var(--core-dim)}
 .acid-core[data-tier="2"] .acid-core-led>b{filter:drop-shadow(3px 0 var(--core-grey))}
-.acid-core[data-tier="3"] .acid-core-led>b{filter:drop-shadow(5px 0 var(--core-paper))}
+.acid-core[data-tier="3"] .acid-core-led>b{filter:drop-shadow(5px 0 var(--core-fx))}
 .acid-core-state{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .acid-core-caption{font:700 10px/1 var(--acid-mono);letter-spacing:.2em;color:var(--dsw-alias-label-tertiary)}
 .acid-core-word>b{font:900 26px/1 var(--acid-display);font-synthesis:none;letter-spacing:.04em;white-space:nowrap;color:var(--dsw-alias-label-primary)}
 .acid-core[data-tier="0"] .acid-core-word>b{color:var(--dsw-alias-label-tertiary)}
 .acid-core[data-tier="2"] .acid-core-word>b{text-shadow:3px 0 var(--core-grey)}
-.acid-core[data-tier="3"] .acid-core-word>b{padding:4px 8px;background:var(--core-paper);color:var(--core-ink)}
+.acid-core[data-tier="3"] .acid-core-word>b{padding:4px 8px;background:var(--core-fx);color:var(--core-fx-on)}
 .acid-core-temp{display:flex;align-items:center;gap:8px}
 .acid-core-temp>i{display:block;width:120px;height:4px;background:var(--acid-rule)}
 .acid-core-temp em{display:block;height:100%;background:var(--core-acc);transform-origin:0 50%}
@@ -157,7 +157,7 @@ html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_tr
 .acid-core-mod[data-on][data-type=hatch]{--fill:repeating-linear-gradient(135deg,var(--core-acc) 0 4px,var(--core-ink) 4px 8px);--rule:var(--core-acc)}
 .acid-core-mod[data-on][data-type=label]{--fill:var(--core-ink);--rule:var(--core-acc);--label:var(--core-acc)}
 .acid-core-mod[data-on][data-type=code]{--fill:repeating-linear-gradient(90deg,var(--core-paper) 0 2px,transparent 2px 4px,var(--core-paper) 4px 5px,transparent 5px 7px,var(--core-paper) 7px 10px,transparent 10px 12px) var(--core-ink);--rule:var(--core-paper)}
-.acid-core-mod[data-on][data-type=white]{--fill:var(--core-paper);--rule:var(--core-paper);--label:var(--core-ink)}
+.acid-core-mod[data-on][data-type=white]{--fill:var(--core-paper);--rule:var(--core-fx);--label:var(--core-ink)}
 .acid-core-mod[data-on][data-type=dots]{--fill:radial-gradient(circle,var(--core-acc) 1.2px,transparent 1.6px) 0 0/4px 4px var(--core-ink);--rule:var(--core-acc)}
 .acid-core-mod[data-on][data-gl-inv][data-type=solid]{--fill:var(--core-ink);--label:var(--core-acc)}
 .acid-core-mod[data-on][data-gl-inv][data-type=hatch]{--fill:repeating-linear-gradient(135deg,var(--core-paper) 0 4px,var(--core-ink) 4px 8px);--rule:var(--core-paper)}
@@ -171,7 +171,7 @@ html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_tr
 .acid-core-seg{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0;height:calc(40px + var(--i) * var(--acid-core-step));padding:8px;box-shadow:inset 0 0 0 1px var(--acid-rule);color:var(--dsw-alias-label-primary);translate:var(--mx,0) 0}
 .acid-core-seg[data-under]{background:color-mix(in srgb,var(--acid-accent-display) 20%,transparent);box-shadow:inset 0 0 0 1px var(--acid-accent-display)}
 .acid-core-seg[data-on]{background:var(--acid-accent-display);box-shadow:inset 0 0 0 1px var(--acid-accent-display);color:#0B0C0D}
-.acid-core-seg[data-on][data-gl-inv]{background:#ECECE8;box-shadow:inset 0 0 0 1px #ECECE8}
+.acid-core-seg[data-on][data-gl-inv]{background:var(--acid-fx-light,#ECECE8);box-shadow:inset 0 0 0 1px var(--acid-fx-light,#ECECE8);color:var(--acid-fx-dark,#0B0C0D)}
 .acid-core-seg-name{font:700 13px/1 var(--acid-mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .acid-core-seg-state{font:500 8px/1 var(--acid-mono);letter-spacing:.12em;opacity:.75;white-space:nowrap;overflow:hidden;max-width:100%}
 .acid-core-segs input[type=range]{position:absolute;inset:0;z-index:3;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;appearance:none;-webkit-appearance:none;background:transparent}
@@ -190,7 +190,7 @@ html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_tr
 .acid-model-note-code{font:500 11px/1.5 var(--acid-mono);letter-spacing:.06em}
 /* The window layer for Max: two flashes, tearing bands, a hazard frame and the stamp. */
 .acid-rc-window{position:fixed;inset:0;z-index:1200;pointer-events:none;overflow:hidden}
-.acid-rc-flash{position:absolute;inset:0;background:#ECECE8;opacity:0}
+.acid-rc-flash{position:absolute;inset:0;background:var(--acid-fx-light,#ECECE8);opacity:0}
 .acid-rc-tear{position:absolute;left:0;right:0;background:#0B0C0D;transform:translateX(105%)}
 .acid-rc-tear:nth-of-type(2){top:17%;height:46px}.acid-rc-tear:nth-of-type(3){top:50%;height:18px}.acid-rc-tear:nth-of-type(4){top:68%;height:72px}
 .acid-rc-tear[data-accent]{top:36%;height:10px;background:var(--acid-accent-display)}
