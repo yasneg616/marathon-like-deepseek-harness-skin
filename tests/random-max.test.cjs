@@ -40,7 +40,16 @@ function fixture(selectResult = { ok: true }) {
     output:()=>find(render(),node=>node.type==='output'), async settle(){await Promise.resolve(); await Promise.resolve();render();} };
 }
 
-test('native drag keeps its continuous position after acknowledgement and sends only a supported enum', async () => {
+test('the effort chip opens the core alone, one segment per level over a stepped range', () => {
+  const f=fixture(), range=f.range(), tree=f.render();
+  const find=(node,p)=>{if(!node||typeof node!=='object')return;if(p(node))return node;for(const c of node.children||[]){const r=find(c,p);if(r)return r;}};
+  assert.equal(range.props.step,1);
+  assert.equal(find(tree,n=>n.props?.className==='acid-model-list'),undefined);
+  const segs=find(tree,n=>n.props?.className==='acid-core-segs');
+  assert.equal(segs.children.filter(n=>n.props?.className==='acid-core-seg').length,2);
+  assert.ok(find(tree,n=>n.props?.className==='acid-core-strip'));
+});
+test('a drag release snaps to the nearest level, stays there after acknowledgement and sends only a supported enum', async () => {
   const f=fixture(), range=f.range();
   range.props.onPointerDown({pointerId:1,currentTarget:{setPointerCapture(){}}});
   range.props.onChange({target:{value:'.63'}});
@@ -48,7 +57,7 @@ test('native drag keeps its continuous position after acknowledgement and sends 
   f.range().props.onPointerUp({currentTarget:{value:'.63'}});
   await f.settle();
   assert.deepEqual(f.calls,[{provider:'p',model:'m',reasoningEffort:'max'}]);
-  assert.equal(f.range().props.value,.63); assert.equal(f.output().children[0],'High → Max');
+  assert.equal(f.range().props.value,1); assert.equal(f.output().children[0],'Max');
   f.state.current={provider:'p',model:'m',reasoningEffort:'high'};f.render();
   assert.equal(f.range().props.value,0);
 });
@@ -57,14 +66,14 @@ test('keyboard change and keyup do not erase the draft or duplicate a pending co
   range.props.onChange({target:{value:'.6'}});
   range.props.onKeyUp({key:'ArrowRight',currentTarget:{value:'.6'}});
   await f.settle();
-  assert.equal(f.range().props.value,.6);assert.equal(f.calls.length,1);
+  assert.equal(f.range().props.value,1);assert.equal(f.calls.length,1);
 });
-test('failed host save rolls back the visual position; same-level movement keeps it without a request', async () => {
+test('failed host save rolls back the visual position; same-level movement snaps back without a request', async () => {
   const f=fixture({ok:false,error:{code:'session/writer-held',message:'busy'}});
   f.range().props.onChange({target:{value:'.65'}});await f.settle();
   assert.equal(f.range().props.value,0);
   f.range().props.onChange({target:{value:'.3'}});await f.settle();
-  assert.equal(f.range().props.value,.3);assert.equal(f.calls.length,1);
+  assert.equal(f.range().props.value,0);assert.equal(f.calls.length,1);
 });
 test('actual sparse, reordered and single-level catalogs determine charge without synthetic tiers', () => {
   const {api}=fixture();

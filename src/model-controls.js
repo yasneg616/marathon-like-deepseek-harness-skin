@@ -4,12 +4,12 @@ const MODEL_DICTIONARIES = {
     'models.default':'Default', 'models.choose':'选择模型', 'models.loading':'正在加载模型…', 'models.empty':'没有匹配的模型',
     'models.none':'当前模型未提供推理等级。', 'models.unavailable':'当前保存的等级已不可用，请选择一个支持的等级。',
     'models.partial':'部分提供方加载失败，已加载的模型仍可选择。', 'models.close':'关闭模型选择', 'models.retry':'重试',
-    'models.saving':'正在保存选择…', 'models.next':'应用于下一条消息', 'models.inUse':'会话正由其他连接使用，请稍后重试。' },
+    'models.saving':'正在保存选择…', 'models.next':'应用于下一条消息', 'models.snap':'拖动会吸附到最近一格 · ←→ 调整', 'models.inUse':'会话正由其他连接使用，请稍后重试。' },
   en: { 'models.title':'Model & reasoning', 'models.model':'Model', 'models.effort':'Reasoning effort', 'models.search':'Search configured models',
     'models.default':'Default', 'models.choose':'Select model', 'models.loading':'Loading models…', 'models.empty':'No matching models',
     'models.none':'This model provides no reasoning levels.', 'models.unavailable':'The saved level is unavailable. Choose a supported level.',
     'models.partial':'Some providers failed to load. Loaded models remain available.', 'models.close':'Close model selection', 'models.retry':'Retry',
-    'models.saving':'Saving selection…', 'models.next':'Applies to the next message', 'models.inUse':'This session is in use by another connection. Try again later.' }
+    'models.saving':'Saving selection…', 'models.next':'Applies to the next message', 'models.snap':'Snaps to the nearest level · ←→ to adjust', 'models.inUse':'This session is in use by another connection. Try again later.' }
 };
 
 function modelControlSnapshot(state, defaultLabel = 'Default') {
@@ -54,44 +54,68 @@ function ModelGlyph({ kind = 'model' }) {
 
 /* ───────── Reasoning effort as rampancy ─────────
    More effort = closer to rampancy: Off DORMANT · Low STABLE · High METASTABLE · Max RAMPANT.
-   The meter is an AI core (rings of dots) over a dot waveform; the conversation's "+" grid is
-   redrawn under it so the whole room reacts. Dragging leaves a trail, throws sparks above High and
-   clicks at every level; each level lands with its own moment (Off powers down, Low boots, High
-   warns, Max detonates across the window and stays rampant until it is left).
-   Everything here lives only while the popover is open and is removed on close. Flashes are single
-   events; anything that repeats changes at most every 400 ms. Quiet keeps the meter and drops the
-   shakes, tears, overflow and window-wide moments; off draws one still frame and leaves the grid. */
+   The panel is a dot LED number, a state word and a strip of poster modules (solid, hatch, code,
+   label, white, dots) that light up with effort. One accent colour; black, white and grey carry the
+   tension. Nothing loops: the panel stays still, then breaks for a few 55 ms frames and snaps back
+   (Low about every 6 s, High every 2 s, Max under 1 s; every landing breaks once). A break tears
+   modules, the number, the word and whole rows sideways, inverts and scrambles labels, swaps
+   segments, drags the temperature bar, runs a crush band and jumps the window. The conversation's
+   "+" grid answers: crosses near the panel take the accent, a ring runs out on every landing, Max
+   turns them into ✕ from the panel outward, and each break tears grid rows and drops glyphs.
+   Everything lives only while the popover is open. Quiet keeps the lit grid and the landing ring
+   and drops the breaks and the Max moment; off (or reduced motion) draws nothing that moves. */
 const RC_STATES = { off: ['DORMANT', 0], none: ['DORMANT', 0], minimal: ['STABLE', .6], low: ['STABLE', 1], medium: ['STABLE+', 1.5], high: ['METASTABLE', 2], xhigh: ['METASTABLE+', 2.5], max: ['RAMPANT', 3] };
 const rcState = level => RC_STATES[String(level?.id ?? '').toLowerCase()] ?? ['ONLINE', 1];
 const rcClamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const rcSmooth = v => { v = rcClamp(v); return v * v * (3 - 2 * v); };
-const rcHash = (a, b) => { let x = Math.imul(a ^ Math.imul(b, 0x9E3779B1), 0x85EBCA6B) >>> 0; x ^= x >>> 13; x = Math.imul(x, 0xC2B2AE35) >>> 0; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
 const RC_GLYPHS = 'ABCDEFGHJKLMNPRSTVWXZ';
+const RC_SCRAMBLE = 'ABCDEFGHJKLMNPRSTVWXZ0123456789#/';
 function rcRampancy(levels, v) {
   if (!levels?.length) return 0;
   const lo = Math.floor(rcClamp(v, 0, levels.length - 1)), hi = Math.min(levels.length - 1, lo + 1), k = v - lo;
   return rcState(levels[lo])[1] * (1 - k) + rcState(levels[hi])[1] * k;
 }
+// Four tiers drive every visual: 0 dormant, 1 stable, 2 metastable, 3 rampant.
+function rcTier(level) { const r = rcState(level)[1]; return r >= 2.75 ? 3 : r >= 1.75 ? 2 : r >= .5 ? 1 : 0; }
+const RC_HEX = ['0x0000 · IDLE', '0x2A1F · NOMINAL', '0x7C3E · OVERDRIVE', '0xFFFF · UNBOUND'];
+// [width weight, height px, fill, tier that lights it, label]
+const RC_MODULES = [[40, 56, 'solid', 1, '01'], [16, 56, 'hatch', 2, ''], [56, 40, 'label', 1, 'A7'], [24, 56, 'code', 3, ''], [8, 24, 'solid', 2, ''],
+  [48, 56, 'white', 2, 'RMP'], [32, 48, 'dots', 3, ''], [72, 56, 'solid', 1, 'DSH'], [24, 32, 'label', 3, '7G'], [16, 56, 'hatch', 1, '']];
+// How hard each tier breaks: modules hit, tear distance, and the odds of every other effect.
+const RC_BREAK = [null,
+  { k: [1, 1], dx: [2, 4], inv: .5, scr: .3, swap: 0, smear: 0, crush: 0, jump: 0, rows: [0, 1], rdx: [3, 6], el: .12, gly: .012, blk: .006, grows: [0, 1], gdx: [4, 10] },
+  { k: [2, 3], dx: [4, 12], inv: .3, scr: .5, swap: .1, smear: .12, crush: .3, jump: .1, rows: [1, 2], rdx: [4, 14], el: .25, gly: .035, blk: .015, grows: [1, 3], gdx: [8, 28] },
+  { k: [4, 7], dx: [6, 24], inv: .4, scr: .8, swap: .2, smear: .25, crush: .7, jump: .35, rows: [2, 4], rdx: [8, 32], el: .45, gly: .07, blk: .03, grows: [2, 5], gdx: [14, 56] }];
+const RC_EVERY = [null, [5000, 7000], [1800, 3000], [600, 1200]], RC_FRAMES = [null, [2, 2], [4, 6], [6, 10]], RC_KICK = [3, 3, 6, 10];
+const rcInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rcSign = () => Math.random() < .5 ? -1 : 1;
+const rcShuffle = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+function rcScramble(text, ratio) {
+  return [...String(text)].map(ch => ch === ' ' || ch === '·' || Math.random() > ratio ? ch : RC_SCRAMBLE[Math.random() * RC_SCRAMBLE.length | 0]).join('');
+}
 
 function createReasonCore(surface, initial) {
-  let levels = initial.levels, motion = initial.motion, value = initial.value ?? 0, shown = -1, disposed = false;
-  let pulses = [], sparks = [], trail = [], drops = [], rings = [], waves = [], lastInput = null, dragAt = -1e9;
-  let bootAt = -1e9, powerAt = -1e9, offAt = -1e9, spreadAt = -1e9, unspreadAt = -1e9, lastBeat = -1e9, rampant = false, tremor = 0, frame = 0;
+  let levels = initial.levels, motion = initial.motion, shown = -1, tier = 0, disposed = false;
+  let left = 0, breakTier = 1, ticker = 0, next = 0, gridBreak = null, ringAt = -1e9, spreadAt = -1e9, frame = 0;
+  const trigger = initial.trigger, popover = surface.closest('.acid-model-popover'), scope = popover ?? surface;
   const q = selector => surface.querySelector(selector);
-  const field = q('.acid-rc-field'), ctx = field?.getContext('2d'), range = q('input[type=range]');
-  const led = q('.acid-rc-num'), word = q('.acid-rc-word'), bar = q('.acid-rc-bar em'), ghost = q('.acid-rc-ghost'), warn = q('.acid-rc-warn'), crt = q('.acid-rc-crt');
-  const hazards = [...surface.querySelectorAll('.acid-rc-hazard')], popover = surface.closest('.acid-model-popover');
-  const full = () => motion === 'full', live = () => motion !== 'off';
+  const led = q('.acid-core-led'), word = q('.acid-core-word'), crush = q('.acid-gl-crush'), temp = q('.acid-core-temp i'), segs = q('.acid-core-segs');
+  const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const full = () => motion === 'full' && !reduced(), live = () => motion !== 'off' && !reduced();
   const tone = () => getComputedStyle(surface).getPropertyValue('--acid-accent-display').trim() || '#C6F500';
   const timers = new Set(), later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); };
   const animations = new Set(), play = (node, frames, options) => { if (!node?.animate) return null; const a = node.animate(frames, options); animations.add(a); a.finished.then(() => animations.delete(a), () => animations.delete(a)); return a; };
-  const shake = (node, px = 4, ms = 200) => { if (full()) play(node, [{ transform: 'none' }, { transform: `translate(${px}px,${-px / 2}px)` }, { transform: `translate(${-px * .75}px,${px / 2}px)` }, { transform: 'none' }], { duration: ms, easing: 'steps(3,end)' }); };
 
-  /* Window layer: the Max detonation (rings, stamp, frame), outside the popover. */
+  // The number and the word are drawn three times so a break can cut them into slices.
+  const copies = el => { if (!el) return []; el.textContent = ''; return [0, 1, 2].map(() => el.appendChild(document.createElement('b'))); };
+  const ledCopies = copies(led), wordCopies = copies(word);
+  let ledText = '', wordText = '';
+  const write = (list, text) => { for (const b of list) b.textContent = text; };
+
+  /* Window layer: the Max moment (flash, tears, hazard frame, stamp), outside the popover. */
   const fx = document.createElement('div'); fx.className = 'acid-rc-window'; fx.setAttribute('aria-hidden', 'true'); fx.dataset.acidMotionOwned = '';
-  fx.innerHTML = '<canvas class="acid-rc-fx"></canvas><b class="acid-rc-stamp">RAMPANT</b><i class="acid-rc-frame"></i>';
+  fx.innerHTML = '<i class="acid-rc-flash"></i><i class="acid-rc-tear"></i><i class="acid-rc-tear"></i><i class="acid-rc-tear"></i><i class="acid-rc-tear" data-accent></i><i class="acid-rc-frame"></i><b class="acid-rc-stamp">RAMPANT</b>';
   document.body.append(fx);
-  const fxCanvas = fx.querySelector('canvas'), fctx = fxCanvas.getContext('2d'), stamp = fx.querySelector('b'), frameEl = fx.querySelector('i');
+  const flash = fx.querySelector('.acid-rc-flash'), tears = [...fx.querySelectorAll('.acid-rc-tear')], frameEl = fx.querySelector('.acid-rc-frame'), stamp = fx.querySelector('.acid-rc-stamp');
 
   /* The conversation's "+" grid, redrawn in the same places (56 px cells, centres at 20 + 56n). */
   const root = document.documentElement.dataset.acidChrome === 'marathon' ? document.querySelector('[data-phase]:has([data-composer-card])') : null;
@@ -99,226 +123,202 @@ function createReasonCore(surface, initial) {
   const gctx = grid.getContext('2d');
   function mountGrid() { if (!root || !live() || grid.isConnected) return; root.dataset.acidRcGrid = ''; root.prepend(grid); }
   function unmountGrid() { grid.remove(); if (root) delete root.dataset.acidRcGrid; }
-
-  let W = 0, H = 0, GW = 0, GH = 0;
-  const M = 18, P = 8, L = 4;
+  let GW = 0, GH = 0;
   function size() {
     const dpr = devicePixelRatio || 1;
-    if (field) { const r = field.getBoundingClientRect(); W = r.width; H = r.height; field.width = Math.max(1, W * dpr); field.height = Math.max(1, H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    fxCanvas.width = innerWidth * dpr; fxCanvas.height = innerHeight * dpr; fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (root) { const r = root.getBoundingClientRect(); GW = r.width; GH = r.height; grid.width = Math.max(1, GW * dpr); grid.height = Math.max(1, GH * dpr); gctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    if (segs) { const r = segs.getBoundingClientRect(), n = Math.max(1, levels.length); segs.style.setProperty('--acid-core-thumb', `${Math.max(16, r.width / n)}px`); }
+    redraw();
   }
-  const resize = new ResizeObserver(size); if (field) resize.observe(field); if (root) resize.observe(root);
-  addEventListener('resize', size);
-
-  const inner = () => ({ ix: M, iy: M, iw: W - M * 2, ih: H - M * 2 });
-  // Screen position of the range thumb for a value (thumb is 18 px wide).
-  function thumbScreen(v = value) { const r = range?.getBoundingClientRect(); if (!r) return [0, 0]; return [r.left + 9 + (r.width - 18) * (v / Math.max(1, levels.length - 1)), r.top + r.height / 2]; }
-  function thumbLocal(v = value) { const f = field.getBoundingClientRect(), [x, y] = thumbScreen(v); return [x - f.left, y - f.top]; }
-  const wave = (x, y, opts = {}) => waves.push({ t: performance.now(), x, y, s: .5, v: .9, w: 60, push: 0, warm: false, ...opts });
+  const resize = new ResizeObserver(size); if (root) resize.observe(root); if (popover) resize.observe(popover); if (segs) resize.observe(segs);
+  addEventListener('resize', size); addEventListener('scroll', redraw, true);
   const panelCentre = () => { const r = popover?.getBoundingClientRect() ?? surface.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
-  function drawMeter(tick) {
-    if (!ctx || !W) return;
-    const r = rcRampancy(levels, value), g = rcSmooth((r - 1) / 1.2), gl = full() ? rcSmooth((r - 1.8) / 1.2) : 0, ov = full() ? rcSmooth((r - 2.5) / .5) : 0;
-    const { ix, iy, iw, ih } = inner(), y0 = iy + 132, half = 24, [tx, ty] = thumbLocal();
-    const amp = .08 + .9 * rcSmooth(r / 2.4), speed = .0016 + .0042 * r;
-    const pk = rcClamp((tick - powerAt) / 520), squeeze = pk < 1 ? 1 - rcSmooth(pk) * .92 : 1;
-    const bk = rcClamp((tick - bootAt) / 480), scanX = bk < 1 ? ix + iw * bk : Infinity;
-    ctx.clearRect(0, 0, W, H);
-    const ps = Array.from({ length: L * 2 }, () => new Path2D());
-    const dot = (x, y, a, hot, s = 1) => { if (a < .04) return; const lv = Math.min(L - 1, a * L | 0), rad = (1 + 2 * (lv + 1) / L) * s, p = ps[lv + (hot ? L : 0)]; p.moveTo(x + rad, y); p.arc(x, y, rad, 0, 7); };
-    for (let y = P / 2; y < H; y += P) {
-      const row = Math.round(y / P), inside = y > iy && y < iy + ih, slot = Math.floor(tick / 110);
-      const shift = gl && rcHash(row, slot) > 1 - .32 * gl ? (rcHash(row + 5, slot) - .5) * 90 * gl : 0;
-      for (let x = P / 2; x < W; x += P) {
-        if (!(inside && x > ix && x < ix + iw)) { if (ov && y > iy && rcHash(x * 31 + y, Math.floor(tick / 130)) > 1 - .12 * ov) dot(x, y, .5 + .5 * ov, true); continue; }
-        if (x > scanX) continue;
-        const sx = x + shift, col = Math.round(sx / P), hud = y < iy + 96 && x > ix + 140;
-        const phase = (((col - tick * speed * 8) % 26) + 26) % 26, pulse = phase < 1.5 ? 1 : phase < 3 ? .55 : .18 + .12 * Math.sin(col * .4 - tick * speed);
-        const h = amp * (pulse * (1 - g) + rcHash(col, Math.floor(tick / (150 - 90 * g))) * g) * squeeze, d = Math.abs(y - y0) / half;
-        let a = d < h ? .3 + .7 * (1 - d / Math.max(h, .001)) : .05;
-        if (r < .7 && Math.abs(y - y0) < P / 2) a = Math.max(a, (.18 + .22 * (.5 + .5 * Math.sin(tick / 800))) * (1 - r / .7) + .1);
-        if (ov && !hud) a = Math.min(1, a + .25 * ov * rcHash(col * 7 + row, Math.floor(tick / 90)));
-        if (hud) a *= .3;
-        dot(x, y, a, sx <= tx);
-      }
-      if (bk < 1 && inside) dot(scanX, y, 1, true, 1.3);
-    }
-    // The core: more rings, faster, less stable with effort; flung apart when rampant.
-    const cx = ix + 70, cy = iy + 70, count = rcClamp(1 + r, 1, 4);
-    for (let k = 0; k < 4; k++) {
-      const vis = rcClamp(count - k); if (vis <= 0) continue;
-      const n = 10 + k * 7, R = 15 + k * 14, rot = tick * .0005 * (.3 + r * .9) * (k % 2 ? -1 : 1);
-      for (let i = 0; i < n; i++) {
-        if (i % (4 + k) === 0) continue;
-        const jit = (rcHash(i + k * 97, Math.floor(tick / 120)) - .5) * 10 * g, fling = ov * rcHash(i * 3 + k, Math.floor(tick / 200)) * 30, ang = i / n * Math.PI * 2 + rot, rr = (R + jit + fling) * squeeze;
-        dot(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr, vis * (.45 + .55 * (k / 3)), k <= r);
-      }
-    }
-    // The heart beats; when rampant it alternates at 2.5 Hz, under the three-per-second limit.
-    const heart = r < .5 ? .25 + .15 * Math.sin(tick / 800) : r > 2.6 && full() ? (Math.floor(tick / 400) % 2 ? 1 : .55) : .6 + .4 * Math.sin(tick / (500 - 120 * r));
-    for (let yy = -8; yy <= 8; yy += 4) for (let xx = -8; xx <= 8; xx += 4) if (xx * xx + yy * yy <= 72) dot(cx + xx, cy + yy, heart * squeeze, r >= 1);
-    if (full() && r > 2.6 && rcHash(Math.floor(tick), 3) < .25) { const a = rcHash(Math.floor(tick), 7) * Math.PI * 2; sparks.push({ x: cx + Math.cos(a) * 58, y: cy + Math.sin(a) * 58, vx: Math.cos(a) * .25, vy: Math.sin(a) * .25 - .05, t: tick }); }
-    pulses = pulses.filter(p => tick - p.t < 320);
-    for (const p of pulses) { const k = (tick - p.t) / 320; for (let y = iy + 6; y < iy + ih; y += P) dot(p.x, y, 1 - k, true, 1.2); }
-    trail = trail.filter(t2 => tick - t2.t < 260); sparks = sparks.filter(s => tick - s.t < 900).slice(-160);
-    const c = tone();
-    ps.forEach((p, i) => { ctx.globalAlpha = .3 + .7 * ((i % L) + 1) / L; ctx.fillStyle = i >= L ? c : '#8C908E'; ctx.fill(p); });
-    ctx.strokeStyle = c; ctx.lineWidth = 2;
-    for (const t2 of trail) { ctx.globalAlpha = (1 - (tick - t2.t) / 260) * .6; ctx.strokeRect(t2.x - 9, ty - 9, 18, 18); }
-    ctx.fillStyle = c;
-    for (const s of sparks) { const age = tick - s.t; ctx.globalAlpha = 1 - age / 900; ctx.fillRect(s.x + s.vx * age, s.y + s.vy * age + .0004 * age * age, 3, 3); }
-    // Their script pours out of the band once the core is past metastable.
-    if (gl > .25) {
-      const want = Math.round(24 * gl);
-      while (drops.length < want) drops.push({ x: ix + 140 + Math.random() * (iw - 150), y: iy + 100 + Math.random() * (ih - 130), v: 40 + Math.random() * 90, ch: RC_GLYPHS[Math.random() * 21 | 0], t: tick });
-      drops = drops.slice(0, want); ctx.font = "13px 'Acid Cipher'";
-      for (const d of drops) { const yy = d.y - (tick - d.t) * d.v / 1000; if (yy < iy + 98) { d.y = iy + ih - 44 - Math.random() * 20; d.t = tick; d.x = ix + 140 + Math.random() * (iw - 150); } ctx.globalAlpha = .35 + .5 * gl; ctx.fillText(d.ch, d.x, yy); }
-    } else drops = [];
-    ctx.globalAlpha = 1;
-  }
-
-  function drawWindow(tick) {
-    if (!rings.length) return;
-    fctx.clearRect(0, 0, innerWidth, innerHeight);
-    rings = rings.filter(ring => tick - ring.t < 1000); if (!rings.length) return;
-    const c = tone(), G = 12, D = Math.hypot(innerWidth, innerHeight);
-    for (const ring of rings) {
-      const k = (tick - ring.t) / 1000, R1 = (1 - (1 - Math.min(1, k * 1.4)) ** 3) * D, R2 = (1 - (1 - rcClamp(k * 1.4 - .2)) ** 3) * D * .9, p1 = new Path2D(), p2 = new Path2D();
-      for (let y = G / 2; y < innerHeight; y += G) for (let x = G / 2; x < innerWidth; x += G) {
-        const d = Math.hypot(x - ring.x, y - ring.y);
-        if (Math.abs(d - R1) < 24) { const s = 1.2 + 3 * (1 - Math.abs(d - R1) / 24); p1.moveTo(x + s, y); p1.arc(x, y, s, 0, 7); }
-        else if (R2 > 0 && Math.abs(d - R2) < 8) { p2.moveTo(x + 1.6, y); p2.arc(x, y, 1.6, 0, 7); }
-      }
-      fctx.globalAlpha = 1 - k; fctx.fillStyle = c; fctx.fill(p1); fctx.globalAlpha = (1 - k) * .7; fctx.fillStyle = '#ECECE8'; fctx.fill(p2);
-    }
-    fctx.globalAlpha = 1;
-  }
-
-  function drawGrid(tick) {
-    if (!grid.isConnected || !GW) return;
+  function drawGrid(now) {
+    if (!grid.isConnected || !GW) return false;
     gctx.clearRect(0, 0, GW, GH);
-    const rb = root.getBoundingClientRect(), r = rcRampancy(levels, value), id = String(levels[shown]?.id ?? '').toLowerCase();
-    const left = rb.left + root.clientLeft, top = rb.top + root.clientTop;
-    const [panelX, panelY] = panelCentre(), [thumbX, thumbY] = thumbScreen();
-    const pcx = panelX - left, pcy = panelY - top, thx = thumbX - left, thy = thumbY - top;
-    if (r >= .5 && tick - lastBeat > 2600 - 600 * r) { lastBeat = tick; waves.push({ t: tick, x: pcx, y: pcy, s: .25 + .2 * r, v: .45 + .15 * r, w: 70, push: 0, warm: false, local: true }); }
-    waves = waves.filter(w => tick - w.t < 2600);
-    const g = full() ? rcSmooth((r - 1.2) / 1.5) : 0, drag = rcClamp(1 - (tick - dragAt) / 500), spread = rampant ? (tick - spreadAt) * 1.5 : -1;
-    const unturn = rampant ? 1 : unspreadAt > 0 ? rcClamp(1 - (tick - unspreadAt) / 450) : 0, offR = id === 'off' || id === 'none' ? (tick - offAt) * 1.3 : -1, c = tone();
-    const localWaves = waves.map(w => ({ ...w, x: w.local ? w.x : w.x - left, y: w.local ? w.y : w.y - top, age: tick - w.t }));
-    gctx.lineWidth = 1;
-    for (let j = 0, y = 20.5; y < GH + 56; j++, y += 56) for (let i = 0, x = 20; x < GW + 56; i++, x += 56) {
-      const d = Math.hypot(x - pcx, y - pcy);
-      let glow = 0, warm = 0, push = 0;
-      for (const w of localWaves) { const k = (Math.hypot(x - w.x, y - w.y) - w.age * w.v) / w.w, e = Math.exp(-k * k) * (1 - w.age / 2600); if (w.warm) warm = Math.max(warm, w.s * e); else glow += w.s * e; push += w.push * e; }
-      const base = offR >= 0 && d < offR ? .035 : .09, turn = rampant ? rcSmooth((spread - d) / 240) : unturn;
-      let rot = turn * Math.PI / 4;
-      const pull = drag ? drag * Math.exp(-Math.hypot(thx - x, thy - y) / 260) : 0;
-      if (pull > .01) { const a = Math.atan2(thy - y, thx - x), m = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2); rot += (m > Math.PI / 4 ? m - Math.PI / 2 : m) * pull; glow += pull * .5; }
-      if (g) rot += (rcHash(i * 131 + j, Math.floor(tick / 160)) - .5) * .35 * g * Math.exp(-d / 500);
-      const ox = push ? (x - pcx) / (d || 1) * 18 * push : 0, oy = push ? (y - pcy) / (d || 1) * 18 * push : 0;
-      const alpha = Math.min(1, base + glow * .9 + warm * .9 + turn * .5), arm = 5.5 * (1 + Math.min(1.2, glow + warm) * .9 + turn * .45);
-      gctx.globalAlpha = alpha; gctx.strokeStyle = warm > glow && warm > .05 ? '#FFB000' : glow > .06 || turn > .05 ? c : '#ffffff';
-      if (g > .2 && full() && rcHash(i * 7 + j * 911, Math.floor(tick / 150)) > 1 - .012 * g) { gctx.fillStyle = c; gctx.font = "12px 'Acid Cipher'"; gctx.fillText(RC_GLYPHS[(i + j * 3) % 21], x - 4 + ox, y + 4 + oy); continue; }
-      const cs = Math.cos(rot) * arm, sn = Math.sin(rot) * arm, px = x + ox, py = y + oy;
-      gctx.beginPath(); gctx.moveTo(px - cs, py - sn); gctx.lineTo(px + cs, py + sn); gctx.moveTo(px + sn, py - cs); gctx.lineTo(px - sn, py + cs); gctx.stroke();
+    const rb = root.getBoundingClientRect(), [px, py] = panelCentre(), cx = px - rb.left - root.clientLeft, cy = py - rb.top - root.clientTop, c = tone();
+    const lit = [0, 360, 520, 820][tier], base = [.06, .09, .1, .16][tier];
+    const age = now - ringAt, ringR = age * .95, ring = live() && age < 950;
+    const spread = tier === 3 ? (now - spreadAt) * 1.1 : -1, far = Math.hypot(GW, GH);
+    gctx.lineWidth = 1; gctx.font = "12px 'Acid Cipher'";
+    for (let j = 0, y = 20.5; y < GH + 56; j++, y += 56) {
+      const dx = gridBreak?.rows.get(j) ?? 0;
+      for (let i = 0, x = 20; x < GW + 56; i++, x += 56) {
+        const d = Math.hypot(x - cx, y - cy), key = j * 4096 + i, X = x + dx;
+        let col = '#ECECE8', a = base;
+        if (lit && d < lit) { col = c; a = .3 + .6 * Math.min(1, (1 - d / lit) * 1.6); }
+        if (ring && Math.abs(d - ringR) < 34) { col = tier ? '#ECECE8' : '#5A5E5E'; a = Math.max(.15, 1 - age / 1100); }
+        if (gridBreak?.glyphs.has(key)) { gctx.globalAlpha = Math.max(a, .7); gctx.fillStyle = tier === 3 ? c : '#ECECE8'; gctx.fillText(gridBreak.glyphs.get(key), X - 4, y + 4); continue; }
+        if (gridBreak?.blocks.has(key)) { gctx.globalAlpha = .9; gctx.fillStyle = gridBreak.blocks.get(key) ? c : '#ECECE8'; gctx.fillRect(X - 4, y - 4.5, 8, 8); continue; }
+        gctx.globalAlpha = a; gctx.strokeStyle = col; gctx.beginPath();
+        if (d < spread) { gctx.moveTo(X - 4.5, y - 4.5); gctx.lineTo(X + 4.5, y + 4.5); gctx.moveTo(X + 4.5, y - 4.5); gctx.lineTo(X - 4.5, y + 4.5); }
+        else { gctx.moveTo(X - 6, y); gctx.lineTo(X + 6, y); gctx.moveTo(X, y - 6); gctx.lineTo(X, y + 6); }
+        gctx.stroke();
+      }
     }
     gctx.globalAlpha = 1;
+    return ring || (spread >= 0 && spread < far);
   }
+  function paint() { frame = 0; if (disposed) return; if (drawGrid(performance.now())) frame = requestAnimationFrame(paint); }
+  function redraw() { if (!disposed && !frame && grid.isConnected) frame = requestAnimationFrame(paint); }
 
-  const loop = now => { if (disposed) return; drawMeter(now); drawWindow(now); drawGrid(now); frame = requestAnimationFrame(loop); };
-  function start() { cancelAnimationFrame(frame); if (live()) { mountGrid(); frame = requestAnimationFrame(loop); } else { unmountGrid(); fctx.clearRect(0, 0, innerWidth, innerHeight); drawMeter(0); } }
-
-  /* Readouts on the meter. */
-  function decode(text) {
-    if (!word) return; word.textContent = '';
-    const cells = [...text].map(ch => { const cell = document.createElement('i'); cell.textContent = ch; if (live()) cell.dataset.cipher = ''; word.append(cell); return cell; });
-    cells.forEach((cell, i) => later(40 + i * 45, () => { delete cell.dataset.cipher; }));
+  /* Breaks. Each frame starts from a clean panel and picks fresh damage. */
+  const mods = () => [...surface.querySelectorAll('.acid-core-mod')];
+  const texts = () => [...scope.querySelectorAll('[data-gl-text]'), ...(trigger?.isConnected ? trigger.querySelectorAll('[data-gl-text]') : [])];
+  const VARS = ['--gx', '--mx', '--sx', '--c1', '--c2', '--d2', '--d3', '--ca', '--cb', '--lsx', '--jx', '--jy'];
+  function clean() {
+    for (const el of [...scope.querySelectorAll('[data-gl-hit],[data-gl-inv],[data-gl-scr],[data-gl-cut],[data-gl-smear],[data-gl-moved]'), trigger, led, word]) {
+      if (!el) continue;
+      for (const name of ['glHit', 'glInv', 'glScr', 'glCut', 'glSmear', 'glMoved']) delete el.dataset[name];
+      el.removeAttribute('data-scr');
+      for (const name of VARS) el.style.removeProperty(name);
+    }
+    for (const el of texts()) { el.removeAttribute('data-scr'); delete el.dataset.glInv; }
+    popover?.style.removeProperty('--jx'); popover?.style.removeProperty('--jy');
+    if (crush) crush.hidden = true;
+    write(ledCopies, ledText); write(wordCopies, wordText);
+    if (gridBreak) { gridBreak = null; redraw(); }
   }
+  const mark = (el, name, vars = {}) => { el.dataset[name] = ''; for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v); };
+  const slice = (el, P) => { const a = rcInt(15, 55), b = Math.min(90, a + rcInt(12, 30)), d = rcSign() * rcInt(P.dx[0], P.dx[1]);
+    mark(el, 'glCut', { '--ca': `${a}%`, '--cb': `${b}%`, [Math.random() < .5 ? '--d2' : '--d3']: `${d}px` }); };
+  function shatter(T) {
+    clean();
+    const P = RC_BREAK[T], R = Math.random, list = mods();
+    for (const [i, el] of rcShuffle(list.map((el, i) => [i, el])).slice(0, rcInt(P.k[0], P.k[1]))) {
+      const h = el.offsetHeight;
+      if (h >= 16 && R() < .8) { const a = 4 * rcInt(1, Math.max(1, Math.floor(h / 4) - 3)), b = Math.min(h - 4, a + 4 * rcInt(1, 3)), d = rcSign() * rcInt(P.dx[0], P.dx[1]);
+        mark(el, 'glCut', { '--c1': `${a}px`, '--c2': `${b}px`, '--d2': `${d}px`, '--d3': R() < .5 ? '0px' : `${Math.round(d / 2)}px` }); }
+      if (R() < P.inv) mark(el, 'glInv');
+      if (R() < P.swap) { const nb = list[i + 1] ?? list[i - 1]; if (nb) mark(el, 'glMoved', { '--mx': `${(list[i + 1] ? 1 : -1) * (nb.offsetWidth + 4)}px` }); }
+      if (R() < P.smear) mark(el, 'glMoved', { '--sx': (1.4 + R() * .8).toFixed(2) });
+      const label = el.querySelector('[data-gl-text]'); if (label && R() < P.scr) label.dataset.scr = rcScramble(label.textContent, 1);
+    }
+    for (const el of rcShuffle([...scope.querySelectorAll('[data-gl-row]')]).slice(0, rcInt(P.rows[0], P.rows[1]))) mark(el, 'glHit', { '--gx': `${rcSign() * rcInt(P.rdx[0], P.rdx[1])}px` });
+    for (const el of texts()) {
+      if (el.closest('.acid-core-mod')) continue;
+      if (R() < P.el * P.scr * 1.4) el.dataset.scr = rcScramble(el.textContent, T === 3 ? .6 : .45);
+      if (R() < P.el * P.inv * 1.2) el.dataset.glInv = '';
+    }
+    if (led && R() < P.el) slice(led, P);
+    if (word && R() < P.el) slice(word, P);
+    if (R() < P.el * P.scr * 1.4) write(ledCopies, rcScramble(ledText, .5));
+    if (R() < P.el * P.scr * 1.4) write(wordCopies, rcScramble(wordText, T === 3 ? .6 : .45));
+    if (led && R() < P.smear) mark(led, 'glSmear', { '--lsx': (1.2 + R() * .4).toFixed(2) });
+    if (temp && R() < P.smear * 1.5) mark(temp, 'glSmear');
+    const segList = segs ? [...segs.querySelectorAll('.acid-core-seg')] : [];
+    if (segList.length > 1 && R() < P.swap) { const i = rcInt(0, segList.length - 2), step = segList[1].offsetLeft - segList[0].offsetLeft;
+      mark(segList[i], 'glMoved', { '--mx': `${step}px` }); mark(segList[i + 1], 'glMoved', { '--mx': `${-step}px` }); }
+    if (segs && R() < P.inv * .5) segs.querySelector('.acid-core-seg[data-on]')?.setAttribute('data-gl-inv', '');
+    if (crush && R() < P.crush) { const h = surface.offsetHeight; crush.hidden = false; crush.style.top = `${4 * rcInt(0, Math.max(1, Math.floor(h / 4) - 3))}px`;
+      crush.style.height = `${[4, 8, 12][rcInt(0, 2)]}px`; if (T === 3 && R() < .35) crush.dataset.accent = ''; else delete crush.dataset.accent; }
+    if (popover && R() < P.jump) { popover.style.setProperty('--jx', `${rcSign() * 4 * rcInt(1, 2)}px`); popover.style.setProperty('--jy', R() < .5 ? '0px' : `${rcSign() * 4}px`); }
+    if (grid.isConnected) {
+      const cols = Math.ceil(GW / 56) + 1, rows = Math.ceil(GH / 56) + 1, gb = { rows: new Map(), glyphs: new Map(), blocks: new Map() };
+      for (const j of rcShuffle([...Array(rows).keys()]).slice(0, rcInt(P.grows[0], P.grows[1]))) gb.rows.set(j, rcSign() * rcInt(P.gdx[0], P.gdx[1]));
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const r = R(); if (r < P.gly) gb.glyphs.set(j * 4096 + i, RC_GLYPHS[R() * 21 | 0]); else if (r < P.gly + P.blk) gb.blocks.set(j * 4096 + i, R() < .5); }
+      gridBreak = gb; redraw();
+    }
+  }
+  function tick() {
+    if (disposed) return;
+    if (left <= 0) { clearInterval(ticker); ticker = 0; clean(); schedule(); return; }
+    left--; shatter(breakTier);
+  }
+  function burst(T, frames) { if (!full() || frames <= 0) return; clearTimeout(next); left = frames; breakTier = Math.max(1, T); if (!ticker) { tick(); ticker = setInterval(tick, 55); } }
+  function schedule() { clearTimeout(next); if (!full() || !tier || ticker) return; const [a, b] = RC_EVERY[tier]; next = setTimeout(() => burst(tier, rcInt(...RC_FRAMES[tier])), rcInt(a, b)); }
+
+  /* Readouts. */
   function flip(text) {
-    if (!led) return;
-    if (!live()) { led.textContent = text; return; }
-    [0, 1, 2].forEach(k => later(k * 45, () => { led.textContent = [...text].map(() => '0123456789'[Math.random() * 10 | 0]).join(''); }));
-    later(140, () => { led.textContent = text; });
+    ledText = text;
+    if (!live()) { write(ledCopies, text); return; }
+    [0, 1, 2].forEach(k => later(k * 45, () => write(ledCopies, [...text].map(() => '0123456789'[Math.random() * 10 | 0]).join(''))));
+    later(140, () => write(ledCopies, ledText));
   }
-  function stopRampant() {
-    if (rampant) { rampant = false; unspreadAt = performance.now(); }
-    clearInterval(tremor); tremor = 0; delete popover?.dataset.acidRampant; delete surface.dataset.rampant;
-    for (const a of animations) if (a.effect?.target?.classList?.contains('acid-rc-hazard')) a.cancel();
+  function decode(text) {
+    wordText = text;
+    if (!live()) { write(wordCopies, text); return; }
+    for (let f = 1; f <= 9; f++) later(f * 40, () => { const k = Math.floor(f / 9 * text.length); write(wordCopies, f === 9 ? wordText : [...text].map((c, n) => n < k ? c : RC_GLYPHS[Math.random() * 21 | 0]).join('')); });
   }
-  // The moment a level lands.
-  function release(id) {
-    if (!live()) return;
-    const now = performance.now(), [pcx, pcy] = panelCentre();
-    if (id === 'off' || id === 'none') {
-      powerAt = offAt = now; wave(pcx, pcy, { s: .6, v: 1.3, w: 50 });
-      play(crt, [{ opacity: 0, transform: 'scaleY(1)' }, { opacity: .8, transform: 'scaleY(.02)', offset: .45 }, { opacity: .8, transform: 'scaleY(.02) scaleX(.03)', offset: .85 }, { opacity: 0, transform: 'scaleY(.02) scaleX(0)' }], { duration: 560, easing: 'steps(8,end)' });
-    } else if (id === 'high' || id === 'xhigh') {
-      wave(pcx, pcy, { s: 1, v: 1, w: 70, warm: true });
-      play(warn, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .12 }, { clipPath: 'inset(0 0 0 0)', offset: .86 }, { clipPath: 'inset(0 0 0 100%)' }], { duration: 1900, easing: 'steps(20,end)' });
-      shake(surface, 3);
-    } else if (id === 'max') {
-      const [sx, sy] = thumbScreen();
-      rampant = true; spreadAt = now; wave(sx, sy, { s: 1.2, v: 1.6, w: 90, push: full() ? 1 : 0 });
-      if (popover) popover.dataset.acidRampant = ''; surface.dataset.rampant = '';
-      hazards.forEach((h, i) => play(h, [{ backgroundPosition: '0 0' }, { backgroundPosition: `${i ? -28 : 28}px 0` }], { duration: 700, iterations: Infinity }));
-      if (full()) {
-        rings.push({ t: now, x: sx, y: sy }); later(180, () => rings.push({ t: performance.now(), x: sx, y: sy }));
-        if (popover) play(popover, [{ transform: 'none', filter: 'none' }, { transform: 'translate(7px,-3px) skewX(-5deg)', filter: 'drop-shadow(5px 0 #FF2D3A) drop-shadow(-5px 0 #00D1E0)' }, { transform: 'translate(-6px,3px) skewX(3deg)', filter: 'drop-shadow(-4px 0 #FF2D3A) drop-shadow(4px 0 #00D1E0)' }, { transform: 'none', filter: 'none' }], { duration: 300, easing: 'steps(4,end)', composite: 'add' });
-        play(frameEl, [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 900, easing: 'steps(6,end)' });
-        play(stamp, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(2.6) rotate(-4deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-2deg)', offset: .18 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.04) rotate(-2deg)', offset: .7 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.5) rotate(0)' }], { duration: 1100, easing: 'steps(10,end)' });
-        tremor = setInterval(() => popover && shake(popover, 2, 160), 1700);
-      }
-    } else { bootAt = now; wave(pcx, pcy, { s: .9, v: 1.1, w: 80 }); }
+  function rampant(on) {
+    for (const el of [popover, surface]) if (el) { if (on) el.dataset.acidRampant = ''; else delete el.dataset.acidRampant; }
+  }
+  // Entering Max: the window flashes twice, black bands tear across, the hazard frame and the stamp.
+  function detonate() {
+    if (!full()) return;
+    play(flash, [{ opacity: 0 }, { opacity: .9, offset: .04 }, { opacity: 0, offset: .09 }, { opacity: .55, offset: .13 }, { opacity: 0, offset: .18 }, { opacity: 0 }], { duration: 1100 });
+    tears.forEach((el, i) => play(el, [{ transform: 'translateX(-105%)' }, { transform: 'translateX(105%)' }], { duration: 320, delay: [60, 140, 100, 200][i], easing: 'steps(6,end)', fill: 'both' }));
+    play(frameEl, [{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .7 }, { opacity: 0, offset: .74 }, { opacity: 1, offset: .78 }, { opacity: 0 }], { duration: 1100, easing: 'steps(1,end)' });
+    play(stamp, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1.9)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.94)', offset: .1 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .16 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .72 }, { opacity: 0, offset: .76 }, { opacity: 1, offset: .79 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 1100, easing: 'steps(12,end)' });
+    if (popover) play(popover, [{ transform: 'none' }, { transform: 'translate(-6px,2px)' }, { transform: 'translate(7px,-3px)' }, { transform: 'translate(-4px,0)' }, { transform: 'translate(5px,3px)' }, { transform: 'none' }], { duration: 450, easing: 'steps(5,end)', composite: 'add' });
   }
   function land(index, { quiet = false } = {}) {
     if (disposed || !levels[index] || index === shown) return;
-    shown = index; const level = levels[index], [state] = rcState(level), id = String(level.id ?? '').toLowerCase();
-    surface.dataset.level = id || 'default';
-    flip(String(index).padStart(2, '0')); decode(state); if (ghost) ghost.textContent = state;
-    stopRampant(); if (!quiet) release(id); else if (id === 'max') { rampant = true; spreadAt = performance.now() - 2000; if (popover) popover.dataset.acidRampant = ''; surface.dataset.rampant = ''; }
-    if (!live()) drawMeter(0);
+    const was = tier; shown = index; const level = levels[index], [state] = rcState(level), id = String(level.id ?? '').toLowerCase();
+    tier = rcTier(level); surface.dataset.level = id || 'default';
+    if (quiet) { ledText = String(index + 1).padStart(2, '0'); wordText = state; write(ledCopies, ledText); write(wordCopies, wordText); }
+    else { flip(String(index + 1).padStart(2, '0')); decode(state); }
+    rampant(tier === 3);
+    if (tier === 3 && (quiet || was === 3)) spreadAt = Math.min(spreadAt, -1e9);
+    if (!quiet) { ringAt = performance.now(); if (tier === 3 && was !== 3) { spreadAt = ringAt; detonate(); } burst(tier, RC_KICK[tier]); }
+    schedule(); redraw();
   }
-  function setValue(next) {
-    const prev = value, now = performance.now(); value = next;
-    if (bar) bar.style.width = rcRampancy(levels, value) / 3 * 100 + '%';
-    if (prev === next || !live()) { if (!live()) drawMeter(0); return; }
-    const [fx0] = thumbLocal(prev), [fx1, fy1] = thumbLocal(next);
-    // Crossing a level clicks: a column of light in the meter and a ripple through the grid.
-    for (let k = Math.ceil(Math.min(prev, next)); k <= Math.floor(Math.max(prev, next)); k++) if (k !== prev) { pulses.push({ x: thumbLocal(k)[0], t: now }); shake(surface, 2, 120); const [wx, wy] = thumbScreen(k); wave(wx, wy, { s: .6, v: .9, w: 40 }); }
-    const speed = Math.abs(fx1 - fx0) / Math.max(1, now - (lastInput ?? now - 16));
-    if (speed > .25) trail.push({ x: fx1, t: now });
-    if (full() && rcRampancy(levels, next) > 1.6) for (let k = 0; k < Math.min(6, speed * 4); k++) sparks.push({ x: fx1, y: fy1, vx: (Math.random() - .5) * .3, vy: -Math.random() * .35, t: now });
-    lastInput = now; dragAt = now;
-  }
+  function setValue() {}
+  function start() { if (live()) { mountGrid(); size(); } else { unmountGrid(); clean(); } schedule(); }
   function configure(next) {
     const motionChanged = next.motion !== motion; levels = next.levels ?? levels; motion = next.motion ?? motion;
-    if (motionChanged) { stopRampant(); start(); }
+    if (motionChanged) { clearInterval(ticker); ticker = 0; left = 0; clean(); start(); }
   }
   function dispose() {
-    disposed = true; cancelAnimationFrame(frame); clearInterval(tremor);
+    disposed = true; cancelAnimationFrame(frame); clearInterval(ticker); clearTimeout(next);
     for (const id of timers) clearTimeout(id); for (const a of animations) a.cancel();
-    resize.disconnect(); removeEventListener('resize', size); unmountGrid(); fx.remove();
-    delete popover?.dataset.acidRampant;
+    resize.disconnect(); removeEventListener('resize', size); removeEventListener('scroll', redraw, true);
+    clean(); unmountGrid(); fx.remove(); rampant(false);
   }
-  size(); start(); setValue(value);
+  start();
   return { setValue, land, configure, dispose };
 }
 
-function ReasonCore({ motion, levels, value, landed, coreRef }) {
+function ReasonCore({ motion, levels, value, landed, coreRef, triggerRef }) {
   const owner = React.useRef(null);
   const signature = JSON.stringify(levels?.map(level => [level.id, level.name]) ?? []);
   React.useLayoutEffect(() => {
     const surface = owner.current?.parentElement; if (!surface) return;
-    const core = createReasonCore(surface, { levels, motion, value });
+    const core = createReasonCore(surface, { levels, motion, value, trigger: triggerRef?.current });
     coreRef.current = core; core.land(Math.max(0, landed), { quiet: true });
     return () => { core.dispose(); if (coreRef.current === core) coreRef.current = null; };
   }, [signature]);
   React.useLayoutEffect(() => { coreRef.current?.configure({ levels, motion }); }, [motion, signature]);
-  React.useLayoutEffect(() => { coreRef.current?.setValue(value); }, [value]);
   return h('span', { ref: owner, className: 'acid-rc-owner', 'aria-hidden': true });
+}
+
+// Scrambled text is drawn over the real label (data-scr), so React keeps owning the text node.
+const glText = (text, props = {}) => h('span', { ...props, 'data-gl-text': '' }, h('span', { className: 'acid-gl-t' }, text));
+
+function CoreBlock({ levels, shownIndex, nearest, landed, motion, coreRef, triggerRef, rangeRef, rangeProps, label }) {
+  const level = levels[nearest], tier = rcTier(level), n = levels.length;
+  return h('div', { className: 'acid-core', 'data-tier': String(tier), style: { '--acid-core-n': n, '--acid-core-step': `${n > 1 ? 30 / (n - 1) : 0}px` } },
+    h(ReasonCore, { motion, levels, value: shownIndex, landed, coreRef, triggerRef }),
+    h('i', { className: 'acid-core-stripe', 'aria-hidden': true }),
+    h('div', { className: 'acid-core-hud', 'data-gl-row': '', 'aria-hidden': true },
+      h('span', { className: 'acid-core-led' }),
+      h('div', { className: 'acid-core-state' },
+        glText('CORE STATE', { className: 'acid-core-caption' }),
+        h('span', { className: 'acid-core-word' }),
+        h('span', { className: 'acid-core-temp' }, glText('TEMP', { className: 'acid-core-caption' }),
+          h('i', null, h('em', { style: { width: `${rcRampancy(levels, shownIndex) / 3 * 100}%` } }))))),
+    h('div', { className: 'acid-core-strip', 'data-gl-row': '', 'aria-hidden': true },
+      ...RC_MODULES.map(([w, ht, type, on, text], i) => h('span', { key: i, className: 'acid-core-mod', 'data-type': type, 'data-on': tier >= on ? '' : undefined,
+        style: { '--w': w, '--h': `${ht}px` } }, h('i'), h('i'), h('i'), text ? glText(text, { className: 'acid-core-mod-label' }) : null))),
+    h('div', { className: 'acid-core-hex', 'data-gl-row': '', 'aria-hidden': true }, glText('CORE/LOAD'), glText(RC_HEX[tier])),
+    h('div', { className: 'acid-core-segs', 'data-gl-row': '' },
+      ...levels.map((item, i) => h('span', { key: item.id ?? 'default', className: 'acid-core-seg', 'aria-hidden': true, style: { '--i': i },
+        'data-on': i === nearest ? '' : undefined, 'data-under': i < nearest ? '' : undefined },
+        glText(item.name, { className: 'acid-core-seg-name' }), glText(rcState(item)[0], { className: 'acid-core-seg-state' }))),
+      h('input', { ref: rangeRef, ...rangeProps })),
+    h('output', { className: 'acid-core-sr', htmlFor: rangeProps.id, 'aria-live': 'polite' }, label),
+    h('i', { className: 'acid-gl-crush', 'aria-hidden': true, hidden: true }));
 }
 
 function IndustrialModelControls({ locked, available, directory, load, select, t, renderSlot, useAppearance }) {
@@ -379,7 +379,7 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
   }, [open]);
   React.useLayoutEffect(() => {
     if (!open || !position || intent.current !== 'effort') return;
-    const frame = requestAnimationFrame(() => range.current?.closest('.acid-reason-slider')?.scrollIntoView({ block: 'nearest' }));
+    const frame = requestAnimationFrame(() => range.current?.closest('.acid-core')?.scrollIntoView({ block: 'nearest' }));
     return () => cancelAnimationFrame(frame);
   }, [open, position?.maxHeight]);
   function toggle(which, element) {
@@ -410,8 +410,8 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
     const visual = effortVisual(snapshot.levels, value), level = snapshot.levels[visual.nearest];
     if (pending.current) return;
     if (!level || disabled) { setDraft(null); return; }
-    setDraft(visual.index);
-    // The meter plays the landing on its own; the selection below is unchanged.
+    // Releasing snaps to the nearest level (#28); the core plays the landing on its own.
+    setDraft(visual.nearest);
     coreRef.current?.land(visual.nearest);
     if (visual.nearest === snapshot.index) return;
     submit(effortSelection(state.current, level), false, true);
@@ -436,15 +436,29 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
   const optionsRow = () => typeof renderSlot !== 'function' ? null
     : h('div', { className:'acid-model-team' }, renderSlot('conversation.input.model.options',
       { locked:disabled, dismiss:()=>close(true), reportFailure:message=>setError(String(message)) }));
-  const modal = open ? h('section', { ref: panel, id, role: 'dialog', 'aria-label': t('models.title'), 'aria-modal': false,
-    className: 'acid-model-popover', onKeyDown: onKey,
+  // The effort chip opens the core on its own (#28); the model chip keeps the catalogue with the core under it.
+  const effortOnly = intent.current === 'effort';
+  const rangeProps = { id:`${id}-range`, type:'range', min:0, max:Math.max(0,snapshot.levels.length-1), step:1,
+    value:Math.max(0,shownIndex), disabled:disabled || snapshot.levels.length < 2,
+    'aria-label':t('models.effort'), 'aria-valuetext':label ?? '',
+    onPointerDown:event=>{dragging.current=true;event.currentTarget.setPointerCapture(event.pointerId);},
+    onChange:event=>{const value=Number(event.target.value);setDraft(value);if(!dragging.current)commitEffort(value);},
+    onPointerUp:event=>{dragging.current=false;commitEffort(event.currentTarget.value);},
+    onKeyUp:event=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(event.key))commitEffort(event.currentTarget.value);},
+    onPointerCancel:()=>{dragging.current=false;setDraft(null);},
+    onBlur:event=>{if(dragging.current){dragging.current=false;commitEffort(event.currentTarget.value);}} };
+  const core = snapshot.levels.length
+    ? CoreBlock({ levels:snapshot.levels, shownIndex:Math.max(0,shownIndex), nearest:visual.nearest, landed:snapshot.index, motion, coreRef, triggerRef:effortButton, rangeRef:range, rangeProps, label:label ?? t('models.none') })
+    : h('p', { className:'acid-model-notice' }, t('models.none'));
+  const modal = open ? h('section', { ref: panel, id, role: 'dialog', 'aria-label': effortOnly ? t('models.effort') : t('models.title'), 'aria-modal': false,
+    className: 'acid-model-popover', 'data-panel': effortOnly ? 'core' : 'loadout', onKeyDown: onKey,
     style: position ? { ...position, visibility: 'visible' } : { visibility: 'hidden', top: 0, left: 0 } },
-    h('header', { className: 'acid-model-popover-head' }, h('span', null, 'MODEL / REASONING'), h('h2', null, t('models.title')),
+    h('header', { className: 'acid-model-popover-head', 'data-gl-row': '' }, glText(effortOnly ? 'CORE · 02' : 'MODEL / REASONING', { className:'acid-model-eyebrow' }), h('h2', null, effortOnly ? t('models.effort') : t('models.title')),
       h('button', { type:'button', className:'acid-model-close', onClick:()=>close(true), 'aria-label': t('models.close') }, '×')),
-    h('label', { className: 'acid-model-section', htmlFor: `${id}-search` }, h('span', null, '01'), t('models.model')),
-    h('input', { ref: search, id: `${id}-search`, type: 'search', className: 'acid-model-search', value: query,
+    effortOnly ? null : h('label', { className: 'acid-model-section', htmlFor: `${id}-search` }, h('span', null, '01'), t('models.model')),
+    effortOnly ? null : h('input', { ref: search, id: `${id}-search`, type: 'search', className: 'acid-model-search', value: query,
       placeholder: t('models.search'), autoComplete: 'off', onChange: event => setQuery(event.target.value) }),
-    h('div', { role: 'listbox', 'aria-label': t('models.model'), className: 'acid-model-list' },
+    effortOnly ? null : h('div', { role: 'listbox', 'aria-label': t('models.model'), className: 'acid-model-list' },
       ...modelRows.map(({group,model}) => {
         const selected = group.id === state.current?.provider && model.id === state.current?.model;
         return h('button', { key: JSON.stringify([group.id,model.id]), type: 'button', role: 'option', 'aria-selected': selected,
@@ -452,34 +466,15 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
             ...(model.reasoning?.defaultEffort === undefined ? {} : { reasoningEffort: model.reasoning.defaultEffort }) }, true) },
           h('span', {className:'acid-model-option-copy'}, h('strong', null, model.name), h('small', null, group.name ?? group.id)), selected ? h('span', {className:'acid-model-check','aria-hidden':true}, '✓') : null);
       }), modelRows.length === 0 ? h('p', null, t(state.status === 'loading' ? 'models.loading' : 'models.empty')) : null),
-    state.failures.length ? h('p', { className:'acid-model-notice', role:'status' }, t('models.partial')) : null,
-    h('div', { className: 'acid-model-section' }, h('span', null, '02'), t('models.effort'), h('output', { ref:readout, className:'acid-max-value', htmlFor:`${id}-range`, 'aria-live':'polite' }, label ?? t('models.none'))),
-    snapshot.levels.length ? h('div', { className: 'acid-reason-slider acid-reason-core',
-      style: { '--reason-fill': `${Math.max(0,shownIndex) / Math.max(1,snapshot.levels.length-1) * 100}%` } },
-      h(ReasonCore, { motion, levels:snapshot.levels, value:Math.max(0,shownIndex), landed:snapshot.index, coreRef }),
-      h('canvas', { className:'acid-rc-field', 'aria-hidden':true }), h('b', { className:'acid-rc-ghost', 'aria-hidden':true }),
-      h('div', { className:'acid-rc-warn', 'aria-hidden':true }, h('b', null, '⚠ METASTABLE · CORE TEMPERATURE RISING')), h('i', { className:'acid-rc-crt', 'aria-hidden':true }),
-      h('div', { className:'acid-rc-hud', 'aria-hidden':true },
-        h('div', { className:'acid-rc-led' }, h('b', { className:'acid-rc-num' }), h('small', null, 'EFFORT')),
-        h('div', { className:'acid-rc-state' }, h('small', null, 'CORE STATE'), h('b', { className:'acid-rc-word' }), h('i', { className:'acid-rc-bar' }, h('em')))),
-      h('div', { className:'acid-reason-rail' }, h('div', { className:'acid-reason-track','aria-hidden':true }),
-        h('input', { ref: range, id:`${id}-range`, type:'range', min:0, max:Math.max(0,snapshot.levels.length-1), step:0.01,
-          value:Math.max(0,shownIndex), disabled:disabled || snapshot.levels.length < 2,
-          'aria-label':t('models.effort'), 'aria-valuetext':label ?? '',
-          onPointerDown:event=>{dragging.current=true;event.currentTarget.setPointerCapture(event.pointerId);},
-          onChange:event=>{const value=Number(event.target.value);setDraft(value);if(!dragging.current)commitEffort(value);},
-          onPointerUp:event=>{dragging.current=false;commitEffort(event.currentTarget.value);},
-          onKeyUp:event=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(event.key))commitEffort(event.currentTarget.value);},
-          onPointerCancel:()=>{dragging.current=false;setDraft(null);},
-          onBlur:event=>{if(dragging.current){dragging.current=false;commitEffort(event.currentTarget.value);}} })),
-      h('div', { className:'acid-reason-levels', 'aria-hidden':true }, ...snapshot.levels.map((level,i)=>h('span',{key:level.id??'default','data-current':i===visual.nearest?'':undefined},level.name))),
-      h('i', { className:'acid-rc-hazard top', 'aria-hidden':true }), h('i', { className:'acid-rc-hazard bottom', 'aria-hidden':true }))
-      : h('p', { className:'acid-model-notice' }, t('models.none')),
+    !effortOnly && state.failures.length ? h('p', { className:'acid-model-notice', role:'status' }, t('models.partial')) : null,
+    effortOnly ? null : h('div', { className: 'acid-model-section' }, h('span', null, '02'), t('models.effort'), h('span', { className:'acid-max-value', 'aria-hidden':true }, label ?? t('models.none'))),
+    core,
+    snapshot.levels.length > 1 ? h('p', { className:'acid-core-hint', 'data-gl-row':'' }, t('models.snap')) : null,
     snapshot.index < 0 && snapshot.levels.length ? h('p',{className:'acid-model-notice'},t('models.unavailable')) : null,
     (error || state.error) ? h('div', { className:'acid-model-error', role:'alert' }, error || state.error,
       h('button',{type:'button',disabled:busy,onClick:()=>{setError('');load();}},t('models.retry'))) : null,
     optionsRow(),
-    h('footer', { className:'acid-model-note', role:'status' }, busy ? t('models.saving') : t('models.next'))) : null;
+    h('footer', { className:'acid-model-note', role:'status', 'data-gl-row':'' }, glText('DSH CORE', { className:'acid-model-note-code', 'aria-hidden':true }), h('span', null, busy ? t('models.saving') : t('models.next')))) : null;
   return h('div', { ref: anchor, className:'acid-model-controls', 'data-model-provider':state.current?.provider,
     'data-model-id':state.current?.model, 'data-model-effort':snapshot.effort, 'data-model-status':state.status, 'data-energy-motion':motion },
     h('button', { ref:modelButton, type:'button', className:'acid-model-trigger', disabled,
@@ -488,7 +483,7 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
     snapshot.effortLabel !== undefined ? h('button', { ref:effortButton, type:'button', className:'acid-effort-trigger', disabled,
       'data-max':snapshot.max?'':undefined, 'data-rc':snapshot.index>=0?String(Math.round(rcState(snapshot.levels[snapshot.index])[1])):undefined, 'aria-label':`${t('models.effort')}：${snapshot.effortLabel}`, 'aria-expanded':open, 'aria-controls':open?id:undefined,
       onClick:event=>toggle('effort',event.currentTarget) }, null,
-      h(ModelGlyph,{kind:'effort'}),h('span',null,snapshot.effortLabel),h(ModelGlyph,{kind:'chevron'})) : null,
+      h(ModelGlyph,{kind:'effort'}),glText(snapshot.effortLabel),h(ModelGlyph,{kind:'chevron'})) : null,
     modal ? createPortal(modal, document.body) : null);
 }
 
