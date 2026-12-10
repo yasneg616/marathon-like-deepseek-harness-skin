@@ -547,7 +547,7 @@ function createAcceptedMotionController(getMotion) {
       current.animate(glyph,[{transform:'translateY(110%)'},{transform:'none'}],duration*.53,delay);
     });return current;
   }
-  prepare(document);scanPanels();
+  prepare(document.body);scanPanels();
   // Scan in the mutation callback. The callback already sees the DOM after the records, and a
   // panel is found by a document query, not by how deep or how far along it sits in the added tree.
   // Decoration stays synchronous (it must land before the frame is painted) but is deduplicated: a

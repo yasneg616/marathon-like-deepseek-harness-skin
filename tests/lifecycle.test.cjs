@@ -13,7 +13,8 @@ function harness(options = {}) {
   const storage = new Map(Object.entries(options.storage || {}));
   let nativeScheme = options.nativeScheme || 'light';
   let nativeGrouping = options.nativeGrouping || 'workspace';
-  let exports;
+  let exports, stylesheetReads = 0;
+  const observers = [];
   const html = {
     getAttribute: key => attributes.get(key) ?? null,
     setAttribute: (key, value) => attributes.set(key, value),
@@ -23,9 +24,10 @@ function harness(options = {}) {
   const bodies=new Set();
   const makeNode=()=>({dataset:{},style:{},classList:{add(){},remove(){}},setAttribute(){},querySelectorAll(){return []},remove(){styles.delete(this);bodies.delete(this)}});
   const context = vm.createContext({
-    Element: class Element {},AbortController,MutationObserver:class{observe(){}disconnect(){}},setTimeout,clearTimeout,innerHeight:1000,
+    Element: class Element {},AbortController,MutationObserver:class{constructor(callback){observers.push(callback);}observe(){}disconnect(){}},setTimeout,clearTimeout,innerHeight:1000,
+    ...options.clock,
     window: { addEventListener: (name, fn) => { if (!windowEvents.has(name)) windowEvents.set(name, new Set()); windowEvents.get(name).add(fn); }, removeEventListener: (name, fn) => windowEvents.get(name)?.delete(fn), __ModuleLoader__: { load: declaration => { exports = declaration.factory(() => ({ createElement: (...args) => args, useState: value => [value, () => {}], useEffect: () => {}, useLayoutEffect: () => {}, useRef: current => ({ current }), useId: () => ':acid:', useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot() })); } } },
-    document: { documentElement: html, head: { appendChild: node => styles.add(node) },body:{append:node=>bodies.add(node)},addEventListener(){},removeEventListener(){},querySelectorAll(){return []},querySelector(){return null},createElement:makeNode },
+    document: { documentElement: html, head: { appendChild: node => styles.add(node) },body:{append:node=>bodies.add(node)},addEventListener(){},removeEventListener(){},querySelectorAll(selector){if(selector==='style')stylesheetReads++;return [];},querySelector(){return null},createElement:makeNode },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) }
   });
   vm.runInContext(fs.readFileSync(path.join(root, 'lib/client.js'), 'utf8'), context);
@@ -38,7 +40,7 @@ function harness(options = {}) {
     slots: { inject: (_name, fn) => ctx.effect(fn), register: (options, Component) => { slots.set(options.id, { options, Component }); return () => slots.delete(options.id); } },
     theme: { getTheme: () => ({ active: { colorScheme: nativeScheme } }), overrideTokens: (source, tokens) => { const layer = { tokens }; layers.set(source, layer); events.get('theme/change')?.({ active: { colorScheme: nativeScheme } }); return () => { if (layers.get(source) === layer) layers.delete(source); }; } }
   };
-  return { exports, ctx, html, styles, attributes, properties, slots, layers, storage, events, storageEvents, windowEvents, getGrouping: () => nativeGrouping, changeTheme: value => { nativeScheme = value; events.get('theme/change')?.({ active: { colorScheme: value } }); }, notifyStorage: key => { for (const fn of storageEvents) fn({ key }); }, dispose: () => disposers.reverse().forEach(fn => fn()) };
+  return { exports, ctx, html, styles, observers, stylesheetReads: () => stylesheetReads, attributes, properties, slots, layers, storage, events, storageEvents, windowEvents, getGrouping: () => nativeGrouping, changeTheme: value => { nativeScheme = value; events.get('theme/change')?.({ active: { colorScheme: value } }); }, notifyStorage: key => { for (const fn of storageEvents) fn({ key }); }, dispose: () => disposers.reverse().forEach(fn => fn()) };
 }
 
 test('mount and withdraw only owned visuals, preserving another plugin and prior root state', () => {
@@ -373,4 +375,28 @@ test('the workspace colour follow can be switched off and syncs across windows',
   runtime.storage.set(key,'bogus');runtime.notifyStorage(key);
   assert.equal(masthead().useAppearance().workspaceAccent,'on');
   runtime.dispose();
+});
+
+test('late host styles received during the throttle window get a trailing refresh', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
+  const runtime = harness({ clock: {
+    Date, setTimeout, clearTimeout,
+    requestAnimationFrame: fn => setTimeout(fn, 0), cancelAnimationFrame: clearTimeout
+  } });
+  runtime.exports.apply(runtime.ctx, {});
+  t.after(() => runtime.dispose());
+  t.mock.timers.tick(4500); // The one-time 4.1 s startup retry has already fired.
+  const notify = runtime.observers[0];
+  const addStyle = () => notify([{ addedNodes: [{ nodeType: 1, tagName: 'STYLE' }] }]);
+  const initial = runtime.stylesheetReads();
+  addStyle();
+  t.mock.timers.tick(1);
+  assert.equal(runtime.stylesheetReads(), initial + 1);
+  t.mock.timers.tick(499);
+  addStyle();
+  t.mock.timers.tick(250);
+  addStyle();
+  assert.equal(runtime.stylesheetReads(), initial + 1, 'no duplicate work within the window');
+  t.mock.timers.tick(251);
+  assert.equal(runtime.stylesheetReads(), initial + 2, 'refresh the final update without another mutation');
 });
