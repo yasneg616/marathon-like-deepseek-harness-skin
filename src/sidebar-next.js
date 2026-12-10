@@ -444,6 +444,21 @@ function WorkspaceFlyout({state,color,custom,onColor,t,onEnter,onLeave,onClose,m
   const [rows,setRows]=React.useState(()=>sessionRows(state.group));
   const dragged=React.useRef(null);
   const [marker,setMarker]=React.useState(null);
+  const listRef=React.useRef(null);
+  const [more,setMore]=React.useState(0);
+  // Rows below the fold, so the list can advertise that it scrolls and hide the hint at the end.
+  React.useLayoutEffect(()=>{
+    const list=listRef.current;if(!list)return;
+    const measure=()=>{
+      const bottom=list.scrollTop+list.clientHeight;let count=0;
+      for(const row of list.children)if(row.offsetTop+12>bottom)count++;
+      setMore(count);
+    };
+    measure();
+    list.addEventListener('scroll',measure,{passive:true});
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;observer?.observe(list);
+    return()=>{list.removeEventListener('scroll',measure);observer?.disconnect();};
+  },[rows.length]);
   React.useEffect(()=>{
     const refresh=()=>setRows(sessionRows(state.group));refresh();
     const observer=new MutationObserver(refresh);
@@ -476,13 +491,16 @@ function WorkspaceFlyout({state,color,custom,onColor,t,onEnter,onLeave,onClose,m
     const rect=event.currentTarget.getBoundingClientRect();
     return event.clientY<rect.top+rect.height/2?'before':'after';
   };
-  return createPortal(h('aside',{ref,className:'acid-ws-flyout','data-acid-motion-owned':'flyout','data-placement':up?'up':'down',style,role:'dialog','aria-label':`${state.number} ${state.name}`,onPointerEnter:onEnter,onPointerLeave:onLeave,onFocus:onEnter,onBlur:event=>{if(!event.currentTarget.contains(event.relatedTarget))onLeave();},onKeyDown:event=>{if(event.key==='Escape'){event.stopPropagation();onClose(true);}}},
+  return createPortal(h('aside',{ref,className:'acid-ws-flyout','data-acid-motion-owned':'flyout','data-placement':up?'up':'down',style,role:'dialog','aria-label':`${state.number} ${state.name}`,onPointerEnter:onEnter,onPointerLeave:onLeave,onFocus:onEnter,onBlur:event=>{if(!event.currentTarget.contains(event.relatedTarget))onLeave();},onKeyDown:event=>{
+      if(event.key==='Escape'){event.stopPropagation();onClose(true);return;}
+      if((event.key==='PageDown'||event.key==='PageUp')&&listRef.current){event.preventDefault();const list=listRef.current;list.scrollTop+=(event.key==='PageDown'?1:-1)*Math.max(80,list.clientHeight*0.9);}
+    }},
     h('header',{className:'acid-ws-fly-head'},
       h('span',{className:'acid-ws-fly-number'},state.number),
       h('span',{className:'acid-ws-fly-title'},h('strong',null,state.name),state.path?h('em',{title:state.path},state.path):null)),
     h('div',{className:'acid-ws-fly-meta'},h('span',null,`CONVERSATIONS ${String(rows.length).padStart(2,'0')}${hidden?` +${hidden}`:''}`),
       create?h('button',{type:'button',className:'acid-ws-fly-new','aria-label':create.getAttribute('aria-label'),title:create.getAttribute('aria-label'),onClick:()=>{motion()?.captureStage();create.click();onClose();}},h('b',{'aria-hidden':true},'+'),'NEW CHAT HERE'):null),
-    rows.length?h('div',{className:'acid-ws-fly-list',role:'list'},...rows.map(entry=>{
+    rows.length?h('div',{className:'acid-ws-fly-body'},h('div',{ref:listRef,className:'acid-ws-fly-list',role:'list'},...rows.map(entry=>{
       const status=WORKSPACE_ACTIVITY[sessionActivityRank(statuses.get(entry.key.slice('session:'.length)))];
       const label=status?t(`ws.${status}`):undefined;
       return h('button',{key:entry.key,type:'button',role:'listitem',className:'acid-ws-fly-row','aria-current':entry.selected?'true':undefined,'aria-description':label,
@@ -515,7 +533,7 @@ function WorkspaceFlyout({state,color,custom,onColor,t,onEnter,onLeave,onClose,m
         onDragEnd:stopDrag},
         h('span',{className:'acid-ws-fly-dot','data-status':status,title:label,'aria-hidden':true}),
         h('span',{className:'acid-ws-fly-name'},entry.title),entry.time?h('span',{className:'acid-ws-fly-time'},entry.time):null);
-    })):
+    })),...(more>0?[h('span',{className:'acid-ws-fly-more','aria-hidden':true},`↓ ${more} MORE`)]:[])):
       h('p',{className:'acid-ws-fly-empty'},'NO CONVERSATIONS // —'),
     overflowLabel?h('button',{type:'button',className:'acid-ws-fly-overflow','aria-expanded':expanded,onClick:()=>overflow.click()},overflowLabel):null,
     h('div',{className:'acid-ws-color'},

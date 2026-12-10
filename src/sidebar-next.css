@@ -75,7 +75,13 @@ html[data-acid-sidebar=next] [data-acid-ws-strip] .wnFoaW_projectRow:focus-visib
 .acid-ws-fly-new{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border:1px solid var(--acid-next-card-ink);border-radius:0;background:transparent;color:inherit;font:700 9px/1 var(--acid-mono);letter-spacing:.08em;cursor:pointer}
 .acid-ws-fly-new b{font-size:13px}
 .acid-ws-fly-new:hover,.acid-ws-fly-new:focus-visible{background:var(--acid-next-card-ink);color:var(--acid-next-card);outline:0}
-.acid-ws-fly-list{display:flex;flex-direction:column;gap:4px;overflow:auto;padding:8px 10px 10px;scrollbar-width:thin}
+.acid-ws-fly-body{position:relative;display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.acid-ws-fly-list{display:flex;flex-direction:column;gap:4px;overflow:auto;padding:8px 10px 10px;scrollbar-width:thin;scrollbar-color:transparent transparent}
+.acid-ws-fly-list:hover,.acid-ws-fly-list:focus-within{scrollbar-color:var(--acid-ws-id) transparent}
+.acid-ws-fly-list::-webkit-scrollbar{width:4px}
+.acid-ws-fly-list::-webkit-scrollbar-thumb{background:transparent}
+.acid-ws-fly-list:hover::-webkit-scrollbar-thumb,.acid-ws-fly-list:focus-within::-webkit-scrollbar-thumb{background:var(--acid-ws-id)}
+.acid-ws-fly-more{position:absolute;left:0;right:0;bottom:0;height:34px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font:700 9px/1 var(--acid-mono);letter-spacing:.1em;color:var(--acid-next-card-ink);background:linear-gradient(to top,var(--acid-next-card) 40%,transparent);pointer-events:none}
 .acid-ws-fly-row{position:relative;display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 10px;border:0;border-radius:0;background:var(--acid-next-card-row);color:inherit;text-align:left;font:12.5px/1.25 var(--dsw-font-family);cursor:pointer}
 .acid-ws-fly-row:hover,.acid-ws-fly-row:focus-visible{background:var(--acid-next-card-ink);color:var(--acid-next-card);outline:0}
 .acid-ws-fly-row[aria-current=true]{font-weight:700;box-shadow:inset 4px 0 0 var(--acid-ws-id)}

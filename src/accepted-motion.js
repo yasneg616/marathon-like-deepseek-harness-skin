@@ -178,10 +178,15 @@ function createAcceptedMotionController(getMotion) {
     const original={clip:node.style.clipPath,positioned:node.classList.contains('acid-mask-positioned')};
     if(getComputedStyle(node).position==='static')node.classList.add('acid-mask-positioned');
     const current=run(node,duration,()=>{
-      node.style.clipPath=original.clip;if(!original.positioned)node.classList.remove('acid-mask-positioned');
+      // A completed close keeps the node clipped and invisible until React unmounts it: restoring
+      // the original clip here left the surface visible for the frame between finish() and the
+      // component's state update, which read as a flash on close.
+      if(mode==='close'){node.style.clipPath=(MASK_SHUTTER[direction]??MASK_SHUTTER['down-up'])[1];node.style.visibility='hidden';}
+      else{node.style.clipPath=original.clip;}
+      if(!original.positioned)node.classList.remove('acid-mask-positioned');
       node.dataset.acidMaskPhase='complete';delete node.dataset.acidClosing;surfaces.delete(node);done();
     });
-    current.restore=()=>{node.style.clipPath=original.clip;if(!original.positioned)node.classList.remove('acid-mask-positioned');delete node.dataset.acidClosing;};
+    current.restore=()=>{node.style.clipPath=original.clip;node.style.visibility='';if(!original.positioned)node.classList.remove('acid-mask-positioned');delete node.dataset.acidClosing;};
     const end=current.finish;current.finish=(commit=true)=>{if(current.ended)return;if(!commit)current.restore();end(commit);};
     current.mustCommit=mode==='close';current.coveredAt=coveredAt;
     if(mode==='close'&&panels.has(node))panels.get(node).suppressClose=true;

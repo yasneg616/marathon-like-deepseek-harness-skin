@@ -101,9 +101,21 @@ function createReasonCore(surface, initial) {
   const led = q('.acid-core-led'), word = q('.acid-core-word'), crush = q('.acid-gl-crush'), temp = q('.acid-core-temp i'), segs = q('.acid-core-segs');
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const full = () => motion === 'full' && !reduced(), live = () => motion !== 'off' && !reduced();
-  const tone = () => getComputedStyle(surface).getPropertyValue('--acid-accent-display').trim() || '#C6F500';
+  // Two getComputedStyle reads per grid frame force a whole-document recalc; the palette only moves
+  // when the theme does, so read it once and invalidate on configure/start.
+  let paletteCache = null;
+  const palette = () => {
+    if (!paletteCache) {
+      const s = getComputedStyle(document.documentElement);
+      paletteCache = { tone: getComputedStyle(surface).getPropertyValue('--acid-accent-display').trim() || '#C6F500',
+        light: s.getPropertyValue('--acid-fx-light').trim() || '#ECECE8', grey: s.getPropertyValue('--acid-fx-grey').trim() || '#5A5E5E',
+        day: document.documentElement.dataset.industrialMode === 'day' };
+    }
+    return paletteCache;
+  };
+  const tone = () => palette().tone;
   // Day mode (PAPER) prints the grid in ink: the theme says which colour stands for "light".
-  const ink = () => { const s = getComputedStyle(document.documentElement); return { light: s.getPropertyValue('--acid-fx-light').trim() || '#ECECE8', grey: s.getPropertyValue('--acid-fx-grey').trim() || '#5A5E5E', day: document.documentElement.dataset.industrialMode === 'day' }; };
+  const ink = () => palette();
   const timers = new Set(), later = (ms, fn) => { const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); };
   const animations = new Set(), play = (node, frames, options) => { if (!node?.animate) return null; const a = node.animate(frames, options); animations.add(a); a.finished.then(() => animations.delete(a), () => animations.delete(a)); return a; };
 
@@ -125,21 +137,23 @@ function createReasonCore(surface, initial) {
   const gctx = grid.getContext('2d');
   function mountGrid() { if (!root || !live() || grid.isConnected) return; root.dataset.acidRcGrid = ''; root.prepend(grid); }
   function unmountGrid() { grid.remove(); if (root) delete root.dataset.acidRcGrid; }
-  let GW = 0, GH = 0;
+  let GW = 0, GH = 0, rootRect = null;
+  const rootBox = () => (rootRect ??= root.getBoundingClientRect());
   function size() {
-    const dpr = devicePixelRatio || 1;
+    // The grid is a faint cross-hatch; 1x is visually indistinguishable and halves the fill cost on HiDPI.
+    const dpr = 1;
     if (root) { const r = root.getBoundingClientRect(); GW = r.width; GH = r.height; grid.width = Math.max(1, GW * dpr); grid.height = Math.max(1, GH * dpr); gctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     if (segs) { const r = segs.getBoundingClientRect(), n = Math.max(1, levels.length); segs.style.setProperty('--acid-core-thumb', `${Math.max(16, r.width / n)}px`); }
     redraw();
   }
   const resize = new ResizeObserver(size); if (root) resize.observe(root); if (popover) resize.observe(popover); if (segs) resize.observe(segs);
-  addEventListener('resize', size); addEventListener('scroll', redraw, true);
+  addEventListener('resize', size); addEventListener('scroll', () => { rootRect = null; redraw(); }, true);
   const panelCentre = () => { const r = popover?.getBoundingClientRect() ?? surface.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
   function drawGrid(now) {
     if (!grid.isConnected || !GW) return false;
     gctx.clearRect(0, 0, GW, GH);
-    const rb = root.getBoundingClientRect(), [px, py] = panelCentre(), cx = px - rb.left - root.clientLeft, cy = py - rb.top - root.clientTop, c = tone(), fx = ink();
+    const rb = rootBox(), [px, py] = panelCentre(), cx = px - rb.left - root.clientLeft, cy = py - rb.top - root.clientTop, c = tone(), fx = ink();
     const lit = [0, 360, 520, 820][tier], base = [.06, .09, .1, .16][tier] * (fx.day ? 2 : 1);
     const age = now - ringAt, ringR = age * .95, ring = live() && age < 950;
     const spread = tier === 3 ? (now - spreadAt) * 1.1 : -1, far = Math.hypot(GW, GH);
@@ -162,7 +176,10 @@ function createReasonCore(surface, initial) {
     gctx.globalAlpha = 1;
     return ring || (spread >= 0 && spread < far);
   }
-  function paint() { frame = 0; if (disposed) return; if (drawGrid(performance.now())) frame = requestAnimationFrame(paint); }
+  let lastPaint = 0;
+  function paint(stamp) { frame = 0; if (disposed) return; const now = stamp ?? performance.now();
+    if (now - lastPaint < 33) { frame = requestAnimationFrame(paint); return; }
+    lastPaint = now; if (drawGrid(now)) frame = requestAnimationFrame(paint); }
   function redraw() { if (!disposed && !frame && grid.isConnected) frame = requestAnimationFrame(paint); }
 
   /* Breaks. Each frame starts from a clean panel and picks fresh damage. */
