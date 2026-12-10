@@ -98,8 +98,8 @@ html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_tr
 
 /* 3.4 · reasoning effort as rampancy. A dot LED number, a state word, a strip of poster modules and
    one snapping segment per level, over the native range (focus, pointer, keyboard). One accent;
-   black, white and grey carry the tension. The panel never loops: breaks are written as data-gl-*
-   attributes and custom properties for a few 55 ms frames by createReasonCore and then removed.
+   black, white and grey carry the tension. Above Off the panel keeps breaking: every 55 ms frame
+   createReasonCore rewrites data-gl-* attributes and custom properties, removed when the popover closes.
    Only the rampant hazard stripe moves on its own, and it stops with motion off or reduced motion. */
 .acid-rc-owner{display:none}
 .acid-core{position:relative;margin:6px 0 0;isolation:isolate;--core-acc:var(--acid-accent-display);--core-paper:#ECECE8;--core-ink:#0B0C0D;--core-grey:#5A5E5E;--core-dim:#3A3D3D}

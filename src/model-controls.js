@@ -56,8 +56,8 @@ function ModelGlyph({ kind = 'model' }) {
    More effort = closer to rampancy: Off DORMANT · Low STABLE · High METASTABLE · Max RAMPANT.
    The panel is a dot LED number, a state word and a strip of poster modules (solid, hatch, code,
    label, white, dots) that light up with effort. One accent colour; black, white and grey carry the
-   tension. Nothing loops: the panel stays still, then breaks for a few 55 ms frames and snaps back
-   (Low about every 6 s, High every 2 s, Max under 1 s; every landing breaks once). A break tears
+   tension. Above Off the panel never settles: every 55 ms frame (held one to four frames, shorter at
+   higher tiers) is a fresh break at the tier's strength, and every landing kicks a harder run. A break tears
    modules, the number, the word and whole rows sideways, inverts and scrambles labels, swaps
    segments, drags the temperature bar, runs a crush band and jumps the window. The conversation's
    "+" grid answers: crosses near the panel take the accent, a ring runs out on every landing, Max
@@ -85,7 +85,7 @@ const RC_BREAK = [null,
   { k: [1, 1], dx: [2, 4], inv: .5, scr: .3, swap: 0, smear: 0, crush: 0, jump: 0, rows: [0, 1], rdx: [3, 6], el: .12, gly: .012, blk: .006, grows: [0, 1], gdx: [4, 10] },
   { k: [2, 3], dx: [4, 12], inv: .3, scr: .5, swap: .1, smear: .12, crush: .3, jump: .1, rows: [1, 2], rdx: [4, 14], el: .25, gly: .035, blk: .015, grows: [1, 3], gdx: [8, 28] },
   { k: [4, 7], dx: [6, 24], inv: .4, scr: .8, swap: .2, smear: .25, crush: .7, jump: .35, rows: [2, 4], rdx: [8, 32], el: .45, gly: .07, blk: .03, grows: [2, 5], gdx: [14, 56] }];
-const RC_EVERY = [null, [5000, 7000], [1800, 3000], [600, 1200]], RC_FRAMES = [null, [2, 2], [4, 6], [6, 10]], RC_KICK = [3, 3, 6, 10];
+const RC_HOLD = [null, [1, 3], [0, 2], [0, 1]], RC_KICK = [3, 3, 6, 10];
 const rcInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const rcSign = () => Math.random() < .5 ? -1 : 1;
 const rcShuffle = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
@@ -95,7 +95,7 @@ function rcScramble(text, ratio) {
 
 function createReasonCore(surface, initial) {
   let levels = initial.levels, motion = initial.motion, shown = -1, tier = 0, disposed = false;
-  let left = 0, breakTier = 1, ticker = 0, next = 0, gridBreak = null, ringAt = -1e9, spreadAt = -1e9, frame = 0;
+  let left = 0, hold = 0, breakTier = 1, ticker = 0, gridBreak = null, ringAt = -1e9, spreadAt = -1e9, frame = 0;
   const trigger = initial.trigger, popover = surface.closest('.acid-model-popover'), scope = popover ?? surface;
   const q = selector => surface.querySelector(selector);
   const led = q('.acid-core-led'), word = q('.acid-core-word'), crush = q('.acid-gl-crush'), temp = q('.acid-core-temp i'), segs = q('.acid-core-segs');
@@ -223,11 +223,13 @@ function createReasonCore(surface, initial) {
   }
   function tick() {
     if (disposed) return;
-    if (left <= 0) { clearInterval(ticker); ticker = 0; clean(); schedule(); return; }
-    left--; shatter(breakTier);
+    if (left > 0) { left--; shatter(breakTier); return; }
+    if (!full() || !tier) { clearInterval(ticker); ticker = 0; clean(); return; }
+    if (hold > 0) { hold--; return; }
+    shatter(tier); hold = rcInt(...RC_HOLD[tier]);
   }
-  function burst(T, frames) { if (!full() || frames <= 0) return; clearTimeout(next); left = frames; breakTier = Math.max(1, T); if (!ticker) { tick(); ticker = setInterval(tick, 55); } }
-  function schedule() { clearTimeout(next); if (!full() || !tier || ticker) return; const [a, b] = RC_EVERY[tier]; next = setTimeout(() => burst(tier, rcInt(...RC_FRAMES[tier])), rcInt(a, b)); }
+  function burst(T, frames) { if (!full() || frames <= 0) return; left = frames; hold = 0; breakTier = Math.max(1, T); if (!ticker) { tick(); ticker = setInterval(tick, 55); } }
+  function schedule() { if (!full() || !tier || ticker) return; tick(); ticker = setInterval(tick, 55); }
 
   /* Readouts. */
   function flip(text) {
@@ -271,7 +273,7 @@ function createReasonCore(surface, initial) {
     if (motionChanged) { clearInterval(ticker); ticker = 0; left = 0; clean(); start(); }
   }
   function dispose() {
-    disposed = true; cancelAnimationFrame(frame); clearInterval(ticker); clearTimeout(next);
+    disposed = true; cancelAnimationFrame(frame); clearInterval(ticker);
     for (const id of timers) clearTimeout(id); for (const a of animations) a.cancel();
     resize.disconnect(); removeEventListener('resize', size); removeEventListener('scroll', redraw, true);
     clean(); unmountGrid(); fx.remove(); rampant(false);
