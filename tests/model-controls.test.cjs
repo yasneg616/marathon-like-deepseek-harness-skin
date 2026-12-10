@@ -53,3 +53,38 @@ test('the model slot declares the options child slot so plugin rows keep an outl
   assert.equal(registered[0].options.name, 'conversation.input.model');
   assert.deepEqual(normalize(registered[0].options.children), { 'conversation.input.model.options': { kind: 'list', scope: 'session' } });
 });
+
+test('the model slot provides a stable cold-start snapshot and switches to the live directory once available', () => {
+  const reachedStore = Symbol('store read');
+  let bundle, props, Component, directory, observed;
+  const react = {
+    createElement() {},
+    useSyncExternalStore(subscribe, getSnapshot) {
+      assert.equal(typeof subscribe(() => {}), 'function');
+      observed = getSnapshot();
+      assert.equal(getSnapshot(), observed, 'unchanged stores must return the same snapshot object');
+      throw reachedStore;
+    }
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../lib/client.js'), 'utf8'), {
+    window: { __ModuleLoader__: { load: mod => { bundle = mod.factory(() => react); } } }
+  });
+  const scope = { slots: {
+    inject: (_name, factory) => factory(),
+    register: (options, component) => { props = options.inject; Component = component; }
+  }, modelDirectories: { directoryFor: () => directory }, sessions: { subagentAddress: () => undefined } };
+  bundle.installModelControls({ inject: (_deps, factory) => factory(scope) }, () => ({}));
+  const cold = props('session');
+  assert.equal(cold.available, false);
+  assert.throws(() => Component(cold), error => error === reachedStore);
+  const fallback = observed;
+  assert.equal(fallback.groups.length, 0);
+  assert.throws(() => Component(props('session')), error => error === reachedStore);
+  assert.equal(observed, fallback);
+
+  const live = base();
+  directory = { store: { subscribe: () => () => {}, getSnapshot: () => live } };
+  assert.equal(props('session').available, true);
+  assert.throws(() => Component(props('session')), error => error === reachedStore);
+  assert.equal(observed, live);
+});

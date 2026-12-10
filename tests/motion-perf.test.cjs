@@ -20,7 +20,7 @@ function motionHarness({ beforeMount } = {}) {
   const queue = [];
   let rafId = 0;
   const timers = new Map();
-  let timerId = 0;
+  let timerId = 0, now = 0;
   const animations = [];
   const listeners = {};
   const mos = [];
@@ -185,10 +185,10 @@ function motionHarness({ beforeMount } = {}) {
   vm.runInNewContext(client, {
     Element, AbortController, MutationObserver, document,
     getComputedStyle: node => node.style,
-    performance: { now: () => 0 },
+    performance: { now: () => now },
     requestAnimationFrame(fn) { const id = ++rafId; queue.push({ id, fn, cancelled: false }); return id; },
     cancelAnimationFrame(id) { const entry = queue.find(item => item.id === id); if (entry) entry.cancelled = true; },
-    setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id; },
+    setTimeout(fn, delay = 0) { const id = ++timerId; timers.set(id, { fn, due: now + delay }); return id; },
     clearTimeout(id) { timers.delete(id); },
     window: { __ModuleLoader__: { load: module => { api = module.factory(() => ({})); } } }
   });
@@ -204,6 +204,12 @@ function motionHarness({ beforeMount } = {}) {
     proxies: () => body.children.filter(node => node.className === 'acid-transition-proxy'),
     pendingFrames: () => queue.filter(entry => !entry.cancelled).length,
     flush() { const batch = queue.splice(0, queue.length); for (const entry of batch) if (!entry.cancelled) entry.fn(); },
+    advanceTo(time) {
+      now = time;
+      const ready = [...timers].filter(([, timer]) => timer.due <= now).sort((a, b) => a[1].due - b[1].due);
+      for (const [id, timer] of ready) if (timers.delete(id)) timer.fn();
+    },
+    pendingTimers: () => timers.size,
     panelQueries: () => panelQueries,
     resetPanelQueries: () => { panelQueries = 0; },
     exposeFrame: value => { exposeFrame = value; },
@@ -618,4 +624,32 @@ test('mount decorates buttons and composer cards already present in the document
   assert.ok(button.classList.contains('acid-layered'));
   assert.ok(composer.classList.contains('acid-accepted-composer'));
   r.controller.dispose();
+});
+
+test('a delayed page reveal keeps its full exit after the original finish deadline', () => {
+  const stage = motionHarness(), { controller, center } = stage;
+  controller.revealStage('page');
+  stage.advanceTo(1000); // Both reveal and finish timers became due during the same long task.
+  assert.equal(center.dataset.acidMaskPhase, 'reveal');
+  const mask = center.querySelector('.acid-approved-mask');
+  assert.ok(mask);
+  const exit = stage.animations.filter(({ animation }) => animation.frames[0].clipPath === 'inset(0)');
+  assert.equal(exit.length, Number(mask.dataset.cols));
+  const exitTime = Math.max(...exit.map(({ animation }) => animation.options.delay + animation.options.duration));
+  stage.advanceTo(1000 + exitTime - 1);
+  assert.ok(exit.every(({ animation }) => !animation.cancelled));
+  stage.advanceTo(1000 + exitTime + 32);
+  assert.equal(center.dataset.acidMaskPhase, 'complete');
+  assert.equal(center.querySelector('.acid-approved-mask'), null);
+  assert.equal(stage.pendingTimers(), 0);
+  controller.dispose();
+});
+
+test('cancelling a late reveal clears its rescheduled finish timer', () => {
+  const stage = motionHarness();
+  stage.controller.revealStage('page');
+  stage.advanceTo(1000);
+  stage.controller.dispose();
+  assert.equal(stage.pendingTimers(), 0);
+  assert.equal(stage.center.querySelector('.acid-approved-mask'), null);
 });

@@ -160,7 +160,7 @@ function createAcceptedMotionController(getMotion) {
         parent.append(node);current.nodes.push(node);return node;
       }
     };
-    runs.add(current);current.at(duration,()=>{if(current.deferFinish?.())return;current.finish();});return current;
+    runs.add(current);current.at(duration,()=>{if(current.finishDeferred)return;current.finish();});return current;
   }
   function excluded(node) { return node?.closest?.('[data-acid-motion-owned],.acid-fx'); }
   // Mask v3, the print slab: the shutter stays, but every column is printed from the one workspace
@@ -202,12 +202,8 @@ function createAcceptedMotionController(getMotion) {
       // is created only to be cancelled by the run timer in the same batch. Give the exit the
       // frames it never got by re-arming the finish instead of letting it fire immediately.
       if(performance.now()-startedAt>revealAt+16){
-        current.deferFinish=()=>{
-          if(current.delayDone)return true;
-          current.delayDone=true;
-          setTimeout(()=>current.finish(),exit+(cols-1)*stagger+32);
-          return false;
-        };
+        current.finishDeferred=true;
+        current.at(exit+(cols-1)*stagger+32,()=>current.finish());
       }
       // one-frame tear on the ink column as the slab leaves
       const hud=columns.find(column=>column.dataset.face==='hud')?.querySelector?.('.acid-mask-hud');

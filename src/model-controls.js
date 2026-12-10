@@ -327,9 +327,10 @@ function CoreBlock({ levels, shownIndex, nearest, landed, motion, coreRef, trigg
 
 // Directory-less fallback: keeps the custom control mounted (disabled) instead of throwing and
 // letting the host swap in its native selector.
+const EMPTY_MODEL_SNAPSHOT = Object.freeze({ current: undefined, groups: Object.freeze([]), pending: null, retainedEffort: undefined });
 const EMPTY_MODEL_STORE = Object.freeze({
   subscribe: () => () => {},
-  getSnapshot: () => ({ current: undefined, groups: [], pending: null, retainedEffort: undefined })
+  getSnapshot: () => EMPTY_MODEL_SNAPSHOT
 });
 function IndustrialModelControls({ locked, available, directory, load, select, t, renderSlot, useAppearance }) {
   const store = directory ?? EMPTY_MODEL_STORE;
