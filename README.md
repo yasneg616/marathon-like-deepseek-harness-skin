@@ -2,13 +2,35 @@
 
 给 DeepSeek Harness 做的一套酸性工业皮肤。
 
-从 Marathon 的大色块、硬边界和工业排版开始：字标切开，按钮收方，工作区放上三位数字。3.0 让每个工作区都有自己的颜色和符号，整套界面跟着当前工作区走；3.1 照着 Marathon 游戏内菜单把界面收成石墨灰，颜色只当信号；3.2 加上跟着真实事件亮起的点阵动态和 LED 编号翻牌。
+从 Marathon 的大色块、硬边界和工业排版开始：字标切开，按钮收方，工作区放上三位数字。3.0 让每个工作区都有自己的颜色和符号，整套界面跟着当前工作区走；3.1 照着 Marathon 游戏内菜单把界面收成石墨灰，颜色只当信号；3.2 加上跟着真实事件亮起的点阵动态和 LED 编号翻牌；3.3 把思考强度做成 AI 的失控程度，并把白天模式重写成印刷海报式的 PAPER。
 
-`v3.2.0` · `Windows / macOS` · `Harness 0.2.0-rc.2 / 0.2.1（含 RC） / 0.2.2-rc.1 / rc.2 / rc.3 / rc.5`
+`v3.3.0` · `Windows / macOS` · `Harness 0.2.0-rc.2 / 0.2.1（含 RC） / 0.2.2-rc.1 / rc.2 / rc.3 / rc.5`
 
-[下载 3.2.0](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.2.0) · [安装与回退](docs/INSTALL.md) · [本次更新](docs/RELEASE-v3.2.0.md)
+[下载 3.3.0](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.3.0) · [安装与回退](docs/INSTALL.md) · [本次更新](docs/RELEASE-v3.3.0.md)
 
 ![3.1 的石墨灰顶栏、工作区色条与准星格线，独立展示页](docs/media/v31-overview.png)
+
+## 3.3：失控核心
+
+思考强度越高，AI 越接近失控：Off 是 DORMANT，Low 是 STABLE，High 是 METASTABLE，Max 是 RAMPANT。
+
+### CORE 面板与持续故障
+
+思考强度按钮单独打开 CORE 面板，里面有点阵 LED 编号、状态字、TEMP 条、10 个海报式模块和每档一格的分段键，松手会吸附到最近一格。只用工作区的强调色和黑白灰。Low 以上面板一直在坏：撕裂、错行、反相、乱码、换位、压碎带、跳动，档位越高越密。第一次进入 Max 时全窗口闪烁，黑带撕过，RAMPANT 印章出现。
+
+![Max 档位的 CORE 面板，背景的「+」翻成 ×](docs/media/v33-core-max.png)
+
+### 背景十字联动
+
+面板打开时，对话区的「+」跟着亮起：面板附近变成强调色，换挡时涟漪往外扩，Max 时从面板开始翻成 ×，每次故障时格线被扯开并冒出密文。
+
+### 白天模式 PAPER
+
+白天整套重写成印刷海报：白天配色的底色当纸、文字色当墨，工作区颜色是唯一的专色。反白变成黑块纸色字，顶栏是纸色底、黑字大编号，窗口按钮是一整条黑色色条；输入框和菜单是白卡、黑框，加硬阴影。
+
+![白天模式 PAPER](docs/media/v33-paper-day.png)
+
+3.3 也重做了 Marathon 彩蛋、降低了点阵和翻牌的每帧开销，并修复了 #14、#17、#27（感谢 FR0Z3 的 #26 与 #30）。完整内容见 [更新说明](docs/RELEASE-v3.3.0.md)。
 
 ## 3.2：点阵动态
 
@@ -126,14 +148,14 @@ HUD 的 TOKENS 旁边是一个 24 × 5 的点阵表，按每秒到达的字符�
 
 ## 安装
 
-1. 下载 [v3.2.0 正式版](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.2.0) 中的 `dsh-industrial-acid-skin-3.2.0.tgz`。无需 Node.js。
+1. 下载 [v3.3.0 正式版](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.3.0) 中的 `dsh-industrial-acid-skin-3.3.0.tgz`。无需 Node.js。
 2. Harness「插件 → 添加插件」，粘贴完整下载链接，或输入已下载文件的本机绝对路径：
 
    ```text
-   https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.2.0/dsh-industrial-acid-skin-3.2.0.tgz
+   https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.3.0/dsh-industrial-acid-skin-3.3.0.tgz
    ```
 
-3. 启用插件，按提示重启。从 3.0 或 2.x 升级时，工作区编号、颜色和用量界限都会保留。
+3. 启用插件，按提示重启。从 3.2、3.1、3.0 或 2.x 升级时，工作区编号、颜色和用量界限都会保留。
 
 Windows 不再需要适配器：3.1 起原生窗口按钮由皮肤让位并配色。仍想要竖排窗口按钮可选用 [适配器](docs/DESKTOP-ADAPTER.md)。macOS 最小化与全屏控制可能需要系统辅助功能权限，仍欢迎 Mac 用户实机反馈。
 

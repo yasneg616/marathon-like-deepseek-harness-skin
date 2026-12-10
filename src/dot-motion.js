@@ -168,27 +168,34 @@ function createDotMotion({getMotion,statusSource}){
   }
   /* RATE */
   let meter=null,mctx=null,history=new Array(RATE_COLS).fill(0),lastTick=0,arrived=0,running=runningSessions(statusSource.getSnapshot());
+  let paintedColor=null;
   function drawRate(now,force=false){
     if(!mctx)return false;
+    let changed=false;
     if(now-lastTick>=RATE_TICK){
       const seconds=lastTick?(now-lastTick)/1000:RATE_TICK/1000;lastTick=now;
       const level=running>0||arrived?dotRateLevel(arrived/seconds):0;arrived=0;
-      history.push(level);history.shift();
+      const height=Math.round(level*RATE_ROWS);
+      changed=history.some((h,i)=>h!==(history[i+1]??height));
+      history.push(height);history.shift();
     }else if(!force){
       // The meter only changes every RATE_TICK. Between those ticks the loop stays alive while
       // a session runs, but it no longer rebuilds 120 cells and their colours on every frame.
-      return running>0||history.some(v=>v>0);
+      return running>0||arrived>0||history.some(h=>h>0);
     }
-    const [r,g,b]=wsRgb();mctx.clearRect(0,0,RATE_COLS*RATE_PITCH,RATE_ROWS*RATE_PITCH);
+    const litHistory=history.some(h=>h>0),more=running>0||litHistory||arrived>0;
+    const color=litHistory?`rgb(${wsRgb().join(',')})`:null;
+    if(!force&&!changed&&color===paintedColor)return more;
+    paintedColor=color;mctx.clearRect(0,0,RATE_COLS*RATE_PITCH,RATE_ROWS*RATE_PITCH);
     for(let x=0;x<RATE_COLS;x++){
-      const h=Math.round(history[x]*RATE_ROWS);
+      const h=history[x];
       for(let y=0;y<RATE_ROWS;y++){
         const lit=RATE_ROWS-1-y<h,base=y===RATE_ROWS-1;
-        mctx.fillStyle=lit?`rgb(${r},${g},${b})`:base?'rgba(236,236,232,.35)':'rgba(255,255,255,.07)';
+        mctx.fillStyle=lit?color:base?'rgba(236,236,232,.35)':'rgba(255,255,255,.07)';
         mctx.fillRect(x*RATE_PITCH,y*RATE_PITCH,2,2);
       }
     }
-    return running>0||history.some(v=>v>0);
+    return more;
   }
   /* loop */
   // The field is only walked while it has something to show; a long-running session keeps the

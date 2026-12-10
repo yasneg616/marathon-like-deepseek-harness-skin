@@ -8,7 +8,7 @@
 .acid-model-trigger svg,.acid-effort-trigger svg{flex:none}
 .acid-model-name{display:var(--dsh-composer-model-text-display,block);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .acid-effort-trigger{flex:none;isolation:isolate;white-space:nowrap}
-.acid-effort-trigger>svg,.acid-effort-trigger>span{position:relative;z-index:1}
+.acid-effort-trigger>svg,.acid-effort-trigger>span:not(.acid-fx){position:relative;z-index:1}
 .acid-effort-trigger[data-max]{color:var(--acid-accent-display);border-color:var(--acid-accent-display)}
 .acid-effort-trigger[data-max]:before{content:'';pointer-events:none;position:absolute;inset:2px;border-top:1px solid var(--acid-lime);border-bottom:1px solid var(--acid-lime);opacity:.5;clip-path:polygon(0 0,28% 0,28% 100%,0 100%,0 0,72% 0,100% 0,100% 100%,72% 100%,72% 0);animation:acid-reason-split 2.6s steps(1,end) infinite}
 .acid-reason-bars{display:flex;align-items:flex-end;gap:2px;height:16px;flex:none}
@@ -96,6 +96,114 @@ html[data-industrial-acid] .GRgSLq_standardControls,html[data-industrial-acid] .
 html[data-industrial-acid] .GRgSLq_standardControls .acid-model-controls,html[data-industrial-acid] .GRgSLq_trailing .acid-model-controls{margin:0;padding-right:0}
 html[data-industrial-acid] .GRgSLq_primary,html[data-industrial-acid] .GRgSLq_trailing>button,html[data-industrial-acid] .GRgSLq_standardControls>button{align-self:center}
 
+/* 3.4 · reasoning effort as rampancy. A dot LED number, a state word, a strip of poster modules and
+   one snapping segment per level, over the native range (focus, pointer, keyboard). One accent;
+   black, white and grey carry the tension. Above Off the panel keeps breaking: every 55 ms frame
+   createReasonCore rewrites data-gl-* attributes and custom properties, removed when the popover closes.
+   Only the rampant hazard stripe moves on its own, and it stops with motion off or reduced motion. */
+.acid-rc-owner{display:none}
+.acid-core{position:relative;margin:6px 0 0;isolation:isolate;--core-acc:var(--acid-accent-display);--core-paper:#ECECE8;--core-ink:#0B0C0D;--core-grey:#5A5E5E;--core-dim:#3A3D3D;--core-fx:var(--acid-fx-light,#ECECE8);--core-fx-on:var(--acid-fx-dark,#0B0C0D)}
+.acid-core-stripe{display:block;height:3px;margin:0 0 12px;background:var(--core-acc)}
+.acid-core[data-tier="0"] .acid-core-stripe{background:var(--core-dim)}
+.acid-core[data-tier="3"] .acid-core-stripe{height:8px;background:repeating-linear-gradient(135deg,var(--core-acc) 0 10px,var(--core-ink) 10px 20px);animation:acid-core-march .6s linear infinite}
+@keyframes acid-core-march{to{background-position:28.28px 0}}
+/* Breaks: a row slides sideways and shows its edge; text is scrambled over the real label. */
+[data-gl-row]{translate:var(--gx,0) 0}
+[data-gl-row][data-gl-hit]{position:relative;z-index:2;background:var(--dsw-alias-bg-overlay);box-shadow:0 0 0 1px #5A5E5E}
+.acid-model-popover[data-acid-rampant] [data-gl-row][data-gl-hit]{box-shadow:0 0 0 1px var(--acid-accent-display)}
+[data-gl-text]{position:relative}
+[data-gl-text][data-scr]>.acid-gl-t{visibility:hidden}
+[data-gl-text][data-scr]:after{content:attr(data-scr);position:absolute;left:0;top:0;white-space:nowrap}
+[data-gl-text][data-gl-inv]{background:var(--acid-fx-light,#ECECE8);color:var(--acid-fx-dark,#0B0C0D)!important}
+.acid-model-popover{translate:var(--jx,0) var(--jy,0)}
+.acid-model-popover[data-panel=core][data-acid-rampant]{border-color:var(--acid-fx-light,#ECECE8);box-shadow:0 0 0 1px var(--acid-fx-light,#ECECE8),5px 5px 0 color-mix(in srgb,var(--acid-ink) 35%,transparent)}
+/* Number and word: three stacked copies, two hidden until a break cuts them into slices. */
+.acid-core-hud{display:flex;align-items:center;gap:18px;min-width:0}
+.acid-core-led,.acid-core-word{display:grid;justify-items:start}
+.acid-core-led>b,.acid-core-word>b{grid-area:1/1}
+.acid-core-led>b:nth-child(n+2),.acid-core-word>b:nth-child(n+2){visibility:hidden}
+[data-gl-cut]>b{visibility:visible!important}
+[data-gl-cut]>b:nth-child(1){clip-path:inset(0 0 calc(100% - var(--ca)) 0)}
+[data-gl-cut]>b:nth-child(2){clip-path:inset(var(--ca) 0 calc(100% - var(--cb)) 0);translate:var(--d2,0) 0}
+[data-gl-cut]>b:nth-child(3){clip-path:inset(var(--cb) 0 0 0);translate:var(--d3,0) 0}
+.acid-core-led{flex:none;scale:var(--lsx,1) 1;transform-origin:0 50%}
+.acid-core-led>b{font:900 92px/.86 var(--acid-display);font-synthesis:none;letter-spacing:-.02em;color:var(--core-acc);-webkit-mask:radial-gradient(circle at 3px 3px,#000 2.3px,transparent 2.9px) 0 0/6px 6px;mask:radial-gradient(circle at 3px 3px,#000 2.3px,transparent 2.9px) 0 0/6px 6px}
+.acid-core[data-tier="0"] .acid-core-led>b{color:var(--core-dim)}
+.acid-core[data-tier="2"] .acid-core-led>b{filter:drop-shadow(3px 0 var(--core-grey))}
+.acid-core[data-tier="3"] .acid-core-led>b{filter:drop-shadow(5px 0 var(--core-fx))}
+.acid-core-state{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.acid-core-caption{font:700 10px/1 var(--acid-mono);letter-spacing:.2em;color:var(--dsw-alias-label-tertiary)}
+.acid-core-word>b{font:900 26px/1 var(--acid-display);font-synthesis:none;letter-spacing:.04em;white-space:nowrap;color:var(--dsw-alias-label-primary)}
+.acid-core[data-tier="0"] .acid-core-word>b{color:var(--dsw-alias-label-tertiary)}
+.acid-core[data-tier="2"] .acid-core-word>b{text-shadow:3px 0 var(--core-grey)}
+.acid-core[data-tier="3"] .acid-core-word>b{padding:4px 8px;background:var(--core-fx);color:var(--core-fx-on)}
+.acid-core-temp{display:flex;align-items:center;gap:8px}
+.acid-core-temp>i{display:block;width:120px;height:4px;background:var(--acid-rule)}
+.acid-core-temp em{display:block;height:100%;background:var(--core-acc);transform-origin:0 50%}
+.acid-core-temp>i[data-gl-smear] em{min-width:40%;scale:1.6 1}
+/* The module strip. Each module is up to three bands so a break can tear it. */
+.acid-core-strip{display:flex;align-items:flex-end;gap:4px;height:56px;margin:16px 0 0}
+.acid-core-mod{position:relative;flex:var(--w) 1 0;min-width:0;height:var(--h);translate:var(--mx,0) 0;scale:var(--sx,1) 1;transform-origin:0 50%;--fill:transparent;--rule:var(--acid-rule);--label:var(--dsw-alias-label-tertiary)}
+.acid-core-mod>i{position:absolute;left:0;right:0;top:0;height:100%;background:var(--fill)}
+.acid-core-mod>i:nth-child(n+2){display:none}
+.acid-core-mod[data-gl-cut]>i{display:block}
+.acid-core-mod[data-gl-cut]>i:nth-child(1){height:var(--c1)}
+.acid-core-mod[data-gl-cut]>i:nth-child(2){top:var(--c1);height:calc(var(--c2) - var(--c1));background-position:0 calc(var(--c1) * -1);translate:var(--d2,0) 0}
+.acid-core-mod[data-gl-cut]>i:nth-child(3){top:var(--c2);height:calc(100% - var(--c2));background-position:0 calc(var(--c2) * -1);translate:var(--d3,0) 0}
+.acid-core-mod:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--rule);pointer-events:none}
+.acid-core-mod-label{position:absolute!important;left:3px;bottom:2px;z-index:1;font:900 9px/1 var(--acid-display);color:var(--label);white-space:nowrap}
+.acid-core-mod[data-gl-inv]{--fill:var(--core-dim);--rule:var(--core-dim);--label:var(--core-ink)}
+.acid-core-mod[data-on][data-type=solid]{--fill:var(--core-acc);--rule:var(--core-acc);--label:var(--core-ink)}
+.acid-core-mod[data-on][data-type=hatch]{--fill:repeating-linear-gradient(135deg,var(--core-acc) 0 4px,var(--core-ink) 4px 8px);--rule:var(--core-acc)}
+.acid-core-mod[data-on][data-type=label]{--fill:var(--core-ink);--rule:var(--core-acc);--label:var(--core-acc)}
+.acid-core-mod[data-on][data-type=code]{--fill:repeating-linear-gradient(90deg,var(--core-paper) 0 2px,transparent 2px 4px,var(--core-paper) 4px 5px,transparent 5px 7px,var(--core-paper) 7px 10px,transparent 10px 12px) var(--core-ink);--rule:var(--core-paper)}
+.acid-core-mod[data-on][data-type=white]{--fill:var(--core-paper);--rule:var(--core-fx);--label:var(--core-ink)}
+.acid-core-mod[data-on][data-type=dots]{--fill:radial-gradient(circle,var(--core-acc) 1.2px,transparent 1.6px) 0 0/4px 4px var(--core-ink);--rule:var(--core-acc)}
+.acid-core-mod[data-on][data-gl-inv][data-type=solid]{--fill:var(--core-ink);--label:var(--core-acc)}
+.acid-core-mod[data-on][data-gl-inv][data-type=hatch]{--fill:repeating-linear-gradient(135deg,var(--core-paper) 0 4px,var(--core-ink) 4px 8px);--rule:var(--core-paper)}
+.acid-core-mod[data-on][data-gl-inv][data-type=label]{--fill:var(--core-acc);--label:var(--core-ink)}
+.acid-core-mod[data-on][data-gl-inv][data-type=code]{--fill:repeating-linear-gradient(90deg,var(--core-ink) 0 2px,transparent 2px 4px,var(--core-ink) 4px 5px,transparent 5px 7px,var(--core-ink) 7px 10px,transparent 10px 12px) var(--core-paper)}
+.acid-core-mod[data-on][data-gl-inv][data-type=white]{--fill:var(--core-ink);--label:var(--core-paper)}
+.acid-core-mod[data-on][data-gl-inv][data-type=dots]{--fill:radial-gradient(circle,var(--core-ink) 1.2px,transparent 1.6px) 0 0/4px 4px var(--core-paper);--rule:var(--core-paper)}
+.acid-core-hex{display:flex;justify-content:space-between;gap:12px;margin:10px 0 0;font:500 9px/1 var(--acid-mono);letter-spacing:.16em;color:var(--dsw-alias-label-tertiary)}
+/* One segment per level; taller with effort. The range sits on top, invisible, one thumb per segment. */
+.acid-core-segs{position:relative;display:grid;grid-template-columns:repeat(var(--acid-core-n),minmax(0,1fr));gap:6px;align-items:end;margin-top:16px}
+.acid-core-seg{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0;height:calc(40px + var(--i) * var(--acid-core-step));padding:8px;box-shadow:inset 0 0 0 1px var(--acid-rule);color:var(--dsw-alias-label-primary);translate:var(--mx,0) 0}
+.acid-core-seg[data-under]{background:color-mix(in srgb,var(--acid-accent-display) 20%,transparent);box-shadow:inset 0 0 0 1px var(--acid-accent-display)}
+.acid-core-seg[data-on]{background:var(--acid-accent-display);box-shadow:inset 0 0 0 1px var(--acid-accent-display);color:#0B0C0D}
+.acid-core-seg[data-on][data-gl-inv]{background:var(--acid-fx-light,#ECECE8);box-shadow:inset 0 0 0 1px var(--acid-fx-light,#ECECE8);color:var(--acid-fx-dark,#0B0C0D)}
+.acid-core-seg-name{font:700 13px/1 var(--acid-mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.acid-core-seg-state{font:500 8px/1 var(--acid-mono);letter-spacing:.12em;opacity:.75;white-space:nowrap;overflow:hidden;max-width:100%}
+.acid-core-segs input[type=range]{position:absolute;inset:0;z-index:3;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;appearance:none;-webkit-appearance:none;background:transparent}
+.acid-core-segs input[type=range]::-webkit-slider-runnable-track{height:100%;background:transparent}
+.acid-core-segs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--acid-core-thumb,24px);height:80px;border:0;background:transparent}
+.acid-core-segs input[type=range]::-moz-range-thumb{width:var(--acid-core-thumb,24px);height:80px;border:0;background:transparent}
+.acid-core-segs input:disabled{cursor:default}
+.acid-core-segs:has(input:focus-visible) .acid-core-seg[data-on]{outline:2px solid var(--acid-blue);outline-offset:2px}
+.acid-core-hint{margin:8px 0 0;font:500 10px/1.4 var(--acid-mono);letter-spacing:.06em;color:var(--dsw-alias-label-tertiary)}
+.acid-core-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.acid-gl-crush{position:absolute;z-index:4;left:-20px;right:-20px;height:8px;pointer-events:none;background:repeating-linear-gradient(90deg,#0B0C0D 0 2px,transparent 2px 4px)}
+.acid-gl-crush[data-accent]{background:repeating-linear-gradient(90deg,var(--acid-accent-display) 0 2px,transparent 2px 4px)}
+.acid-gl-crush[hidden]{display:none}
+.acid-model-popover-head .acid-model-eyebrow{display:inline-block;color:var(--acid-accent-display);font:12px/1.4 var(--acid-mono)}
+.acid-model-note{display:flex;justify-content:space-between;gap:12px}
+.acid-model-note-code{font:500 11px/1.5 var(--acid-mono);letter-spacing:.06em}
+/* The window layer for Max: two flashes, tearing bands, a hazard frame and the stamp. */
+.acid-rc-window{position:fixed;inset:0;z-index:1200;pointer-events:none;overflow:hidden}
+.acid-rc-flash{position:absolute;inset:0;background:var(--acid-fx-light,#ECECE8);opacity:0}
+.acid-rc-tear{position:absolute;left:0;right:0;background:#0B0C0D;transform:translateX(105%)}
+.acid-rc-tear:nth-of-type(2){top:17%;height:46px}.acid-rc-tear:nth-of-type(3){top:50%;height:18px}.acid-rc-tear:nth-of-type(4){top:68%;height:72px}
+.acid-rc-tear[data-accent]{top:36%;height:10px;background:var(--acid-accent-display)}
+.acid-rc-stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:900 clamp(80px,12vw,200px)/1 var(--acid-display);font-synthesis:none;color:#ECECE8;-webkit-text-stroke:2px #0B0C0D;text-shadow:10px 10px 0 #0B0C0D;opacity:0;white-space:nowrap}
+.acid-rc-frame{position:absolute;inset:0;opacity:0;border:14px solid transparent;border-image:repeating-linear-gradient(135deg,var(--acid-accent-display) 0 14px,#0B0C0D 14px 28px) 14}
+/* The conversation's "+" grid is redrawn on a canvas while the popover is open. */
+html[data-acid-chrome=marathon] [data-phase][data-acid-rc-grid]:has([data-composer-card]){background-image:none!important;isolation:isolate}
+.acid-rc-grid{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+/* The effort chip mirrors the core: one bar per tier. */
+.acid-effort-trigger[data-rc] .acid-reason-bars i{opacity:.3}
+.acid-effort-trigger[data-rc="1"] .acid-reason-bars i:nth-child(-n+1),.acid-effort-trigger[data-rc="2"] .acid-reason-bars i:nth-child(-n+2),.acid-effort-trigger[data-rc="3"] .acid-reason-bars i{opacity:1}
+html[data-industrial-motion=off] .acid-core-stripe{animation:none!important}
+@media(prefers-reduced-motion:reduce){.acid-core-stripe{animation:none!important}}
 /* Options row contributed by plugins through conversation.input.model.options (e.g. agent-team).
    The host slot outlet renders a display:contents anchor, so the row box has to be styled through
    its child rather than the anchor itself. */

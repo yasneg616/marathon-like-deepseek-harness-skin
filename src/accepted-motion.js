@@ -160,7 +160,7 @@ function createAcceptedMotionController(getMotion) {
         parent.append(node);current.nodes.push(node);return node;
       }
     };
-    runs.add(current);current.at(duration,()=>current.finish());return current;
+    runs.add(current);current.at(duration,()=>{if(current.finishDeferred)return;current.finish();});return current;
   }
   function excluded(node) { return node?.closest?.('[data-acid-motion-owned],.acid-fx'); }
   // Mask v3, the print slab: the shutter stays, but every column is printed from the one workspace
@@ -174,6 +174,7 @@ function createAcceptedMotionController(getMotion) {
     const quiet=motion==='quiet',cols=quiet?1:(MASK_COLUMNS[kind]??1),pace=MASK_TIMING[cols],scale=quiet?.6:1;
     const enter=Math.round(pace.enter*scale),hold=Math.round(pace.hold*scale),exit=Math.round(pace.exit*scale),stagger=quiet?0:MASK_STAGGER;
     const coveredAt=enter+(cols-1)*stagger,revealAt=coveredAt+hold,duration=revealAt+exit+(cols-1)*stagger;
+    const startedAt=performance.now();
     const original={clip:node.style.clipPath,positioned:node.classList.contains('acid-mask-positioned')};
     if(getComputedStyle(node).position==='static')node.classList.add('acid-mask-positioned');
     const current=run(node,duration,()=>{
@@ -197,6 +198,13 @@ function createAcceptedMotionController(getMotion) {
     current.at(coveredAt,()=>{node.dataset.acidMaskPhase='covered';});
     current.at(revealAt,()=>{
       node.dataset.acidMaskPhase='reveal';
+      // Issue #17: a long task can delay this callback past its deadline, so the reveal animation
+      // is created only to be cancelled by the run timer in the same batch. Give the exit the
+      // frames it never got by re-arming the finish instead of letting it fire immediately.
+      if(performance.now()-startedAt>revealAt+16){
+        current.finishDeferred=true;
+        current.at(exit+(cols-1)*stagger+32,()=>current.finish());
+      }
       // one-frame tear on the ink column as the slab leaves
       const hud=columns.find(column=>column.dataset.face==='hud')?.querySelector?.('.acid-mask-hud');
       if(hud)current.animate(hud,[{transform:'none'},{transform:'translateX(5px)',offset:.34},{transform:'translateX(-3px)',offset:.67},{transform:'none'}],60,0,'steps(1,end)');
@@ -420,12 +428,30 @@ function createAcceptedMotionController(getMotion) {
     routeRun=undefined;pendingStage=undefined;
     for(const record of [...shellSurfaces.values(),...dockBodies.values()])record.captured=undefined;
   }
-  function cancelWorkspace() { workspaceRun?.finish();workspaceRun=undefined; }
+  // Set while a cancelled run fades out; the next flip drops it immediately so the old clones
+  // cannot overlap the new number, name and path.
+  let pendingCancelFinish = null;
+  function cancelWorkspace() {
+    const run = workspaceRun;
+    workspaceRun = undefined;
+    if (!run) return;
+    // A rapid second switch used to tear the clones down instantly, which read as the card
+    // vanishing without an exit. Fade the temporary nodes for 120 ms, then drop the run.
+    let finished = false;
+    const finish = () => { if (!finished) { finished = true; if (pendingCancelFinish === finish) pendingCancelFinish = null; run.finish(); } };
+    pendingCancelFinish = finish;
+    for (const node of run.nodes || []) { try { node.animate?.([{ opacity: '1' }, { opacity: '0' }], { duration: 120, fill: 'forwards' }); } catch {} }
+    if (typeof setTimeout === 'function') setTimeout(finish, 120); else finish();
+  }
   // Marathon chrome replaces the digit roll with an LED flip, scored against the workspace mask:
   // 0–14 % the old number breaks into dots · 11–43 % the scan line wipes them left → right ·
   // 43–84 % the new number lights row by row, the leading rows in the workspace colour ·
   // 84–100 % the dots grow until they touch, which is exactly the unmasked glyph.
   function ledWorkspace(button,index,label,ordinal,name,duration){
+    pendingCancelFinish?.();pendingCancelFinish=null;
+    // Defensive sweep: if any previous run leaked its clones, drop them before placing a new set so
+    // the top card can never show two numbers, names or paths at once.
+    for(const stale of button.querySelectorAll('.acid-led-clone,.acid-led-detail,.acid-workspace-scan'))stale.remove();
     const counter=index.closest('.workspace-counter')||index,before=counter.cloneNode(true),value=formatWorkspaceIndex(ordinal);
     paintDigits(index,value);index.dataset.ordinal=String(ordinal);label.textContent=name;
     button.setAttribute('aria-label',`切换工作区：${value} ${name}`);index.dataset.calibration='led';
