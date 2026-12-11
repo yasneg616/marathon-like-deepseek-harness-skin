@@ -340,15 +340,25 @@ function createAcceptedMotionController(getMotion) {
     } else routeRun=mask(stage,{mode:'swap',kind:maskKind,direction,info});
     if(routeRun)routeRun.owner.dataset.transition=kind;
   }
-  function decorateButton(button) {
+  // Eager work is the class only: a write with no style read, so a batch never interleaves reads
+  // and writes. The overlay layer, and the one style read it needs, are created when a button is
+  // actually hovered or pressed; hover effects are gated on key buttons anyway.
+  function markButton(button) {
+    if(buttons.has(button))return true;
     if(excluded(button)||button.closest('[role="menuitem"],[data-menu-material]'))return false;
+    button.classList.add('acid-layered');buttons.add(button);
+    return true;
+  }
+  function ensureLayer(button) {
     if(button.querySelector(':scope > .acid-fx'))return true;
     if(getComputedStyle(button).position==='static')button.classList.add('acid-layer-positioned');
-    button.classList.add('acid-layered');buttons.add(button);
     const layer=document.createElement('span');layer.className='acid-fx';layer.setAttribute('aria-hidden','true');
     layer.innerHTML='<i class="acid-hover-corner tl"></i><i class="acid-hover-corner tr"></i><i class="acid-hover-corner bl"></i><i class="acid-hover-corner br"></i><i class="acid-hover-line"></i><i class="acid-press-fill"></i><i class="acid-press-outline"></i>';
     button.prepend(layer);
     return true;
+  }
+  function decorateButton(button) {
+    return markButton(button)&&ensureLayer(button);
   }
   // Hover belongs to the keys that matter (masthead, rail commands, drawer, dialogs, composer); the
   // corners snap in two steps and CSS holds them while hovered. A press is one short flash.
@@ -397,10 +407,12 @@ function createAcceptedMotionController(getMotion) {
   function prepare(root) {
     if(!root||root.nodeType!==1)return;
     if(excluded(root))return;
-    if(root.matches('button'))decorateButton(root);
+    // Class only, for every button: a write with no style read. Any read forces a whole-document
+    // recalc, and a streaming turn delivers batches far faster than that recalc can complete.
+    if(root.matches('button'))markButton(root);
     if(root.matches(composerSelector()))decorateComposer(root);
     for(const node of root.querySelectorAll('button,'+composerSelector())){
-      if(node.localName==='button')decorateButton(node);else decorateComposer(node);
+      if(node.localName==='button')markButton(node);else decorateComposer(node);
     }
   }
   function scanPanels() {
