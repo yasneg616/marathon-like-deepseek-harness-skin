@@ -147,7 +147,8 @@ function createReasonCore(surface, initial) {
     redraw();
   }
   const resize = new ResizeObserver(size); if (root) resize.observe(root); if (popover) resize.observe(popover); if (segs) resize.observe(segs);
-  addEventListener('resize', size); addEventListener('scroll', () => { rootRect = null; redraw(); }, true);
+  const onScroll = () => { rootRect = null; redraw(); };
+  addEventListener('resize', size); addEventListener('scroll', onScroll, true);
   const panelCentre = () => { const r = popover?.getBoundingClientRect() ?? surface.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
   function drawGrid(now) {
@@ -294,7 +295,7 @@ function createReasonCore(surface, initial) {
   function dispose() {
     disposed = true; cancelAnimationFrame(frame); clearInterval(ticker);
     for (const id of timers) clearTimeout(id); for (const a of animations) a.cancel();
-    resize.disconnect(); removeEventListener('resize', size); removeEventListener('scroll', redraw, true);
+    resize.disconnect(); removeEventListener('resize', size); removeEventListener('scroll', onScroll, true);
     clean(); unmountGrid(); fx.remove(); rampant(false);
   }
   start();

@@ -101,3 +101,32 @@ test('event size sets the slab: workspace four columns printed with the number, 
   assert.equal(quiet.dataset.cols,'1');
   r.controller.dispose();
 });
+
+test('a completed close hides a disposable surface, while a persistent one is restored', () => {
+  const r = runtime();
+  const popover = new r.Element(); popover.style.clipPath = 'none';
+  let closed = 0;
+  r.controller.closeSurface(popover, () => closed++, 'menu');
+  r.advance(2000);
+  assert.equal(closed, 1);
+  assert.equal(popover.style.visibility, 'hidden');
+
+  const drawer = new r.Element();
+  let done = 0;
+  r.controller.closeSurface(drawer, () => done++, 'menu', true);
+  r.advance(2000);
+  assert.equal(done, 1);
+  assert.equal(drawer.style.visibility, '');
+  assert.equal(drawer.style.clipPath, '');
+});
+
+test('reopening a surface that just completed a close clears its hidden state', () => {
+  const r = runtime();
+  const node = new r.Element();
+  r.controller.closeSurface(node, () => {}, 'menu');
+  r.advance(2000);
+  assert.equal(node.style.visibility, 'hidden');
+  r.controller.mask(node, { kind: 'menu' });
+  assert.equal(node.style.visibility, '');
+  assert.equal(node.style.clipPath, '');
+});
