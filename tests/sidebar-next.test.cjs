@@ -111,13 +111,13 @@ test('the flyout mirrors the native overflow button and shows the highest-priori
   };
   const panel=render(),meta=panel.children.find(child=>child?.props.className==='acid-ws-fly-meta');
   assert.equal(meta.children[0].children[0],'CONVERSATIONS 05 +2');
-  const list=panel.children.find(child=>child?.props.className==='acid-ws-fly-list');
+  const body=panel.children.find(child=>child?.props.className==='acid-ws-fly-body'),list=body.children[0];
   assert.deepEqual(Array.from(list.children.slice(0,3),row=>row.children[0].props['data-status']),['attention','working','done']);
   const overflowButton=panel.children.find(child=>child?.props.className==='acid-ws-fly-overflow');
   assert.equal(overflowButton.children[0],'展开其余 2 个会话');
   overflowButton.props.onClick();
   const after=render();
-  assert.equal(after.children.find(child=>child?.props.className==='acid-ws-fly-list').children.length,7);
+  assert.equal(after.children.find(child=>child?.props.className==='acid-ws-fly-body').children[0].children.length,7);
   assert.equal(after.children.find(child=>child?.props.className==='acid-ws-fly-meta').children[0].children[0],'CONVERSATIONS 07');
   assert.equal(after.children.find(child=>child?.props.className==='acid-ws-fly-overflow').props['aria-expanded'],true);
 });

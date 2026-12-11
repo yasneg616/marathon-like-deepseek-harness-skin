@@ -167,7 +167,7 @@ function createAcceptedMotionController(getMotion) {
   // colour (solid + number, 1-bit dither, ink HUD with registration, barcode and destination, the
   // workspace mark). Bigger events get more columns. Columns fall in a 30ms wave and keep falling
   // away, so content shows from the leading edge instead of waiting for a retreat.
-  function mask(node, {mode='open',kind='menu',direction='down-up',done=()=>{},info={}}={}) {
+  function mask(node, {mode='open',kind='menu',direction='down-up',done=()=>{},info={},persist=false}={}) {
     const previous=surfaces.get(node);previous?.finish(false);
     const motion=getMotion();
     if(!node||motion==='off'||disposed){done();return;}
@@ -175,13 +175,21 @@ function createAcceptedMotionController(getMotion) {
     const enter=Math.round(pace.enter*scale),hold=Math.round(pace.hold*scale),exit=Math.round(pace.exit*scale),stagger=quiet?0:MASK_STAGGER;
     const coveredAt=enter+(cols-1)*stagger,revealAt=coveredAt+hold,duration=revealAt+exit+(cols-1)*stagger;
     const startedAt=performance.now();
+    // A completed close leaves the node clipped and hidden; a persistent surface is reused, so clear
+    // that leftover state before its next open/close.
+    if(node.dataset.acidMaskPhase==='complete'){node.style.clipPath='';node.style.visibility='';}
     const original={clip:node.style.clipPath,positioned:node.classList.contains('acid-mask-positioned')};
     if(getComputedStyle(node).position==='static')node.classList.add('acid-mask-positioned');
     const current=run(node,duration,()=>{
-      node.style.clipPath=original.clip;if(!original.positioned)node.classList.remove('acid-mask-positioned');
+      // A completed close keeps the node clipped and invisible until React unmounts it: restoring
+      // the original clip here left the surface visible for the frame between finish() and the
+      // component's state update, which read as a flash on close.
+      if(mode==='close'&&!persist){node.style.clipPath=(MASK_SHUTTER[direction]??MASK_SHUTTER['down-up'])[1];node.style.visibility='hidden';}
+      else{node.style.clipPath=original.clip;node.style.visibility='';}
+      if(!original.positioned)node.classList.remove('acid-mask-positioned');
       node.dataset.acidMaskPhase='complete';delete node.dataset.acidClosing;surfaces.delete(node);done();
     });
-    current.restore=()=>{node.style.clipPath=original.clip;if(!original.positioned)node.classList.remove('acid-mask-positioned');delete node.dataset.acidClosing;};
+    current.restore=()=>{node.style.clipPath=original.clip;node.style.visibility='';if(!original.positioned)node.classList.remove('acid-mask-positioned');delete node.dataset.acidClosing;};
     const end=current.finish;current.finish=(commit=true)=>{if(current.ended)return;if(!commit)current.restore();end(commit);};
     current.mustCommit=mode==='close';current.coveredAt=coveredAt;
     if(mode==='close'&&panels.has(node))panels.get(node).suppressClose=true;
@@ -626,7 +634,7 @@ function createAcceptedMotionController(getMotion) {
   document.addEventListener('focusout',event=>{const card=event.target.closest(composerSelector());if(card&&!card.contains(event.relatedTarget))card.classList.remove('acid-composer-focused');},{signal:controller.signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();},{signal:controller.signal});
   const api={revealStage,captureStage,cancel,cancelWorkspace,calibrateWorkspace,mask,
-    closeSurface(node,done,kind='menu'){if(node?.dataset.acidClosing)return;return mask(node,{mode:'close',kind,done});},
+    closeSurface(node,done,kind='menu',persist=false){if(node?.dataset.acidClosing)return;return mask(node,{mode:'close',kind,done,persist});},
     reopenSurface(node){surfaces.get(node)?.finish(false);return mask(node,{kind:panelKind(node)});},
     dispose(){disposed=true;controller.abort();observer.disconnect();geometryObserver.disconnect();cancel();
       for(const button of buttons){button.querySelector(':scope > .acid-fx')?.remove();button.classList.remove('acid-layered','acid-layer-positioned');delete button.dataset.acidFeedback;}
