@@ -1,0 +1,45 @@
+/* Picking a company (house-board.js) and signing with it (house-link.js). */
+
+/* ───────── the board ───────── */
+.acid-contract-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.acid-contract-card{isolation:isolate;overflow:visible;transition:border-color .14s,color .14s,opacity .2s}
+.acid-contract-card>:is(.acid-contract-logo,.acid-contract-name,.acid-contract-meta){position:relative;z-index:1}
+.acid-contract-card>.acid-contract-current{z-index:1}
+.acid-contract-card::before{z-index:1}
+.acid-contract-card[aria-selected=true]{border-color:var(--fl)}
+.acid-contract-card[data-filled]:not(.is-dossier),.acid-contract-card[data-filled]:not(.is-dossier) :is(.acid-contract-logo,.acid-contract-meta){color:var(--fl-ink)}
+.acid-contract-card[data-filled]:not(.is-dossier)::before{background:var(--fl-ink)}
+.acid-contract-card.is-dossier[data-filled],.acid-contract-card.is-dossier[data-filled] :is(.acid-contract-logo,.acid-contract-meta){color:#D3DAF7}
+/* With one picked, the rest stand back. */
+.acid-contract-grid:has([aria-selected=true]) .acid-contract-card:not([aria-selected=true]):not(:hover):not(:focus-visible){opacity:.56}
+.acid-contract-link{position:relative;isolation:isolate;overflow:hidden;transition:letter-spacing .22s cubic-bezier(.2,.8,.2,1)}
+.acid-contract-link>:is(.acid-faction-logo,span:not(.acid-fx)){position:relative;z-index:1}
+.acid-contract-link:not(:disabled){background:var(--mf-deep,#0B0C0D);color:var(--mf-text,#E9E9E4);box-shadow:inset 0 0 0 1px var(--fl)}
+.acid-contract-link[data-filled]:not(:disabled){color:var(--fl-ink)}
+.acid-contract-link:not(:disabled):is(:hover,:focus-visible){letter-spacing:.3em}
+
+/* The mark of a picked card moves once, the way its company moves. */
+html:not([data-industrial-motion=off]) .acid-contract-card[data-set] .acid-contract-logo{animation:acid-pick-cyac .42s both;transform-box:fill-box;transform-origin:50% 50%}
+html:not([data-industrial-motion=off]) .acid-contract-card[data-set][data-faction=traxus] .acid-contract-logo{animation:acid-pick-traxus .3s cubic-bezier(.6,0,1,.6) both}
+html:not([data-industrial-motion=off]) .acid-contract-card[data-set][data-faction=nucal] .acid-contract-logo{transform-origin:50% 100%;animation:acid-pick-nucal .4s steps(5) both}
+html:not([data-industrial-motion=off]) .acid-contract-card[data-set][data-faction=mida] .acid-contract-logo{animation:acid-pick-mida .4s steps(1) both,acid-pick-mida .4s steps(1) 2.1s infinite;animation-duration:.4s,2.1s}
+html:not([data-industrial-motion=off]) .acid-contract-card[data-set][data-faction=arachne] .acid-contract-logo{animation:acid-pick-arachne .38s cubic-bezier(.5,0,.9,.4) both,acid-pick-beat 1.5s linear .38s infinite}
+html:not([data-industrial-motion=off]) .acid-contract-card[data-set][data-faction=seki] .acid-contract-logo{animation:acid-pick-seki .46s steps(1) both}
+html:not([data-industrial-motion=off]) .acid-contract-card[data-set][data-faction=uesc] .acid-contract-logo{animation:acid-pick-uesc .4s steps(6) both}
+@keyframes acid-pick-cyac{0%{clip-path:inset(0 100% 88% 0)}18%{clip-path:inset(0 0 72% 0)}36%{clip-path:inset(34% 0 40% 0)}54%{clip-path:inset(0 0 38% 0)}72%{clip-path:inset(0 0 14% 0)}100%{clip-path:inset(0)}}
+@keyframes acid-pick-traxus{0%{transform:scale(1.9);opacity:0}70%{transform:scale(1);opacity:1}82%{transform:translateY(3px)}100%{transform:none}}
+@keyframes acid-pick-nucal{from{transform:scaleY(0)}to{transform:none}}
+@keyframes acid-pick-mida{0%{transform:translate(-4px,2px) skewX(-18deg)}4%{transform:translate(5px,-2px) skewX(12deg)}8%{transform:translate(-2px,0) scaleX(1.2)}12%{transform:translate(3px,1px)}16%,100%{transform:none}}
+@keyframes acid-pick-arachne{from{transform:translateY(-70%);clip-path:inset(60% 0 0 0)}to{transform:none;clip-path:inset(0)}}
+@keyframes acid-pick-beat{0%{transform:scale(1.08)}10%{transform:none}13%{transform:scale(1.05)}24%,100%{transform:none}}
+@keyframes acid-pick-seki{0%{clip-path:inset(50% 62% 24% 14%)}16%{clip-path:inset(24% 14% 50% 50%)}32%{clip-path:inset(0 38% 50% 0)}48%{clip-path:inset(38% 0 0 38%)}64%{clip-path:inset(0 0 24% 24%)}82%{clip-path:inset(0 24% 0 0)}100%{clip-path:inset(0)}}
+@keyframes acid-pick-uesc{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+html[data-industrial-motion=off] .acid-contract-card.is-dossier{animation:none}
+
+/* ───────── signing ───────── */
+.acid-link{position:fixed;inset:0;z-index:2100;overflow:hidden;cursor:pointer}
+.acid-link canvas{position:absolute;inset:0;width:100%;height:100%}
+.acid-link-skip{position:absolute;right:24px;bottom:20px;padding:4px 8px;background:#0B0C0D;color:#ECECE8;font:11px/1.4 var(--acid-mono);letter-spacing:.08em}
+.acid-link-skip kbd{margin-right:6px;padding:0 5px;border:1px solid #6A6C6A;font:inherit}
+.acid-link.is-open{pointer-events:none}
+.acid-link.is-open .acid-link-skip{display:none}

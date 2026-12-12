@@ -18,9 +18,10 @@ const IDENTITY_SETS=Object.freeze({
   industrial:Object.freeze(['#D9C21E','#C8432B','#E07A1F','#3D63B8','#8A63B5','#2F9E96','#C9BE9F','#6E9C3A','#E3955A','#B0476A']),
   polar:Object.freeze(['#72E8ED','#8058EB','#4FA3FF','#A8F0D8','#6170FF','#9AD1FF','#3FD0B0','#C4B2FF','#7FB2C9','#E2F4FF'])
 });
-let identityPalette=IDENTITY_COLORS;
+let identityPalette=IDENTITY_COLORS,identityLocked=false,markHouse=null;
 function normalizeColorSet(value){return typeof value==='string'&&Object.hasOwn(IDENTITY_SETS,value)?value:'neon';}
-function setIdentitySet(value){identityPalette=IDENTITY_SETS[normalizeColorSet(value)];}
+// A contract hands in its own ramp: every workspace takes the faction's tones and custom colours wait.
+function setIdentitySet(value,ramp,house=null){markHouse=house;identityPalette=ramp||IDENTITY_SETS[normalizeColorSet(value)];identityLocked=!!ramp;}
 function assignIdentity(state,ids){
   const next={next:Number.isSafeInteger(state?.next)&&state.next>=0?state.next:0,map:{...(state&&typeof state.map==='object'?state.map:{})}};
   if(state?.v)next.v=state.v;
@@ -47,7 +48,7 @@ function workspaceIdentity(ids,numbers,colors={}){
   const migration=migrateIdentity(loadIdentity(),ids,numbers);
   const result=assignIdentity(migration.state,ids),state=result.state,changed=result.changed||migration.migrated;
   if(changed)try{localStorage.setItem(IDENTITY_PREF,JSON.stringify(state));}catch{}
-  return Object.fromEntries(ids.map(id=>[id,normalizeHex(colors[id],identityPalette[state.map[id]])]));
+  return Object.fromEntries(ids.map(id=>[id,normalizeHex(identityLocked?null:colors[id],identityPalette[state.map[id]])]));
 }
 // Workspace marks: a flat symbol under each strip's number. Four families (pixel totem,
 // registration, data tag, hazard) are dealt out like the identity colours, so neighbours differ;
@@ -135,22 +136,23 @@ const MARK_SHAPES={
 };
 const MARK_STATES=new Set(['working','attention','done','aborted']);
 // One markup string, so the React rail and the static showcase draw exactly the same mark.
-function markHtml(family,seed,state){
-  const kind=MARK_SHAPES[family]?family:MARK_FAMILIES[0],status=MARK_STATES.has(state)?state:'idle';
-  const body=`<svg class="acid-ws-mark-svg" width="34" height="40" viewBox="0 0 34 40" fill="none" aria-hidden="true">${MARK_SHAPES[kind](markRandom(seed>>>0))}</svg>`;
+// Under contract the company draws the mark (faction-house.js); `plain` keeps the skin's own.
+function markHtml(family,seed,state,plain=false){
+  const house=plain?null:houseKey(),kind=house?'house':MARK_SHAPES[family]?family:MARK_FAMILIES[0],status=MARK_STATES.has(state)?state:'idle';
+  const body=`<svg class="acid-ws-mark-svg" width="34" height="40" viewBox="0 0 34 40" fill="none" aria-hidden="true">${(house?HOUSE_MARKS[house]:MARK_SHAPES[kind])(markRandom(seed>>>0))}</svg>`;
   const extra=status==='working'?'<span class="acid-ws-mark-scan"></span>'
     :status==='done'?'<span class="acid-ws-mark-badge"><svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><path d="M1.5 4.6L3.6 6.6L7.5 2.2" fill="none" stroke="var(--mk-bg)" stroke-width="1.6"/></svg></span>'
     :status==='aborted'?'<svg class="acid-ws-mark-slash" width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M31 3L3 37" stroke="currentColor" stroke-width="2.2"/></svg>':'';
-  return `<span class="acid-ws-mark" data-family="${kind}" data-state="${status}"><span class="acid-ws-mark-body">${body}</span>${extra}</span>`;
+  return `<span class="acid-ws-mark" data-family="${kind}"${house?` data-house="${house}"`:''} data-state="${status}"><span class="acid-ws-mark-body">${body}</span>${extra}</span>`;
 }
-function WorkspaceMark({mark,state,className='acid-ws-mark-host'}){
+function WorkspaceMark({mark,state,plain,className='acid-ws-mark-host'}){
   if(!mark)return null;
-  return h('span',{className,'aria-hidden':true,dangerouslySetInnerHTML:{__html:markHtml(mark.family,mark.seed,state)}});
+  return h('span',{className,'aria-hidden':true,dangerouslySetInnerHTML:{__html:markHtml(mark.family,mark.seed,state,plain)}});
 }
 
 // Keep the approved sheet's ink; custom colours select a readable foreground.
 const STRIP_INK='#0B0C0D';
-function identityInk(color,custom=false){return custom?foreground(color):STRIP_INK;}
+function identityInk(color,custom=false){return custom||identityLocked?foreground(color):STRIP_INK;}
 // Stable, append-style numbering. The skin keeps its own ordered list of
 // workspace ids: the first run adopts the native order (so nothing visibly
 // renumbers), new workspaces are appended (number = count + 1), deleted ones
@@ -543,12 +545,23 @@ function WorkspaceFlyout({state,color,custom,onColor,t,onEnter,onLeave,onClose,m
         h('button',{type:'button',className:'acid-ws-color-reset',disabled:!custom,onClick:()=>onColor(null)},t('ws.color.reset'))))),document.body);
 }
 
-function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSet='neon',onColor,onPick,onPreview,t,motion,toggleSidebar,statusSource=idleStatusSource}){
+// DSH 0.2.2-rc.5 lays its own wheel handoff on the sidebar scrollport (createScrollHandoff). It judges an upward
+// turn by its list area, which never scrolls under the strips, finds it at the top and swallows the turn, so the
+// strips went down but never back up. The grid scrolls itself: its wheel stays with it and the browser scrolls it
+// natively. Ctrl+wheel (zoom) still passes, and so does everything once the strips are given back.
+function keepStripWheel(list){
+  if(!list?.addEventListener)return()=>{};
+  const keep=event=>{if(!event.ctrlKey&&list.hasAttribute?.('data-acid-ws-grid'))event.stopPropagation();};
+  list.addEventListener('wheel',keep,{passive:true});
+  return()=>list.removeEventListener('wheel',keep,{passive:true});
+}
+
+function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSet='neon',faction=null,onColor,onPick,onPreview,t,motion,toggleSidebar,statusSource=idleStatusSource}){
   const [list,setList]=React.useState(null),[tick,setTick]=React.useState(0),[fly,setFly]=React.useState(null),[collapsed,setCollapsed]=React.useState(false);
   const timers=React.useRef({}),flyRef=React.useRef(null),expanded=React.useRef(new Set());
   flyRef.current=fly;
   const ids=items.map(item=>String(item.workspaceId));
-  const identity=React.useMemo(()=>workspaceIdentity(ids,numbers,colors),[ids.join('|'),JSON.stringify(numbers||{}),colors,colorSet]);
+  const identity=React.useMemo(()=>workspaceIdentity(ids,numbers,colors),[ids.join('|'),JSON.stringify(numbers||{}),colors,colorSet,faction]);
   const marks=React.useMemo(()=>workspaceMarks(ids,numbers,markChoices),[identity,markChoices]);
   const byId=React.useMemo(()=>new Map(items.map((item,i)=>[String(item.workspaceId),{item,index:i}])),[items]);
   const statuses=React.useSyncExternalStore(statusSource.subscribe,statusSource.getSnapshot,statusSource.getSnapshot);
@@ -619,6 +632,7 @@ function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSe
     if(unfold.current){unfold.current=false;railMorph.play('next');}
     else railMorph.capture();
   });
+  React.useEffect(()=>keepStripWheel(list),[list]);
   React.useEffect(()=>()=>{
     if(!list)return;list.removeAttribute('data-acid-ws-grid');
     for(const group of list.querySelectorAll('[data-acid-ws-strip]')){

@@ -124,7 +124,7 @@ function dressWorkspaceMask(current,columns,pace){
     const corner=current.temp('acid-mask-corner '+name,reticle);
     current.animate(corner,[{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x1}px,${y1}px)`}],130*pace,110*pace,'steps(4,end)');
   }
-  const lock=current.temp('acid-mask-lock',reticle);lock.textContent=`WS ${text} // LOCK`;lock.style.transform=`translate(${mx+mw}px,${my+mh+G-6}px)`;
+  const lock=current.temp('acid-mask-lock',reticle);lock.textContent=`WS ${text} // ${HOUSE_LOCKS[houseKey()]??'LOCK'}`;lock.style.transform=`translate(${mx+mw}px,${my+mh+G-6}px)`;
   current.animate(lock,[{opacity:0},{opacity:0,offset:.999},{opacity:1}],250*pace,0,'linear');
   const scan=current.temp('acid-mask-scan',reticle);scan.style.width=mw+'px';
   current.animate(scan,[{transform:`translate(${mx}px,${my}px)`,opacity:1},{transform:`translate(${mx}px,${my+mh}px)`,opacity:1},{transform:`translate(${mx}px,${my+mh}px)`,opacity:0}],110*pace,290*pace,'linear');
@@ -192,6 +192,8 @@ function createAcceptedMotionController(getMotion) {
     current.restore=()=>{node.style.clipPath=original.clip;node.style.visibility='';if(!original.positioned)node.classList.remove('acid-mask-positioned');delete node.dataset.acidClosing;};
     const end=current.finish;current.finish=(commit=true)=>{if(current.ended)return;if(!commit)current.restore();end(commit);};
     current.mustCommit=mode==='close';current.coveredAt=coveredAt;
+    // the contract's line stands over the page: it waits for the slab to pass, then is laid again
+    if((MASK_COLUMNS[kind]??1)>2)activeHouseLine?.cover(duration);
     if(mode==='close'&&panels.has(node))panels.get(node).suppressClose=true;
     surfaces.set(node,current);node.dataset.acidMaskDirection=direction;node.dataset.acidMaskPhase='cover';
     if(mode==='close')node.dataset.acidClosing='true';
@@ -200,9 +202,10 @@ function createAcceptedMotionController(getMotion) {
     const columns=maskFaces(cols,info).map(face=>{const column=current.temp('acid-mask-col',sheet);column.dataset.face=face.kind;column.innerHTML=face.html;return column;});
     if(kind==='workspace'&&chromeMarathon())dressWorkspaceMask(current,columns,quiet?.5:1);
     // Horizontal shutters run from the edge they enter at, so the wave starts on that side.
+    const house=cols>1&&!quiet?houseShutter(direction):null,ease=house?.ease??MASK_EASE;
     const order=direction==='right-left'?[...columns].reverse():columns;
     order.forEach((column,i)=>current.animate(column,[{clipPath:from},{clipPath:'inset(0)'}],enter,i*stagger,MASK_EASE));
-    if(mode==='open')current.animate(node,[{clipPath:from},{clipPath:'inset(0)'}],coveredAt,0,MASK_EASE);
+    if(mode==='open')current.animate(node,house?[{clipPath:house.frames[0]},{clipPath:house.frames[1]}]:[{clipPath:from},{clipPath:'inset(0)'}],coveredAt,0,ease);
     current.at(coveredAt,()=>{node.dataset.acidMaskPhase='covered';});
     current.at(revealAt,()=>{
       node.dataset.acidMaskPhase='reveal';
@@ -216,7 +219,7 @@ function createAcceptedMotionController(getMotion) {
       // one-frame tear on the ink column as the slab leaves
       const hud=columns.find(column=>column.dataset.face==='hud')?.querySelector?.('.acid-mask-hud');
       if(hud)current.animate(hud,[{transform:'none'},{transform:'translateX(5px)',offset:.34},{transform:'translateX(-3px)',offset:.67},{transform:'none'}],60,0,'steps(1,end)');
-      order.forEach((column,i)=>current.animate(column,[{clipPath:'inset(0)'},{clipPath:to}],exit,i*stagger,MASK_EASE));
+      order.forEach((column,i)=>current.animate(column,house?[{clipPath:house.frames[2]},{clipPath:house.frames[3]}]:[{clipPath:'inset(0)'},{clipPath:to}],exit,i*stagger,ease));
       if(mode==='close')current.animate(node,[{clipPath:'inset(0)'},{clipPath:to}],exit+(cols-1)*stagger,0,MASK_EASE);
     });
     return current;

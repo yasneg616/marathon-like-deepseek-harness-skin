@@ -8,6 +8,12 @@ const css = (fs.readFileSync(path.join(root, 'src/skin.css'), 'utf8') + '\n' + f
   .concat('\n', fs.readFileSync(path.join(root, 'src/chrome.css'), 'utf8'))
   // Day mode (PAPER) reuses the chrome's tokens with paper and ink swapped, so it follows chrome.css.
   .concat('\n', fs.readFileSync(path.join(root, 'src/paper.css'), 'utf8'))
+  // Contract mode (合约) re-points the same chrome tokens per faction, so it follows PAPER.
+  .concat('\n', fs.readFileSync(path.join(root, 'src/faction.css'), 'utf8'))
+  // The contract's hold on the sidebar and the motion (faction.css is generated; this one is not).
+  .concat('\n', fs.readFileSync(path.join(root, 'src/faction-house.css'), 'utf8'))
+  // Picking a company and signing with it.
+  .concat('\n', fs.readFileSync(path.join(root, 'src/house-link.css'), 'utf8'))
   // The question panel is authored as its own file so it can be tuned without touching the shell.
   // It is concatenated last on purpose: its rules are meant to win ties against the shell's
   // generic button/header rules, and it introduces no `Prefix_local` token for the hash rewriter.
@@ -25,7 +31,7 @@ const source = fs.readFileSync(path.join(root, 'src/client.js'), 'utf8')
   .replace('/*__MODEL_CORE__*/', fs.readFileSync(path.join(root,'src/max-berserk.js'),'utf8') + '\n' + fs.readFileSync(path.join(root,'src/model-controls.js'),'utf8'))
   .replace('"__SYMBOL_SVG__"',JSON.stringify(fs.readFileSync(path.join(root,'assets/symbol.svg'),'utf8').replace(/^<svg[^>]*>|<\/svg>$/g,'')))
   .replace('/*__MARATHON_CORE__*/', () => ['marathon-core.js', 'marathon-stage.js', 'marathon.js'].map(name => fs.readFileSync(path.join(root, 'src', name), 'utf8')).join('\n'))
-  .replace('/*__PALETTE_CORE__*/', fs.readFileSync(path.join(root, 'src/palette.js'), 'utf8'))
+  .replace('/*__PALETTE_CORE__*/', () => fs.readFileSync(path.join(root, 'src/palette.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/faction.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/faction-house.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/house-line.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/house-link.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/house-films.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/house-board.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/ground.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/ground-scenes.js'), 'utf8'))
   .replace('/*__TOKEN_ACTIVITY_CORE__*/', fs.readFileSync(path.join(root, 'src/token-activity-core.js'), 'utf8').replace(/^export /gm, '') + '\n' + fs.readFileSync(path.join(root, 'src/token-activity.js'), 'utf8'))
   .replace('"__SKIN_CSS__"', JSON.stringify(css))
   .replace('"__MASTHEAD_SVG__"', JSON.stringify(svg));

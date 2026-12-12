@@ -2,13 +2,33 @@
 
 给 DeepSeek Harness 做的一套酸性工业皮肤。
 
-从 Marathon 的大色块、硬边界和工业排版开始：字标切开，按钮收方，工作区放上三位数字。3.0 让每个工作区都有自己的颜色和符号，整套界面跟着当前工作区走；3.1 照着 Marathon 游戏内菜单把界面收成石墨灰，颜色只当信号；3.2 加上跟着真实事件亮起的点阵动态和 LED 编号翻牌；3.3 把思考强度做成 AI 的失控程度，并把白天模式重写成印刷海报式的 PAPER。
+从 Marathon 的大色块、硬边界和工业排版开始：字标切开，按钮收方，工作区放上三位数字。3.0 让每个工作区都有自己的颜色和符号，整套界面跟着当前工作区走；3.1 照着 Marathon 游戏内菜单把界面收成石墨灰，颜色只当信号；3.2 加上跟着真实事件亮起的点阵动态和 LED 编号翻牌；3.3 把思考强度做成 AI 的失控程度，并把白天模式重写成印刷海报式的 PAPER；3.4 加入「合约」：选一家 Marathon 公司签约，整套皮肤归这家公司。
 
-`v3.3.0` · `Windows / macOS` · `Harness 0.2.0-rc.2 / 0.2.1（含 RC） / 0.2.2-rc.1 / rc.2 / rc.3 / rc.5`
+`v3.4.0` · `Windows / macOS` · `Harness 0.2.0-rc.2 / 0.2.1（含 RC） / 0.2.2-rc.1 / rc.2 / rc.3 / rc.5`
 
-[下载 3.3.0](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.3.0) · [安装与回退](docs/INSTALL.md) · [本次更新](docs/RELEASE-v3.3.0.md)
+[下载 3.4.0](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.4.0) · [安装与回退](docs/INSTALL.md) · [本次更新](docs/RELEASE-v3.4.0.md)
 
 ![3.1 的石墨灰顶栏、工作区色条与准星格线，独立展示页](docs/media/v31-overview.png)
+
+## 3.4：合约
+
+「合约」是和「自订」二选一的第二种外观。在 `01 配色盘` 的「合约」页选一家公司签约，配色、明暗、背景、工作区色条和动效都交给这家公司；解约回到原来的自订设定。
+
+![六家公司：CyberAcme、Traxus、NuCaloric、MIDA、Arachne、Sekiguchi Genetics](docs/media/v34-companies.jpg)
+
+### 六家公司
+
+CyberAcme、Traxus、MIDA、Arachne 用暗色，NuCaloric、Sekiguchi Genetics 用亮色。每家有自己的色盘和 10 色色阶、左上角符号、首页标志和标语，以及一层照公司短片画的会动的背景：空白首页是整幅海报，对话中只在两侧动。一条合约线从顶栏接到当前工作区再接到输入框，每家材质不同，发送消息时沿线飞回工作区。发送波纹、切换遮罩、顶栏编号、OPS 状态字和速率表也都换成公司的版本。
+
+![选择合约：选中的卡用公司材质填满](docs/media/v34-contract-board.png)
+
+### 签约短片
+
+签约时播放一支约 5.5 秒的平面短片：满版纯色、硬边、0.25 秒一张的硬切资料卡，故障只在切点上出现，最后一格换上新皮肤。按 Esc 或点一下跳到封面；动效「克制」从联络人的台词开始，「停止」直接换。
+
+![CyberAcme 的签约短片](docs/media/v34-link-cyac.gif)
+
+标志保留原作造型，标语、台词和短片里的文字全部原创。3.4 也修好了 DSH 0.2.2-rc.5 上工作区色条往上滚不动的问题，并收入 FR0Z3 的 #32。完整内容见 [更新说明](docs/RELEASE-v3.4.0.md)。
 
 ## 3.3：失控核心
 
@@ -148,14 +168,14 @@ HUD 的 TOKENS 旁边是一个 24 × 5 的点阵表，按每秒到达的字符�
 
 ## 安装
 
-1. 下载 [v3.3.0 正式版](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.3.0) 中的 `dsh-industrial-acid-skin-3.3.0.tgz`。无需 Node.js。
+1. 下载 [v3.4.0 正式版](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.4.0) 中的 `dsh-industrial-acid-skin-3.4.0.tgz`。无需 Node.js。
 2. Harness「插件 → 添加插件」，粘贴完整下载链接，或输入已下载文件的本机绝对路径：
 
    ```text
-   https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.3.0/dsh-industrial-acid-skin-3.3.0.tgz
+   https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.4.0/dsh-industrial-acid-skin-3.4.0.tgz
    ```
 
-3. 启用插件，按提示重启。从 3.2、3.1、3.0 或 2.x 升级时，工作区编号、颜色和用量界限都会保留。
+3. 启用插件，按提示重启。从 3.3、3.2、3.1、3.0 或 2.x 升级时，工作区编号、颜色和用量界限都会保留。
 
 Windows 不再需要适配器：3.1 起原生窗口按钮由皮肤让位并配色。仍想要竖排窗口按钮可选用 [适配器](docs/DESKTOP-ADAPTER.md)。macOS 最小化与全屏控制可能需要系统辅助功能权限，仍欢迎 Mac 用户实机反馈。
 

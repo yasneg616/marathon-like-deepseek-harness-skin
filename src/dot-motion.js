@@ -114,7 +114,8 @@ function createDotMotion({getMotion,statusSource}){
       const w=waves[i],t=(now-w.t0)/1000;
       if(w.kind==='ring'){
         const r=t*900,band=46;if(r>Math.hypot(fw,fh)){waves.splice(i,1);continue;}
-        dotRingEnergy(energy,cols,rows,w,r,band,1-t*.45);
+        const house=HOUSE_WAVES[houseKey()];
+        if(house)houseWaveEnergy(energy,cols,rows,w,r,band*1.5,1-t*.45,house);else dotRingEnergy(energy,cols,rows,w,r,band,1-t*.45);
       }else{
         const yPos=t*1100-40;if(yPos>fh+40){waves.splice(i,1);continue;}
         for(let y=0;y<rows;y++){const d=Math.abs(at(y)-yPos);if(d<34)for(let x=0;x<cols;x++){const k=y*cols+x;energy[k]=Math.max(energy[k],(1-d/34)*(x%4===0?1:.7));}}
@@ -149,12 +150,18 @@ function createDotMotion({getMotion,statusSource}){
     // repainted right after, so the picture does not change.
     if(typeof now==='number'&&now-lastWipe>=1750){fctx.clearRect(0,0,fw,fh);dirty=null;lastWipe=now;}
     else if(dirty)fctx.clearRect(dirty[0],dirty[1],dirty[2]-dirty[0],dirty[3]-dirty[1]);
+    const house=HOUSE_WAVES[houseKey()];
     let lit=false,x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
     for(let k=0;k<energy.length;k++){
       const v=energy[k];if(v<.02){energy[k]=0;continue;}lit=true;
       const x=at(k%cols),y=at(Math.floor(k/cols)),node=(x-GRID_FIRST)%GRID_CROSS===0&&(y-GRID_FIRST)%GRID_CROSS===0;
       fctx.fillStyle=alphaStyle(r,g,b,Math.min(1,v)*(node?1:.75));
-      if(node){
+      if(house){
+        // a company's dots are bigger than the grid's, and every fifth carries its second colour
+        if((k*7)%5===0)fctx.fillStyle=alphaStyle(...house.tint,Math.min(1,v));
+        house.dot(fctx,x,y,Math.min(1,v));
+        if(x-18<x0)x0=x-18;if(x+24>x1)x1=x+24;if(y-18<y0)y0=y-18;if(y+18>y1)y1=y+18;
+      }else if(node){
         fctx.fillRect(x-5,y,11,1);fctx.fillRect(x,y-5,1,11);
         if(x-5<x0)x0=x-5;if(x+6>x1)x1=x+6;if(y-5<y0)y0=y-5;if(y+6>y1)y1=y+6;
       }else{
@@ -187,6 +194,8 @@ function createDotMotion({getMotion,statusSource}){
     const color=litHistory?`rgb(${wsRgb().join(',')})`:null;
     if(!force&&!changed&&color===paintedColor)return more;
     paintedColor=color;mctx.clearRect(0,0,RATE_COLS*RATE_PITCH,RATE_ROWS*RATE_PITCH);
+    const house=HOUSE_METERS?.[houseKey()];
+    if(house){houseMeter(mctx,house,history,color);return more;}
     for(let x=0;x<RATE_COLS;x++){
       const h=history[x];
       for(let y=0;y<RATE_ROWS;y++){
