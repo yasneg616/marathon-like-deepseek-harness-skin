@@ -147,14 +147,17 @@ function createHouseLine({getMotion=()=>'full'}={}){
     if(next!==key){key=next;shape='';layer.dataset.faction=key??'';}
     if(!key||document.hidden){if(!key)hide();return false;}
     const rail=shown(document.querySelector(moduleSelector('.mP3x-q_sidebarCol'))),card=shown(document.querySelector('[data-composer-card]')??document.querySelector(moduleSelector('.GRgSLq_card')));
-    const strip=[...document.querySelectorAll('[data-acid-ws-strip][data-acid-ws-active],.acid-thin-rail .acid-thin-line[data-active]')].find(shown),at=shown(strip);
+    let strip,at;
+    for(const candidate of document.querySelectorAll('[data-acid-ws-strip][data-acid-ws-active],.acid-thin-rail .acid-thin-line[data-active]')){
+      at=shown(candidate);if(at){strip=candidate;break;}
+    }
     if(!rail||!at){hide();return false;}
     const top=rail.top,seam=rail.right,floor=rail.bottom-40,middle=at.top+at.height/2,inside=middle>top+12&&middle<floor;
     const sy=Math.max(top+14,Math.min(floor,middle)),room=card?card.left-seam:0;
     const state=strip.getAttribute('data-acid-ws-status')??strip.getAttribute('data-status')??'',fresh=active!==strip,moved=[key,Math.round(at.right),Math.round(sy),Math.round(seam),Math.round(top),inside,card?[card.left,card.top,card.height].map(Math.round):0].join();
     if(!layer.isConnected){document.body.append(layer);shape='';}
     if(layer.dataset.state!==state){const was=layer.dataset.state;layer.dataset.state=state;if(shape)work();if(!fresh&&was==='working'&&state!=='working')send(false);}
-    if(moved===shape)return false;
+    if(moved===shape){active=strip;return false;}
     const first=!shape;shape=moved;active=strip;
     seamBar.style.left=upBar.style.left=lineN(seam-2)+'px';seamBar.style.top=upBar.style.top=lineN(top)+'px';seamBar.style.transform=`scaleY(${lineN(sy-top)})`;
     if(!card||room<14||card.top>innerHeight){svg.style.display='none';stop();route=travel=null;return true;}
@@ -167,16 +170,31 @@ function createHouseLine({getMotion=()=>'full'}={}){
     return true;
   }
   // Ends move rarely but for a while when they do: look often until they have settled, then seldom.
-  function settle(){frame=0;if(disposed)return;still=look()?0:still+1;if(still<14)frame=requestAnimationFrame(settle);}
-  const kick=()=>{still=0;if(!frame&&!disposed)frame=requestAnimationFrame(settle);};
-  const timer=setInterval(()=>{if(!frame&&!disposed&&!document.hidden&&look())kick();},260);
-  const watch=new MutationObserver(kick);
-  watch.observe(html,{attributes:true,attributeFilter:['data-acid-faction','data-acid-chrome','data-acid-sidebar','data-industrial-motion']});
-  const motionWatch=new MutationObserver(work);motionWatch.observe(html,{attributes:true,attributeFilter:['data-industrial-motion']});
+  function settle(){
+    frame=0;if(disposed||document.hidden)return;
+    still=look()?0:still+1;
+    if(key&&still<14)frame=requestAnimationFrame(settle);
+  }
+  const kick=()=>{
+    if(disposed||document.hidden||(!key&&!html.hasAttribute('data-acid-faction')))return;
+    still=0;if(!frame)frame=requestAnimationFrame(settle);
+  };
+  const timer=setInterval(()=>{if(key&&!frame&&!disposed&&!document.hidden&&look())kick();},260);
+  // Reapplying the same root attributes must not restart a 14-frame settle or a running flow.
+  const watch=new MutationObserver(records=>{
+    let changed=false,motion=false;
+    for(const {attributeName,oldValue} of records){
+      if(oldValue===html.getAttribute(attributeName))continue;
+      changed=true;if(attributeName==='data-industrial-motion')motion=true;
+    }
+    if(motion&&key)work();
+    if(changed)kick();
+  });
+  watch.observe(html,{attributes:true,attributeOldValue:true,attributeFilter:['data-acid-faction','data-acid-chrome','data-acid-sidebar','data-industrial-motion']});
   const inBox=target=>target?.closest?.('[data-composer-card]');
   const onKey=event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&inBox(event.target)&&(event.target.textContent||event.target.value||'').trim())send();};
   const onClick=event=>{const button=event.target?.closest?.('[data-composer-card] button');if(button?.matches(moduleSelector('.GRgSLq_primary,.RlGAzG_primary')))send();};
-  document.addEventListener('keydown',onKey,true);document.addEventListener('click',onClick,true);addEventListener('resize',kick);
+  document.addEventListener('keydown',onKey,true);document.addEventListener('click',onClick,true);addEventListener('resize',kick);document.addEventListener('visibilitychange',kick);
   kick();
-  return activeHouseLine={send,cover,dispose(){disposed=true;activeHouseLine=null;clearTimeout(covered);cancelAnimationFrame(frame);clearInterval(timer);watch.disconnect();motionWatch.disconnect();document.removeEventListener('keydown',onKey,true);document.removeEventListener('click',onClick,true);removeEventListener('resize',kick);hide();}};
+  return activeHouseLine={send,cover,dispose(){disposed=true;activeHouseLine=null;clearTimeout(covered);cancelAnimationFrame(frame);clearInterval(timer);watch.disconnect();document.removeEventListener('keydown',onKey,true);document.removeEventListener('click',onClick,true);removeEventListener('resize',kick);document.removeEventListener('visibilitychange',kick);hide();}};
 }

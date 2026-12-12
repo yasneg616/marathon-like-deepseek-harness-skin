@@ -229,9 +229,19 @@ function createFactionGround({getMotion=()=>'full',findRoot}={}){
   const build=()=>{canvas.style.opacity='';scenes=key?GROUND_SCENES[key](ctx):null;};
   // Where the chat box stands, for a scene that works round it. Looked up now and then, not every frame.
   let card=null,box=null,boxAge=0;
+  function releaseCard(){
+    if(card)sizeObserver.unobserve(card);
+    card=null;box=null;boxAge=0;
+  }
   function chatBox(){
-    if(!card?.isConnected){card=root?.querySelector('.acid-accepted-composer,[data-composer-card]')??root?.querySelector(moduleSelector('.GRgSLq_card'))??null;boxAge=0;if(card)sizeObserver.observe(card);}
-    if(!card)return null;
+    if(card&&!card.isConnected)releaseCard();
+    if(!card){
+      // A missing composer gets the same short lease as a measured one, not two queries per frame.
+      if(boxAge>0){boxAge--;return null;}
+      card=root.querySelector('.acid-accepted-composer,[data-composer-card]')??root.querySelector(moduleSelector('.GRgSLq_card'));
+      if(!card){boxAge=8;return null;}
+      sizeObserver.observe(card);
+    }
     if(boxAge--<=0){boxAge=8;const a=card.getBoundingClientRect(),b=layer.getBoundingClientRect(),k=b.width/W||1;box=a.width?{x:(a.left-b.left)/k,y:(a.top-b.top)/k,w:a.width/k,h:a.height/k}:null;}
     return box;
   }
@@ -245,38 +255,46 @@ function createFactionGround({getMotion=()=>'full',findRoot}={}){
   function tick(now){
     frame=0;if(disposed||!key||!root?.isConnected)return;
     const motion=getMotion();
-    if(motion==='off'||document.hidden){paint();return;}
+    if(document.hidden)return;
+    if(motion==='off'){paint();return;}
     if(now-last>=30){
       const dt=Math.min((now-last)/1000,.1);last=now;
       pace+=((motion==='quiet'?.35:1)*(busy()?1.7:1)-pace)*.05;clock+=dt*pace;paint();
     }
     frame=requestAnimationFrame(tick);
   }
-  const kick=()=>{if(!frame&&!disposed){last=performance.now();frame=requestAnimationFrame(tick);}};
+  const kick=()=>{if(key&&root&&!document.hidden&&!frame&&!disposed){last=performance.now();frame=requestAnimationFrame(tick);}};
   const sizeObserver=new ResizeObserver(()=>{
     if(!root)return;boxAge=0;W=root.clientWidth;H=root.clientHeight;dpr=Math.min(devicePixelRatio||1,scenes?.dpr??1.5);
-    const w=Math.round(W*dpr),h=Math.round(H*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;paint();}
+    const w=Math.round(W*dpr),h=Math.round(H*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;if(!document.hidden)paint();}
     kick();
   });
-  const phaseObserver=new MutationObserver(kick);
+  const phaseObserver=new MutationObserver(()=>{boxAge=0;kick();});
   const locate=findRoot??(()=>dotStageRoot()??document.querySelector(moduleSelector('.mP3x-q_centerCol .an3WzG_root')));
-  function detach(){sizeObserver.disconnect();phaseObserver.disconnect();layer.remove();html.removeAttribute('data-acid-ground');if(root)delete root.dataset.acidGroundRoot;root=null;}
+  function detach(){releaseCard();sizeObserver.disconnect();phaseObserver.disconnect();layer.remove();html.removeAttribute('data-acid-ground');if(root)delete root.dataset.acidGroundRoot;root=null;}
   function sync(){
     if(disposed)return;
     const want=html.getAttribute('data-acid-faction'),next=GROUND_SCENES[want]&&html.getAttribute('data-acid-chrome')==='marathon'?want:null;
-    if(next!==key){key=next;layer.dataset.faction=key??'';props.innerHTML=key?GROUND_PROPS[key]:'';build();boxAge=0;if(root){sizeObserver.unobserve(root);sizeObserver.observe(root);}}
-    if(!key){detach();return;}
+    if(next!==key){
+      releaseCard();key=next;layer.dataset.faction=key??'';props.innerHTML=key?GROUND_PROPS[key]:'';build();
+      if(root&&key){sizeObserver.unobserve(root);sizeObserver.observe(root);}
+    }
+    if(!key){if(root)detach();return;}
     if(!root?.isConnected||!layer.isConnected){
       detach();const found=locate();if(!found)return;
       root=found;root.dataset.acidGroundRoot='';root.prepend(layer);sizeObserver.observe(root);phaseObserver.observe(root,{attributes:true,attributeFilter:['data-phase']});
     }
-    html.setAttribute('data-acid-ground',key);kick();
+    if(html.getAttribute('data-acid-ground')!==key)html.setAttribute('data-acid-ground',key);
+    kick();
   }
-  const attributeObserver=new MutationObserver(sync);
-  attributeObserver.observe(html,{attributes:true,attributeFilter:['data-acid-faction','data-acid-chrome','data-industrial-motion']});
+  const attributeObserver=new MutationObserver(records=>{
+    if(records.some(record=>record.oldValue!==html.getAttribute(record.attributeName)))sync();
+  });
+  attributeObserver.observe(html,{attributes:true,attributeOldValue:true,attributeFilter:['data-acid-faction','data-acid-chrome','data-industrial-motion']});
   // The conversation root is remounted on some switches; look again only when it is really gone.
-  const timer=setInterval(()=>{if(key&&!(root?.isConnected&&layer.isConnected))sync();},600);
-  document.addEventListener('visibilitychange',kick);
+  const timer=setInterval(()=>{if(key&&!document.hidden&&!(root?.isConnected&&layer.isConnected))sync();},600);
+  const visibility=()=>{if(!document.hidden)sync();};
+  document.addEventListener('visibilitychange',visibility);
   sync();
-  return {dispose(){disposed=true;cancelAnimationFrame(frame);clearInterval(timer);attributeObserver.disconnect();document.removeEventListener('visibilitychange',kick);detach();}};
+  return {dispose(){disposed=true;cancelAnimationFrame(frame);clearInterval(timer);attributeObserver.disconnect();document.removeEventListener('visibilitychange',visibility);detach();}};
 }
