@@ -10,7 +10,7 @@
 <body data-ds-dark-theme>
   <header class="acid-masthead" data-acid-hud data-acid-caption data-native-controls="true">
     <div class="acid-wordmark"><button class="acid-brand-home" aria-label="展示首页"><svg class="acid-brand-symbol" viewBox="0 0 96 96" data-symbol></svg><span class="acid-wordmark-svg" data-wordmark></span></button></div>
-    <div class="acid-menus"><button data-palette><span class="acid-hud-serial" aria-hidden="true">01</span><span class="acid-hud-icon" data-hud-icon="palette"></span><span class="acid-hud-key">配色</span></button><button id="style-toggle" title="切换经典工作区 / 新版色条"><span class="acid-hud-serial" aria-hidden="true">02</span><span class="acid-hud-icon" data-hud-icon="workspace"></span><span class="acid-hud-key">工作区</span></button></div>
+    <div class="acid-menus"><button data-palette aria-haspopup="dialog"><span class="acid-hud-serial" aria-hidden="true">01</span><span class="acid-hud-icon" data-palette-icon></span><span class="acid-hud-key" data-palette-key>配色盘</span></button><button id="style-toggle" title="切换经典工作区 / 新版色条"><span class="acid-hud-serial" aria-hidden="true">02</span><span class="acid-hud-icon" data-hud-icon="workspace"></span><span class="acid-hud-key">工作区</span></button></div>
     <button class="acid-context workspace-display" aria-label="当前工作区">
       <span class="workspace-counter"><strong class="acid-context-number workspace-index" id="workspace-index">003</strong></span>
       <span class="workspace-detail"><span class="acid-meta" data-hud-meta>ACTIVE WORKSPACE</span><span class="workspace-name-slot"><span class="acid-context-title" id="workspace-name">Prototype</span></span><span class="acid-context-path" data-hud-path></span></span><span class="acid-context-mark" aria-hidden="true" data-hud-mark></span><span class="acid-workspace-arrow">↗</span>
@@ -30,12 +30,12 @@
         <div class="demo-token"><span>› TOKEN 活动</span><strong>今日 3.2M　⚙</strong></div>
         <div class="acid-drawer"><button class="acid-drawer-handle" data-state="idle" aria-expanded="false" aria-controls="drawer-body" aria-label="SYS — 系统抽屉"><span class="acid-drawer-label">SYS</span><span class="acid-drawer-grip" aria-hidden="true"></span><span class="acid-drawer-meter" aria-hidden="true"><i data-on></i><i></i><i></i></span><span class="acid-drawer-chevron" aria-hidden="true">⌃</span></button>
           <div class="acid-drawer-body" id="drawer-body"><div class="acid-drawer-tools"><button class="acid-drawer-tool">⌕　搜索会话</button><button class="acid-drawer-tool">☷　视图选项</button><button class="acid-drawer-tool">⊞　添加工作区</button></div>
-            <div class="acid-mode-switch"><button data-mode="day">☀ 白天</button><button data-mode="night">☾ 黑天</button><button data-mode="adaptive">▣ 跟随应用</button></div>
+            <div class="acid-mode-switch"><button data-mode="day">☀ 白天</button><button data-mode="night">☾ 黑天</button><button data-mode="adaptive">▣ 跟随应用</button><button data-contract data-appearance-option="contract">◈ 合约</button></div>
           </div>
         </div>
       </div><div class="wtg9ga_settingsArea"><button class="_5Qcc8a_trigger" data-native-more>⋯　更多</button></div></footer>
     </nav></aside>
-    <section class="mP3x-q_centerCol">
+    <section class="mP3x-q_centerCol"><div class="an3WzG_root" data-phase="hero">
       <div class="demo-session-heading"><span>WORKSPACE / 003</span><span>独立展示 · 虚构数据</span></div>
       <section class="demo-center">
         <span class="demo-kicker">WORKSPACE / COLOR STRIPS</span>
@@ -49,7 +49,7 @@
         <div class="GRgSLq_card" data-composer-card="true"><textarea data-composer-input="true" aria-label="展示输入框" placeholder="描述你想要构建的内容，/ 调用指令，@ 文件或对话"></textarea><div class="demo-composer-bottom"><button aria-label="附件位置展示">＋</button><span>工作区内修改 ⌄</span><div class="demo-model-controls"><button>◇ DeepSeek-V4.1-Flash ⌄</button><button>▥ High ⌄</button></div><button class="GRgSLq_primary" aria-label="发送位置展示">↑</button></div></div>
         <div class="demo-stamp"><span>3.2.0 / DOT MOTION</span><span>LOCAL DEMO · PRODUCTION CSS / 1×</span></div>
       </section>
-    </section><aside class="mP3x-q_rightbarCol"></aside>
+    </div></section><aside class="mP3x-q_rightbarCol"></aside>
   </main>
   <div class="demo-label">DESIGN DEMO / v3.2.0</div>
   <script src="/docs/showcase/next.js"></script>

@@ -22,3 +22,6 @@ html[data-acid-chrome=marathon] .demo-dialog .demo-presets{display:grid!importan
 html[data-acid-chrome=marathon] .demo-dialog .demo-presets button{padding:10px 8px!important;border:1px solid var(--mf-line-2)!important;border-radius:3px!important;background:var(--mf-raised)!important;color:var(--mf-text)!important;font:12px var(--dsw-font-family)!important;cursor:pointer}
 html[data-acid-chrome=marathon] .demo-dialog .demo-presets button:hover{background:var(--mf-paper)!important;color:var(--mf-ink)!important;border-color:var(--mf-paper)!important}
 html[data-acid-chrome=marathon] .demo-dialog>p{padding:10px 12px;background:var(--mf-deep);color:var(--mf-muted)!important;font:12px/1.5 var(--dsw-font-family)}
+/* Harness paints its conversation root opaque over the centre column; the demo must too, or a backdrop on the column looks fine here and is invisible in the app. */
+.an3WzG_root{background:var(--dsw-alias-bg-base);flex-direction:column;min-width:0;height:100%;display:flex;position:relative}.an3WzG_root[data-phase=hero]{isolation:isolate}
+.an3WzG_root>.demo-session-heading{flex:none;min-height:44px}.an3WzG_root>.demo-center{box-sizing:border-box;width:100%}

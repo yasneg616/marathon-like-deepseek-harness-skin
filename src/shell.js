@@ -1,5 +1,11 @@
 function SkinSymbol({className=''}){return h('svg',{className,viewBox:'0 0 96 96','aria-hidden':true,dangerouslySetInnerHTML:{__html:SYMBOL}});}
-function HeroMark(){return h(SkinSymbol,{className:'acid-hero-mark'});}
+// The hero's mark and headline follow the contract: the faction mark takes the fish slot, and the
+// host's own headline is swapped through a root property that faction.css paints in its place.
+function HeroMark({t,useAppearance}){
+  const faction=normalizeFaction(useAppearance?.().faction),slogan=faction&&t?t(`slogan.${faction}`):null;
+  React.useEffect(()=>{const root=document.documentElement;if(slogan)root.style.setProperty('--acid-faction-slogan',JSON.stringify(slogan));else root.style.removeProperty('--acid-faction-slogan');return()=>root.style.removeProperty('--acid-faction-slogan');},[slogan]);
+  return faction?h(FactionLogo,{id:faction,className:'acid-hero-mark acid-hero-faction'}):h(SkinSymbol,{className:'acid-hero-mark'});
+}
 function SettingsHeader({t}){return h('strong',{className:'acid-settings-title'},t('settings'));}
 
 function NativeDialog({title,children,onClose,className=''}){
@@ -53,6 +59,8 @@ function sortByNumber(items,numbers){return [...items].sort((a,b)=>(numbers[Stri
 const EMPTY_TOKEN_STORE=Object.freeze({subscribe:()=>()=>{},getSnapshot:()=>null});
 const HUD_OP_RANK=Object.freeze({attention:0,working:1,done:2});
 const HUD_OP_LABEL=Object.freeze({attention:'NEEDS YOU',working:'RUNNING',done:'DONE'});
+// A company reports in its own words; the button's title keeps the plain ones.
+function hudOpLabel(state,faction){return HOUSE_OPS[faction]?.[state]??HUD_OP_LABEL[state]??'ALL QUIET';}
 const HUD_REGISTRATION='<svg class="acid-context-reg" viewBox="0 0 80 92" aria-hidden="true"><path d="M0 4.5h9M4.5 0v9M71 4.5h9M75.5 0v9M0 87.5h9M4.5 83v9M71 87.5h9M75.5 83v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
 const HUD_ICONS=Object.freeze({
   palette:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="2" width="7" height="7" style="fill:var(--hud-slab)"/><rect x="11.5" y="2.5" width="6" height="6" stroke="currentColor" stroke-width="1.4"/><rect x="2.5" y="11.5" width="6" height="6" stroke="currentColor" stroke-width="1.4"/><rect x="11.5" y="11.5" width="6" height="6" stroke="currentColor" stroke-width="1.4"/></svg>',
@@ -122,7 +130,7 @@ function ColorSystem({t,appearance,updateAppearance,items,numbers,identity,marks
                 const picked=appearance.workspaceMarks?.[id]===candidate.id;
                 return h('button',{key:candidate.id,type:'button',className:'acid-cs-mark-pick','data-on':picked?'':undefined,'aria-pressed':picked,
                   'aria-label':`${t('cs.marks')} · ${candidate.family} ${candidate.seed}`,style:{'--acid-ws-id':color},
-                  onClick:()=>setWorkspaceMark(id,candidate.id)},h(WorkspaceMark,{mark:candidate,className:'acid-cs-mark'}));
+                  onClick:()=>setWorkspaceMark(id,candidate.id)},h(WorkspaceMark,{mark:candidate,plain:true,className:'acid-cs-mark'}));
               })),
             h('button',{type:'button',className:'acid-cs-reset',disabled:!custom,onClick:()=>setWorkspaceColor(id,null)},t('cs.resetAuto'))):null);
       }))),
@@ -162,19 +170,37 @@ function Masthead(props){
   const appearance=props.useAppearance();
   // Identity is resolved once for the whole list: the masthead paints the active workspace with it,
   // the rail and the classic rows paint the ones the palette dialog stored a colour for.
+  const faction=normalizeFaction(appearance.faction);
   const identity=workspaceIdentity(items.map(item=>String(item.workspaceId)),numbers,appearance.workspaceColors);
+  // Under contract the dealt faction tones are what every painted surface shows, classic rows included.
+  const wsColors=faction?identity:appearance.workspaceColors;
   const identityColor=workspace?identity[String(workspace.workspaceId)]:null;
   const classic=appearance.sidebarStyle==='classic';
   const context=React.useRef(null),previous=React.useRef(null);
   const [picker,setPicker]=React.useState(false),[colorTarget,setColorTarget]=React.useState(null),[nativeState,setNativeState]=React.useState(null);
-  const [paletteOpen,setPaletteOpen]=React.useState(false);
+  // 01 is one dialog with two ways to dress the skin: 'custom' (the palette) or 'contract' (the
+  // board). The drawer's mode switch opens it on the board through an event, since the drawer lives
+  // in another slot. A pick on the board is local until a link is established.
+  const [paletteOpen,setPaletteOpen]=React.useState(false),[contractPick,setContractPick]=React.useState(null);
+  const openPalette=tab=>{setContractPick(null);setPaletteOpen(tab);};
+  React.useEffect(()=>{if(typeof window.addEventListener!=='function')return;const open=()=>openPalette('contract');window.addEventListener('acid-contract-open',open);return()=>window.removeEventListener('acid-contract-open',open);},[]);
+  // The hidden seventh contract: clearance is typed on the board (or pressed out of the redacted line).
+  const [clearance,setClearance]=React.useState(hasClearance);
+  React.useEffect(()=>paletteOpen==='contract'&&!clearance?listenForClearance(()=>setClearance(true)):undefined,[paletteOpen,clearance]);
+  const releaseContract=()=>{setContractPick(null);props.updateAppearance?.({faction:null});};
+  const establishLink=key=>{setPaletteOpen(false);setContractPick(null);playFactionLink(key,{getMotion:props.getMotion,lang:props.t('contract')==='Contract'?'en':'zh',onSwap:()=>props.updateAppearance?.({faction:key})});};
   const [,setOrderRevision]=React.useState(0);
   // The current workspace decides the skin's colour. Hovering another strip or line only lights
   // that strip or line in its own colour; the skin and the masthead stay on the current workspace.
-  const accent=identityColor??null;
+  // Under contract the faction's colour takes the slab instead; the strips keep their own.
+  const accent=faction?FACTIONS[faction].palette.accent:identityColor??null;
   const statusSource=props.statusSource??idleStatusSource;
   const statuses=React.useSyncExternalStore(statusSource.subscribe,statusSource.getSnapshot,statusSource.getSnapshot);
   const activity=workspaceActivity(items,statuses);
+  // An agent at work anywhere sets data-acid-busy; the contract's house layer moves only then.
+  const busy=Object.values(activity).includes('working');
+  React.useEffect(()=>{const root=document.documentElement;if(busy)root.setAttribute('data-acid-busy','');else root.removeAttribute('data-acid-busy');return()=>root.removeAttribute('data-acid-busy');},[busy]);
+  React.useEffect(()=>faction?installFactionPulse({getMotion:props.getMotion}):undefined,[faction]);
   const ids=items.map(item=>String(item.workspaceId));
   const marks=React.useMemo(()=>workspaceMarks(ids,numbers,appearance.workspaceMarks),[ids.join('|'),JSON.stringify(numbers),appearance.workspaceMarks]);
   const tokenStore=props.tokenStore??EMPTY_TOKEN_STORE;
@@ -247,7 +273,7 @@ function Masthead(props){
       props.motion()?.revealStage('workspace',workspace.index>(last.index??0)?1:-1,{number,label:`WS ${number} · ${workspace.title}`,mark:context.current?.querySelector('.acid-context-mark .acid-ws-mark-host')?.innerHTML});
     }
     else if(last&&last.panel!==panel)props.motion()?.revealStage('page','down-up',{label:`→ ${panelLabel(panel)}`});
-    previous.current={...workspace,panel};syncWorkspaceOrdinals(items,workspaceNumbers(items),appearance.workspaceColors);
+    previous.current={...workspace,panel};syncWorkspaceOrdinals(items,workspaceNumbers(items),wsColors);
   },[workspace?.index,workspace?.workspaceId,workspace?.title,panel,items,appearance,identityColor]);
   // One colour for the slab and the whole skin: the current workspace's.
   React.useLayoutEffect(()=>{
@@ -268,14 +294,14 @@ function Masthead(props){
   React.useEffect(()=>{
     let timer=0;
     const chips=()=>{
-      const colors=appearance.workspaceColors||{};
+      const colors=wsColors||{};
       for(const chip of document.querySelectorAll('[data-acid-ws-chip]')){
         const color=normalizeHex(colors[chip.getAttribute('data-acid-ws-chip')],null);
         if(color){chip.style.setProperty('--acid-ws-id',color);chip.setAttribute('data-acid-ws-picked','');}
         else{chip.style.removeProperty('--acid-ws-id');chip.removeAttribute('data-acid-ws-picked');}
       }
     };
-    const paint=()=>{syncWorkspaceOrdinals(items,workspaceNumbers(items),appearance.workspaceColors);chips();};
+    const paint=()=>{syncWorkspaceOrdinals(items,workspaceNumbers(items),wsColors);chips();};
     const settle=()=>{timer=0;if(classic&&adoptNativeWorkspaceOrder(items))setOrderRevision(value=>value+1);paint();};
     const decorate=()=>{
       if(!classic)return;
@@ -311,7 +337,7 @@ function Masthead(props){
     document.addEventListener('contextmenu',context,true);
     changed();
     return()=>{observer.disconnect();clearTimeout(timer);if(frame)cancelAnimationFrame(frame);document.removeEventListener('contextmenu',context,true);for(const chip of document.querySelectorAll('[data-acid-ws-chip]'))chip.remove();};
-  },[items,appearance.workspaceColors,classic]);
+  },[items,appearance.workspaceColors,classic,faction]);
   React.useEffect(()=>()=>cancelWorkspaceHeader(),[]);
   // Closing is answered by the bridge, which reports nothing back; the other two return the
   // settled state and update the glyph. A closed window legitimately becomes unreadable, so an
@@ -325,10 +351,10 @@ function Masthead(props){
       if(result?.ok)setNativeState(result.value);
     }catch{}
   };
-  return h(React.Fragment,null,h('div',{className:'acid-mac-native-slot','aria-hidden':true}),h('header',{className:'acid-masthead','data-acid-hud':'','data-native-controls':native?'true':'false','data-acid-masthead-actions':'','data-acid-caption':winChrome?'':undefined,'aria-label':'DeepSeek Harness'},
-    h('div',{className:'acid-wordmark'},h('button',{type:'button',className:'acid-brand-home','aria-label':'DeepSeek Harness',onClick:props.goHome,onContextMenu:native?.menu?event=>{event.preventDefault();native.menu('application',event.clientX,event.clientY).catch(()=>{});}:undefined},h(SkinSymbol,{className:'acid-brand-symbol'}),h('span',{className:'acid-wordmark-svg',dangerouslySetInnerHTML:{__html:MASTHEAD}}))),
+  return h(React.Fragment,null,h('div',{className:'acid-mac-native-slot','aria-hidden':true}),faction?h(HouseLayer,{faction}):null,h('header',{className:'acid-masthead','data-acid-hud':'','data-native-controls':native?'true':'false','data-acid-masthead-actions':'','data-acid-caption':winChrome?'':undefined,'aria-label':'DeepSeek Harness'},
+    h('div',{className:'acid-wordmark'},h('button',{type:'button',className:'acid-brand-home','aria-label':'DeepSeek Harness',onClick:props.goHome,onContextMenu:native?.menu?event=>{event.preventDefault();native.menu('application',event.clientX,event.clientY).catch(()=>{});}:undefined},faction?h(FactionLogo,{id:faction,className:'acid-brand-symbol acid-brand-faction'}):h(SkinSymbol,{className:'acid-brand-symbol'}),h('span',{className:'acid-wordmark-svg',dangerouslySetInnerHTML:{__html:MASTHEAD}}))),
     h('div',{className:'acid-menus'},
-      h('button',{type:'button','aria-haspopup':'dialog',onClick:()=>setPaletteOpen(true)},h('span',{className:'acid-hud-serial','aria-hidden':true},'01'),h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.palette}}),h('span',{className:'acid-hud-key'},props.t('cs.key'))),
+      h('button',{type:'button','aria-haspopup':'dialog','data-acid-contract':faction||undefined,title:faction?`${props.t('contract')} · ${FACTIONS[faction].name}`:props.t('cs.title'),onClick:()=>openPalette(faction?'contract':'custom')},h('span',{className:'acid-hud-serial','aria-hidden':true},'01'),faction?h('span',{className:'acid-hud-icon'},h(FactionLogo,{id:faction})):h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.palette}}),h('span',{className:'acid-hud-key'},props.t(faction?'contract.pick':'cs.key'))),
       h('button',{type:'button',title:props.t('sidebarStyle'),'aria-pressed':classic,onClick:()=>props.setSidebarStyle(classic?'next':'classic')},h('span',{className:'acid-hud-serial','aria-hidden':true},'02'),h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.workspace}}),h('span',{className:'acid-hud-key'},props.t('workspace')))),
     h('button',{ref:context,type:'button',className:'acid-context workspace-display','data-acid-identity':accent||undefined,style:accent?{'--acid-ws-context':accent,'--acid-ws-context-fore':foreground(accent)}:undefined,onClick:()=>setPicker(true),disabled:items.length===0,'aria-label':props.t('workspace')},
       h('span',{className:'workspace-counter'},h('strong',{className:'acid-context-number workspace-index',id:'workspace-index'},'—')),
@@ -347,8 +373,8 @@ function Masthead(props){
           return h('button',{key:id,type:'button',className:'acid-hud-op','data-state':state,style:{'--acid-ws-id':identity[id]},title:`${number} ${name} · ${props.t(`ws.${state}`)}`,'aria-label':`${number} ${name} · ${props.t(`ws.${state}`)}`,onClick:()=>{
             if(id===workspace?.workspaceId){props.goHome();return;}
             props.motion()?.captureStage();props.pickWorkspace(id);
-          }},h(WorkspaceMark,{mark:marks[id],state,className:'acid-hud-op-mark'}),h('span',{className:'acid-hud-op-text'},h('b',null,number),h('span',null,HUD_OP_LABEL[state])));
-        }):h('span',{className:'acid-hud-quiet'},'ALL QUIET'),
+          }},h(WorkspaceMark,{mark:marks[id],state,className:'acid-hud-op-mark'}),h('span',{className:'acid-hud-op-text'},h('b',null,number),h('span',null,hudOpLabel(state,faction))));
+        }):h('span',{className:'acid-hud-quiet'},hudOpLabel('quiet',faction)),
         ops.length>4?h('span',{className:'acid-hud-more'},`+${ops.length-4}`):null)),
     winChrome?h('div',{className:'acid-window-controls','data-acid-chrome':'vertical','data-acid-mac':macCaption&&!native?'true':undefined},
       // On macOS the desktop bridge offers no minimize or zoom channel at all, so those two
@@ -357,15 +383,22 @@ function Masthead(props){
       h('button',{type:'button','aria-label':'最小化',title:'最小化',onClick:()=>windowAction('minimize')},'−'),
       h('button',{type:'button','aria-label':nativeState?.maximized?'还原':'最大化',title:nativeState?.maximized?'还原':'最大化',onClick:()=>windowAction('maximize')},nativeState?.maximized?'▣':'□'),
       h('button',{type:'button','aria-label':'关闭',title:'关闭',onClick:()=>windowAction('close')},'×')):null),
-    appearance.sidebarStyle==='classic'?h(WorkspaceRail,{items:ordered,numbers,workspaceId:workspace?.workspaceId,t:props.t,colors:appearance.workspaceColors,onColor:setColorTarget,onPick:id=>{
+    appearance.sidebarStyle==='classic'?h(WorkspaceRail,{items:ordered,numbers,workspaceId:workspace?.workspaceId,t:props.t,colors:wsColors,onColor:setColorTarget,onPick:id=>{
       if(id===workspace?.workspaceId){props.goHome();return;}
       props.motion()?.captureStage();props.pickWorkspace(id);
     }}):null,
-    appearance.sidebarStyle!=='classic'?h(SidebarNext,{items,numbers,workspaceId:workspace?.workspaceId,colors:appearance.workspaceColors,markChoices:appearance.workspaceMarks,colorSet:appearance.colorSet,onColor:props.setWorkspaceColor,t:props.t,motion:props.motion,toggleSidebar:props.toggleSidebar,statusSource:props.statusSource,onPick:id=>{
+    appearance.sidebarStyle!=='classic'?h(SidebarNext,{items,numbers,workspaceId:workspace?.workspaceId,colors:appearance.workspaceColors,markChoices:appearance.workspaceMarks,colorSet:appearance.colorSet,faction,onColor:props.setWorkspaceColor,t:props.t,motion:props.motion,toggleSidebar:props.toggleSidebar,statusSource:props.statusSource,onPick:id=>{
       if(id===workspace?.workspaceId){props.goHome();return;}
       props.motion()?.captureStage();props.pickWorkspace(id);
     }}):null,
-    paletteOpen?h(NativeDialog,{title:props.t('cs.title'),className:'acid-cs-dialog',onClose:()=>setPaletteOpen(false)},props.updateAppearance?h(ColorSystem,{t:props.t,appearance,updateAppearance:props.updateAppearance,items:ordered,numbers,identity,marks,activity,setWorkspaceColor:props.setWorkspaceColor,setWorkspaceMark:props.setWorkspaceMark}):h(props.paletteSettings,{t:props.t,prefix:'acid-masthead-palette'})):null,
+    paletteOpen?h(NativeDialog,{title:props.t(paletteOpen==='contract'?'contract.pick':'cs.title'),className:`acid-cs-dialog${paletteOpen==='contract'?' acid-cs-contract':''}`,onClose:()=>setPaletteOpen(false)},
+      h('div',{className:'acid-cs-tabs',role:'tablist','aria-label':props.t('cs.title')},
+        h('button',{type:'button',role:'tab','aria-selected':paletteOpen==='custom','data-on':!faction?'':undefined,onClick:()=>setPaletteOpen('custom')},h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.palette}}),h('b',null,props.t('cs.custom')),h('small',null,props.t('cs.title'))),
+        h('button',{type:'button',role:'tab','aria-selected':paletteOpen==='contract','data-on':faction?'':undefined,onClick:()=>setPaletteOpen('contract')},faction?h('span',{className:'acid-hud-icon'},h(FactionLogo,{id:faction})):h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.workspace}}),h('b',null,props.t('contract')),h('small',null,faction?FACTIONS[faction].name:props.t('contract.pick')))),
+      paletteOpen==='contract'?h(ContractPanel,{t:props.t,current:faction,selected:contractPick??faction,onSelect:setContractPick,onLink:establishLink,revealed:clearance,onReveal:()=>setClearance(true),onRelease:()=>{releaseContract();setPaletteOpen('custom');}})
+        :h(React.Fragment,null,
+          faction?h('div',{className:'acid-cs-paused',role:'status'},h(FactionLogo,{id:faction}),h('span',null,props.t('contract.paused')),h('button',{type:'button',onClick:releaseContract},props.t('contract.release'))):null,
+          props.updateAppearance?h(ColorSystem,{t:props.t,appearance,updateAppearance:props.updateAppearance,items:ordered,numbers,identity,marks,activity,setWorkspaceColor:props.setWorkspaceColor,setWorkspaceMark:props.setWorkspaceMark}):h(props.paletteSettings,{t:props.t,prefix:'acid-masthead-palette'}))):null,
     picker?h(NativeDialog,{title:props.t('workspace'),className:'acid-workspace-dialog',onClose:()=>setPicker(false)},...ordered.map((item,i)=>{
       // Every row keeps its native pick target and gains the one thing the classic layout never
       // had: a swatch that opens the colour field for that workspace. The swatch is a sibling, not

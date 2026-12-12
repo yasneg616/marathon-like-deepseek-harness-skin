@@ -1,0 +1,239 @@
+/* The contract's hold on the sidebar and the motion (faction-house.js draws the marks and the
+   transitions). Sections: marks · strips · seams · numbers · thin lines · flyout · print slab.
+   Moving parts are small and move by transform, so a working company costs the page next to
+   nothing. Motion off stops every one of them. */
+
+/* ── marks ─────────────────────────────────────────────────────────────────────────────────── */
+.acid-ws-mark[data-house]>.acid-ws-mark-scan{display:none}
+/* the waiting edge already blinks: the drawing itself stays readable */
+.acid-ws-mark[data-house][data-state=attention]{animation:none!important;outline:0;background:none!important;color:inherit}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=cyac] .mk-cell{animation:acid-hm-cell 1.5s steps(1,end) infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=traxus] .mk-needle{transform-origin:17px 19px;animation:acid-hm-needle 1.5s cubic-bezier(.4,0,.2,1) infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=traxus] .mk-wheel{transform-origin:17px 18px;animation:acid-hm-turn 3.4s cubic-bezier(.6,0,.4,1) infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=traxus] .mk-block{animation:acid-hm-block 1.8s cubic-bezier(.7,0,.3,1) infinite alternate}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=traxus] .mk-beam{transform-origin:17px 17px;animation:acid-hm-beam 1.2s ease-in-out infinite alternate}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=nucal] .mk-leaf{animation:acid-hm-leaf 2.4s cubic-bezier(.2,1.5,.4,1) infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=mida] .acid-ws-mark-svg{animation:acid-hm-jitter .42s steps(1,end) infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=mida] .mk-pupil{animation:acid-hm-look 1.9s steps(1,end) infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=mida] .mk-wave{animation:acid-mk-dot .6s steps(1,end) infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=arachne] .mk-crown{transform-origin:17px 20px;animation:acid-hm-turn 5s linear infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=arachne] .mk-lid{transform-origin:17px 20px;animation:acid-hm-blink 2.2s ease-in-out infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=seki] .mk-thread{stroke-dasharray:1;animation:acid-hm-sew 2.6s ease-in-out infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=uesc] .mk-sweep{transform-origin:17px 15.5px;animation:acid-hm-turn 2.6s linear infinite}
+:is(.acid-ws-mark[data-state=working],[data-acid-ws-strip]:hover .acid-ws-mark)[data-house=uesc] .mk-blip{animation:acid-mk-dot 1.3s steps(1,end) infinite}
+@keyframes acid-hm-cell{0%,62%,100%{opacity:1}18%{opacity:.15}40%{opacity:.5}}
+@keyframes acid-hm-needle{0%,100%{transform:rotate(-34deg)}30%{transform:rotate(30deg)}42%{transform:rotate(22deg)}55%{transform:rotate(38deg)}}
+@keyframes acid-hm-turn{to{transform:rotate(360deg)}}
+@keyframes acid-hm-block{from{transform:translateY(-6px)}to{transform:translateY(11px)}}
+@keyframes acid-hm-beam{from{transform:rotate(-9deg)}to{transform:rotate(15deg)}}
+@keyframes acid-hm-leaf{0%,8%{transform:scale(0)}30%,88%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes acid-hm-jitter{0%,60%{transform:none}64%{transform:translate(2px,-1px) skewX(-9deg)}76%{transform:translate(-2px,1px)}88%{transform:translate(1px,2px) skewX(7deg)}}
+@keyframes acid-hm-look{0%{transform:none}30%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateY(2px)}}
+@keyframes acid-hm-blink{0%,80%,100%{transform:scaleY(1)}90%{transform:scaleY(.08)}}
+@keyframes acid-hm-sew{0%{stroke-dashoffset:1}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+
+/* ── strips: one moving part while it works, one edge while it waits ───────────────────────── */
+html[data-acid-faction] .mP3x-q_sidebarCol [data-acid-ws-strip]>.acid-ws-mark-host::before{position:absolute;pointer-events:none}
+html[data-acid-faction] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{content:'';left:-6px;top:-54px;width:46px;height:210px;box-sizing:border-box;border:2px solid var(--line)}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{border-radius:23px 23px 10px 10px}
+
+/* CyberAcme: lit ports run down the edge of the sheet */
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{content:'';left:35px;top:-54px;width:4px;height:31px;background:repeating-linear-gradient(180deg,#3BEB4B 0 3px,transparent 3px 7px)}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=cyac] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{animation:acid-hs-ports 1.8s steps(26) infinite}
+@keyframes acid-hs-ports{to{transform:translateY(182px)}}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=cyac] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{animation:acid-mk-dot .8s steps(1,end) infinite}
+/* Traxus: a slug of crude is pumped up the strip, stroke by stroke */
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{content:'';left:-6px;top:126px;width:4px;height:30px;background:linear-gradient(#FFB040,#F4840C)}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=traxus] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{animation:acid-hs-pump 2.4s cubic-bezier(.5,0,.1,1) infinite}
+@keyframes acid-hs-pump{0%{transform:translateY(0)}22%,30%{transform:translateY(-52px)}48%,58%{transform:translateY(-104px)}76%,84%{transform:translateY(-150px)}100%{transform:translateY(-180px)}}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=traxus] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{animation:acid-mk-dot 1.2s steps(1,end) infinite}
+/* NuCaloric: rations drop off the line */
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{content:'';left:29px;top:-48px;width:8px;height:18px;border-radius:5px;border:1px solid #120C0F;box-sizing:border-box;background:linear-gradient(#FF0A5A 50%,#fff 50%)}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=nucal] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{animation:acid-hs-drop 1.7s cubic-bezier(.5,0,.9,.6) infinite}
+@keyframes acid-hs-drop{0%{transform:translateY(-4px);opacity:0}12%{opacity:1}80%{transform:translateY(178px) rotate(180deg);opacity:1}86%{transform:translateY(166px) rotate(200deg);opacity:1}92%{transform:translateY(178px) rotate(180deg);opacity:1}100%{transform:translateY(178px) rotate(180deg);opacity:0}}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=nucal] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{animation:acid-mk-dot 1s steps(1,end) infinite}
+/* MIDA: a strip of tape keeps turning up somewhere else */
+html[data-acid-chrome=marathon][data-acid-faction=mida] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{content:'';left:-6px;top:-30px;width:46px;height:3px;background:#D8DC5A}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=mida] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{animation:acid-hs-tape 1.3s steps(1,end) infinite}
+@keyframes acid-hs-tape{0%{transform:none}14%{transform:translateY(132px) skewY(-8deg)}28%{transform:translateY(60px) scaleX(.5) skewY(6deg)}42%{transform:translateY(160px)}56%{transform:translateY(22px) skewY(9deg)}70%{transform:translateY(96px) scaleY(2)}84%{transform:translateY(8px) scaleX(.7)}}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=mida] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{animation:acid-hm-jitter 1.1s steps(1,end) infinite}
+/* Arachne: red threads let down from the top */
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{content:'';left:-6px;top:-54px;width:46px;height:200px;transform-origin:50% 0;background:linear-gradient(#FF1A1F,#FF1A1F) 4px 0/1px 100% no-repeat,linear-gradient(#FF1A1F,#FF1A1F) 23px 0/1px 22% no-repeat,linear-gradient(#FF1A1F,#FF1A1F) 41px 0/1px 72% no-repeat}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=arachne] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{animation:acid-hs-thread 2.8s cubic-bezier(.2,.7,.2,1) infinite}
+@keyframes acid-hs-thread{0%{transform:scaleY(0)}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=arachne] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{animation:acid-hs-breathe 1.8s ease-in-out infinite alternate}
+@keyframes acid-hs-breathe{from{opacity:.25}to{opacity:1}}
+/* Sekiguchi: a running stitch up the side, the needle in front of it */
+html[data-acid-chrome=marathon][data-acid-faction=seki] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{content:'';left:35px;top:-46px;width:2px;height:150px;background:linear-gradient(#1C1830,#1C1830) 0 0/2px 9px no-repeat,repeating-linear-gradient(180deg,#6C5AD0 0 5px,transparent 5px 9px)}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=seki] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{animation:acid-hs-stitch 3.2s steps(17) infinite}
+@keyframes acid-hs-stitch{from{clip-path:inset(0 0 100% 0);transform:translateY(47px)}to{clip-path:inset(0);transform:none}}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=seki] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{animation:acid-hs-breathe .9s ease-in-out infinite alternate}
+/* the council: a sight searches the file */
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{content:'';left:-4px;top:-18px;width:42px;height:26px;background:linear-gradient(#D6202E,#D6202E) 0 0/8px 1.5px,linear-gradient(#D6202E,#D6202E) 0 0/1.5px 8px,linear-gradient(#D6202E,#D6202E) 100% 0/8px 1.5px,linear-gradient(#D6202E,#D6202E) 100% 0/1.5px 8px,linear-gradient(#D6202E,#D6202E) 0 100%/8px 1.5px,linear-gradient(#D6202E,#D6202E) 0 100%/1.5px 8px,linear-gradient(#D6202E,#D6202E) 100% 100%/8px 1.5px,linear-gradient(#D6202E,#D6202E) 100% 100%/1.5px 8px;background-repeat:no-repeat}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=uesc] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=working]>.acid-ws-mark-host::before{animation:acid-hs-sight 3.6s cubic-bezier(.7,0,.2,1) infinite}
+@keyframes acid-hs-sight{0%,12%{transform:none}30%,46%{transform:translateY(118px)}62%,78%{transform:translateY(40px) scale(.8)}100%{transform:none}}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=uesc] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-status=attention]>.acid-ws-mark-host::before{animation:acid-mk-dot 1.4s steps(1,end) infinite}
+
+/* on paper a mark in its own pale tone disappears: ink it */
+html[data-acid-chrome=marathon][data-industrial-acid][data-acid-faction=nucal] .mP3x-q_sidebarCol .GAkraW_groupSection[data-acid-ws-strip][data-acid-ws-status]:not([data-acid-ws-active]) .acid-ws-mark{color:color-mix(in oklab,#120C0F 100%,var(--acid-ws-id))!important;--mk-fg:color-mix(in oklab,#120C0F 100%,var(--acid-ws-id))!important;--mk-bg:#fff!important}
+html[data-acid-chrome=marathon][data-industrial-acid][data-acid-faction=seki] .mP3x-q_sidebarCol .GAkraW_groupSection[data-acid-ws-strip][data-acid-ws-status]:not([data-acid-ws-active]) .acid-ws-mark{color:color-mix(in oklab,#1C1830 62%,var(--acid-ws-id))!important;--mk-fg:color-mix(in oklab,#1C1830 62%,var(--acid-ws-id))!important;--mk-bg:#fff!important}
+html[data-acid-chrome=marathon][data-industrial-acid][data-acid-faction=uesc] .mP3x-q_sidebarCol .GAkraW_groupSection[data-acid-ws-strip][data-acid-ws-status]:not([data-acid-ws-active]) .acid-ws-mark{color:color-mix(in oklab,#0B1440 62%,var(--acid-ws-id))!important;--mk-fg:color-mix(in oklab,#0B1440 62%,var(--acid-ws-id))!important;--mk-bg:#fff!important}
+
+/* ── seams: the line from the masthead to the workspace to the chat box (house-line.js) ──────── */
+html[data-acid-chrome=marathon][data-acid-faction=cyac]{--line:#4FE05A;--line-2:#5C7BFF;--line-ink:#03060A}
+html[data-acid-chrome=marathon][data-acid-faction=traxus]{--line:#F4840C;--line-2:#6F767A;--line-ink:#0B0C0D}
+html[data-acid-chrome=marathon][data-acid-faction=nucal]{--line:#120C0F;--line-2:#120C0F;--line-ink:#FFFFFF}
+html[data-acid-chrome=marathon][data-acid-faction=mida]{--line:#D8DC5A;--line-2:#CC8CEC;--line-ink:#0D0A18}
+html[data-acid-chrome=marathon][data-acid-faction=arachne]{--line:#FF1A1F;--line-2:#FF1A1F;--line-ink:#100D0D}
+html[data-acid-chrome=marathon][data-acid-faction=seki]{--line:#6C5AD0;--line-2:#4FB08C;--line-ink:#FFFFFF}
+html[data-acid-chrome=marathon][data-acid-faction=uesc]{--line:#1B2A8C;--line-2:#1B2A8C;--line-ink:#FFFFFF}
+.acid-line{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none;contain:strict}
+.acid-line>*{position:absolute;display:block}
+.acid-line svg{overflow:hidden;fill:none}
+.acid-line[data-covered] :is(svg,.l-go){visibility:hidden}
+.acid-line .l-seam{width:2px;height:1px;background:var(--line);transform-origin:50% 0;transition:transform .46s cubic-bezier(.6,0,.15,1)}
+.acid-line .l-up{width:4px;height:26px;margin-left:-1px;background:var(--line);opacity:0}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-line .l-up{background:#FF0A5A}
+.acid-line .l-go{left:0;top:0;opacity:0;width:0;height:0}
+.acid-line .l-go::before{content:'';position:absolute;display:block}
+.acid-line svg :is(.l-a,.l-b,.l-lead,.l-stroke,.l-ink){fill:none;stroke:var(--line);stroke-width:1.5}
+.acid-line svg .l-lead{stroke-width:2}
+.acid-line svg .l-b{stroke:var(--line-2)}
+.acid-line svg .l-ink{stroke:var(--line-ink);stroke-width:1.5}
+.acid-line svg .l-fill{fill:var(--line)}
+.acid-line svg .l-hole{fill:var(--line-ink)}
+.acid-line svg .l-text{fill:var(--line);font:700 7px/1 var(--acid-mono);letter-spacing:.22em}
+/* CyberAcme */
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-line svg .l-b{stroke-width:1;stroke-opacity:.8}
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-line .l-go::before{left:-4px;top:-5.5px;width:8px;height:11px;background:#B4F5AE}
+/* Traxus */
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-line svg .l-sleeve{stroke:#050606;stroke-width:9}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-line svg .l-wall{stroke:#4A5053;stroke-width:6.5}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-line svg .l-shine{stroke:#A9AFB3;stroke-width:1.2;transform:translate(-1px,-1.6px)}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-line svg .l-metal{fill:#7C8488}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-line svg .l-wheel{stroke:#F4840C;stroke-width:2}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-line svg .l-lead{stroke:#6F767A;stroke-width:5}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-line .l-go::before{left:-11px;top:-2px;width:22px;height:4px;border-radius:2px;background:linear-gradient(90deg,#F4840C,#FFCB80)}
+/* NuCaloric */
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-line svg .l-a{stroke-width:7}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-line svg .l-b{stroke:#fff;stroke-width:3;stroke-dasharray:1.5 5}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-line .l-go::before{left:-8px;top:-4.5px;width:16px;height:9px;border-radius:5px;box-sizing:border-box;border:1.2px solid #120C0F;background:linear-gradient(90deg,#FF0A5A 50%,#fff 50%)}
+/* MIDA */
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-line svg .l-sleeve{stroke:#0D0A18;stroke-width:5}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-line svg .l-a{stroke-width:2}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-line svg .l-b{stroke-width:1;stroke-opacity:.75}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-line svg .l-tape{fill:#CC8CEC}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-line svg .l-end{stroke-width:2.6}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-line .l-go::before{left:-5px;top:-5px;width:10px;height:10px;background:linear-gradient(#fff,#fff) 0 3px/6px 3px no-repeat,linear-gradient(#CC8CEC,#CC8CEC) 4px 0/6px 2px no-repeat,linear-gradient(#D8DC5A,#D8DC5A) 2px 7px/8px 3px no-repeat}
+/* Arachne */
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-line svg .l-b{stroke-width:.8;stroke-opacity:.75}
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-line .l-go::before{left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #FF1A1F,0 0 10px 2px rgba(255,26,31,.7)}
+/* Sekiguchi */
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-line svg .l-a{stroke-width:1.6}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-line svg .l-b{stroke-width:1.6}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-line .l-go::before{left:-11px;top:-1.5px;width:22px;height:3px;border-radius:3px;background:linear-gradient(90deg,#1C1830 2px,transparent 2px 4px,#1C1830 4px);clip-path:polygon(0 0,60% 0,100% 50%,60% 100%,0 100%)}
+/* the council */
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-line svg :is(.l-a,.l-b){stroke-width:1}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-line svg .l-end .l-stroke{stroke:#D6202E;stroke-width:1.2}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-line .l-go::before{left:-6px;top:-6px;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #D6202E}
+/* the plug blinks while the workspace waits; the valve turns while it pumps */
+html:not([data-industrial-motion=off]) .acid-line[data-state=attention] .l-end{animation:acid-mk-dot 1s steps(1,end) infinite}
+html:not([data-industrial-motion=off]) .acid-line[data-state=working] .l-wheel{animation:acid-hm-turn 4s cubic-bezier(.6,0,.4,1) infinite}
+html[data-industrial-motion=off] .acid-line .l-seam{transition:none}
+html[data-acid-faction] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-line-hit]{filter:brightness(1.35) saturate(1.15)}
+
+/* the strips read as one set: the company's neutral, and the current one in its colour */
+html[data-acid-chrome=marathon][data-acid-faction=nucal][data-industrial-acid] .mP3x-q_sidebarCol [data-acid-ws-strip]{--acid-ws-id:#F4D3DD!important;--acid-ws-id-fore:#120C0F!important}
+html[data-acid-chrome=marathon][data-acid-faction=cyac][data-industrial-acid] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-active]{--acid-ws-id:#4FE05A!important;--acid-ws-id-fore:#03060A!important}
+html[data-acid-chrome=marathon][data-acid-faction=traxus][data-industrial-acid] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-active]{--acid-ws-id:#F4840C!important;--acid-ws-id-fore:#0B0C0D!important}
+html[data-acid-chrome=marathon][data-acid-faction=nucal][data-industrial-acid] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-active]{--acid-ws-id:#FF0A5A!important;--acid-ws-id-fore:#120C0F!important}
+html[data-acid-chrome=marathon][data-acid-faction=mida][data-industrial-acid] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-active]{--acid-ws-id:#D8DC5A!important;--acid-ws-id-fore:#0D0A18!important}
+html[data-acid-chrome=marathon][data-acid-faction=arachne][data-industrial-acid] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-active]{--acid-ws-id:#FF1A1F!important;--acid-ws-id-fore:#100D0D!important}
+html[data-acid-chrome=marathon][data-acid-faction=seki][data-industrial-acid] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-active]{--acid-ws-id:#98D8C4!important;--acid-ws-id-fore:#1C1830!important}
+html[data-acid-chrome=marathon][data-acid-faction=uesc][data-industrial-acid] .mP3x-q_sidebarCol [data-acid-ws-strip][data-acid-ws-active]{--acid-ws-id:#1B2A8C!important;--acid-ws-id-fore:#FFFFFF!important}
+html[data-acid-chrome=marathon][data-acid-faction=mida][data-industrial-acid] .mP3x-q_sidebarCol .GAkraW_groupSection[data-acid-ws-strip]:is([data-acid-ws-strip]):not([data-acid-ws-active]){background-image:repeating-linear-gradient(90deg,transparent 0 4px,rgba(216,220,90,.34) 4px 5px,transparent 5px 11px),radial-gradient(circle,rgba(0,0,0,.35) 1px,transparent 1.4px)!important;background-size:100% 9%,4px 4px!important;background-position:0 100%,0 0!important;background-repeat:no-repeat,repeat!important}
+
+/* command keys and the SYS handle keep the skin's own body and take only the company's line */
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-command:hover{background:var(--line)!important;border-color:var(--line)!important;color:var(--line-ink)!important}
+html[data-acid-chrome=marathon][data-industrial-acid][data-acid-faction] .acid-drawer-handle[data-state=idle]:not([data-state=alert]){box-shadow:inset 0 2px 0 var(--line)}
+
+/* ── numbers: the workspace's number, cut the way the company cuts things ─────────────────────── */
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-masthead[data-acid-hud] .acid-context .workspace-glyph{-webkit-mask:linear-gradient(#000,#000) 0 0/100% 50% no-repeat,repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 5px) 0 100%/100% 50% no-repeat;mask:linear-gradient(#000,#000) 0 0/100% 50% no-repeat,repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 5px) 0 100%/100% 50% no-repeat}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-masthead[data-acid-hud] .acid-context .workspace-glyph{-webkit-mask:linear-gradient(90deg,#000 45%,transparent 45% 50%,#000 50%);mask:linear-gradient(90deg,#000 45%,transparent 45% 50%,#000 50%)}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-masthead[data-acid-hud] .acid-context .workspace-glyph{-webkit-mask:linear-gradient(135deg,#000 56%,transparent 56% 60%,#000 60%);mask:linear-gradient(135deg,#000 56%,transparent 56% 60%,#000 60%)}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-masthead[data-acid-hud] .acid-context .workspace-glyph{-webkit-mask:linear-gradient(174deg,#000 34%,transparent 34% 36.5%,#000 36.5% 63%,transparent 63% 64.5%,#000 64.5%);mask:linear-gradient(174deg,#000 34%,transparent 34% 36.5%,#000 36.5% 63%,transparent 63% 64.5%,#000 64.5%)}
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-masthead[data-acid-hud] .acid-context .workspace-glyph{clip-path:polygon(0 0,100% 0,100% 74%,83% 88%,83% 74%,66% 88%,66% 74%,50% 88%,50% 74%,33% 88%,33% 74%,16% 88%,16% 74%,0 88%)}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-masthead[data-acid-hud] .acid-context .workspace-glyph{-webkit-mask:repeating-radial-gradient(circle at 50% 118%,#000 0 4px,transparent 4px 5.4px,#000 5.4px 8px) 0 100%/100% 52% no-repeat,linear-gradient(#000,#000) 0 0/100% 48% no-repeat;mask:repeating-radial-gradient(circle at 50% 118%,#000 0 4px,transparent 4px 5.4px,#000 5.4px 8px) 0 100%/100% 52% no-repeat,linear-gradient(#000,#000) 0 0/100% 48% no-repeat}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-masthead[data-acid-hud] .acid-context .workspace-glyph{-webkit-mask:linear-gradient(#000 46%,transparent 46% 48.5%,#000 48.5%);mask:linear-gradient(#000 46%,transparent 46% 48.5%,#000 48.5%)}
+
+/* props that ran into the frame keep to the page */
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .mP3x-q_centerCol{background-position:calc(100% + 30px) calc(100% + 40px),24px 58px,0 0,0 0,0 0!important}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-house .h-frame{inset:calc(var(--acid-header-height) + 46px) 22px 22px calc(var(--acid-side-w) + 22px)}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-hud-op .acid-hud-op-mark{background:#F4D3DD;color:#120C0F;--mk-fg:#120C0F;--mk-bg:#F4D3DD}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-hud-op .acid-hud-op-mark{background:#fff;color:#1B2A8C;--mk-fg:#1B2A8C;--mk-bg:#fff;box-shadow:inset 0 0 0 1px #1B2A8C}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-hud-op[data-state=attention] .acid-hud-op-text>span{background:#D6202E!important;color:#fff!important}
+
+/* ── thin lines ───────────────────────────────────────────────────────────────────────────── */
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-thin-line{-webkit-mask:repeating-linear-gradient(180deg,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(180deg,#000 0 5px,transparent 5px 7px)}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-thin-line{border-top:3px solid #858C90;border-bottom:3px solid #858C90}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-thin-line{border-radius:5px}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-thin-line{border-radius:5px}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-thin-line{transform:skewY(-18deg)}
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-thin-line{width:6px;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%)}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-thin-line{border-left:1px solid #1B2A8C}
+
+/* ── flyout: the company's letterhead, and rows that arrive its way ───────────────────────── */
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-ws-fly-head{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='58' height='58'%3E%3Cpath d='M122 64A58 58 0 1 0 64 122V64Z M64 93A29 29 0 0 1 122 93V122H93A29 29 0 0 1 64 93Z' fill='%23000' fill-opacity='.2'/%3E%3C/svg%3E")!important}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-ws-fly-head{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='58' height='58'%3E%3Cpath d='M9 43H119V55H71L99 73H119V85H96L70 69V85H58V69L32 85H9V73H29L57 55H9Z' fill='%23000' fill-opacity='.2'/%3E%3C/svg%3E")!important}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-ws-fly-head{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='58' height='58'%3E%3Cpath d='M10 38H44V50L49 55H61V89H47V55L44 52H24V89H10Z M67 38H81V75H100L104 71V38H118V72H106L101 77V89H67Z' fill='%23000' fill-opacity='.2'/%3E%3C/svg%3E")!important}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-ws-fly-head{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='58' height='58'%3E%3Cpath d='M24 36L36 24L64 52L92 24L104 36L93.2 45Q80.6 55.5 64 55.5Q47.4 55.5 34.8 45Z M16 55H43L64 76L36 104L24 92L42 73H16Z M112 55H85L64 76L92 104L104 92L86 73H112Z' fill='%23000' fill-opacity='.2'/%3E%3C/svg%3E")!important}
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-ws-fly-head{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='58' height='58'%3E%3Cpath d='M0 24H128V35H0Z M18 35H29V68C36 69 39 75 39 82C39 90 30 95 24 98L18 106V86H29V76H18Z M57 35H68V68C75 69 78 75 78 82C78 90 69 95 63 98L57 106V86H68V76H57Z M96 35H107V68C114 69 117 75 117 82C117 90 108 95 102 98L96 106V86H107V76H96Z' fill='%23000' fill-opacity='.2'/%3E%3C/svg%3E")!important}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-ws-fly-head{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' width='58' height='58'%3E%3Cpath d='M43 34H68V51H43Z M68 51H85V68H68Z M85 34H119V51H85Z M98 56L110 68L85 93L73 81Z M102 77H119V94H102Z M43 52L67 76L55 88L31 64Z M26 77H68V94H26Z M9 60H26V77H9Z' fill='%23000' fill-opacity='.2'/%3E%3C/svg%3E")!important}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-ws-fly-head{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 40 128 48' width='58' height='22'%3E%3Cpath d='M6 49H13V68Q13 72 17 72H21Q25 72 25 68V49H32V68Q32 79 21 79H17Q6 79 6 68Z M38 53Q38 49 42 49H61V55H45V61H59V67H45V73H61V79H42Q38 79 38 75Z M92 49V55H74Q73 55 73 56V58Q73 59 74 59H85Q92 59 92 66V72Q92 79 85 79H67V73H85Q86 73 86 72V70Q86 69 85 69H74Q67 69 67 62V56Q67 49 74 49Z M122 49V55H105Q104 55 104 56V72Q104 73 105 73H122V79H105Q98 79 98 72V56Q98 49 105 49Z' fill='%23000' fill-opacity='.2'/%3E%3C/svg%3E")!important}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-head{background-color:var(--acid-ws-id)!important;background-repeat:no-repeat!important;background-position:calc(100% - 8px) 50%!important;background-size:58px auto!important}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-ws-fly-row{animation:acid-hf-cyac .22s steps(5,end) both;transform-origin:50% 100%}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-ws-fly-row{animation:acid-hf-traxus .26s cubic-bezier(.7,0,.2,1) both;transform-origin:50% 100%}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-ws-fly-row{animation:acid-hf-nucal .24s cubic-bezier(.2,1.4,.4,1) both;transform-origin:50% 100%}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=mida] .acid-ws-fly-row{animation:acid-hf-mida .26s steps(4,end) both;transform-origin:50% 100%}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-ws-fly-row{animation:acid-hf-arachne .34s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=seki] .acid-ws-fly-row{animation:acid-hf-seki .36s cubic-bezier(.3,0,.1,1) both;transform-origin:50% 100%}
+html:not([data-industrial-motion=off])[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-ws-fly-row{animation:acid-hf-uesc .3s steps(6,end) both;transform-origin:50% 100%}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-row:nth-child(1){animation-delay:0.16s!important}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-row:nth-child(2){animation-delay:0.20s!important}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-row:nth-child(3){animation-delay:0.24s!important}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-row:nth-child(4){animation-delay:0.28s!important}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-row:nth-child(5){animation-delay:0.32s!important}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-row:nth-child(6){animation-delay:0.36s!important}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-row:nth-child(7){animation-delay:0.40s!important}
+html[data-acid-chrome=marathon][data-acid-faction] .acid-ws-fly-row:nth-child(8){animation-delay:0.44s!important}
+@keyframes acid-hf-cyac{from{clip-path:inset(0 100% 0 0)}}
+@keyframes acid-hf-traxus{from{transform:translateY(-14px);opacity:0}70%{transform:translateY(2px);opacity:1}}
+@keyframes acid-hf-nucal{from{transform:scaleY(0)}}
+@keyframes acid-hf-mida{0%{transform:translateX(-16px) skewX(-18deg);opacity:0}40%{transform:translateX(7px) skewX(9deg);opacity:1}70%{transform:translateX(-3px)}}
+@keyframes acid-hf-arachne{from{clip-path:inset(0 0 100% 0);transform:translateY(-8px)}}
+@keyframes acid-hf-seki{from{clip-path:inset(0 100% 0 0);transform:translateX(10px)}}
+@keyframes acid-hf-uesc{0%,60%{opacity:0}61%{opacity:1;filter:invert(1)}}
+
+/* ── print slab: the four columns a page change is printed in ─────────────────────────────── */
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-mask-col[data-face=dither]{background:repeating-linear-gradient(180deg,#0C1AB4 0 10px,#03060A 10px 12px,#2E63EA 12px 15px,#03060A 15px 22px)}
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-mask-col[data-face=hud]{background:linear-gradient(90deg,rgba(59,235,75,.2) 1px,transparent 1px) 0 0/18px 100%,#03060A}
+html[data-acid-chrome=marathon][data-acid-faction=cyac] .acid-mask-col[data-face=mark]{background:#1528DE;--mask-ink:#B4F5AE}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-mask-col[data-face=colour]{background:linear-gradient(180deg,#FFB040,#F4840C 30%,#C45A10)}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-mask-col[data-face=dither]{background:repeating-linear-gradient(180deg,transparent 0 120px,rgba(0,0,0,.6) 120px 124px),linear-gradient(90deg,#0B0C0D,#858C90 22%,#2E3336 45%,#4E5457 70%,#0B0C0D)}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-mask-col[data-face=hud]{background:repeating-linear-gradient(135deg,#F4840C 0 22px,#0B0C0D 22px 44px) 0 100%/100% 18px no-repeat,#0E0F10}
+html[data-acid-chrome=marathon][data-acid-faction=traxus] .acid-mask-col[data-face=mark]{background:#202325;--mask-ink:#F4840C}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-mask-col[data-face=dither]{background:repeating-linear-gradient(45deg,#120C0F 0 22px,#fff 22px 44px)}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-mask-col[data-face=hud]{background:#fff;color:#120C0F}
+html[data-acid-chrome=marathon][data-acid-faction=nucal] .acid-mask-col[data-face=mark]{background:#120C0F;--mask-ink:#FF0A5A}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-mask-col[data-face=colour]{background:radial-gradient(circle,rgba(13,10,24,.42) 1.4px,transparent 1.8px) 0 0/6px 6px,#D8DC5A}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-mask-col[data-face=dither]{background:radial-gradient(circle,#0D0A18 2.4px,transparent 2.8px) 0 0/8px 8px,#7B68C8}
+html[data-acid-chrome=marathon][data-acid-faction=mida] .acid-mask-col[data-face=mark]{background:#CC8CEC;--mask-ink:#0D0A18}
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-mask-col[data-face=dither]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='96'%3E%3Cpath d='M0 0H64V96H0Z' fill='%23100D0D'/%3E%3Cg fill='%23FF1A1F'%3E%3Cpath d='M10 6h11v33q7 1 10 7v14q0 8-9 13l-12 8V61h11V51H10z' transform='translate(0 6)'/%3E%3Cpath d='M42 6h11v33q7 1 10 7v14q0 8-9 13l-12 8V61h11V51H42z' transform='translate(0 -42)'/%3E%3Cpath d='M42 6h11v33q7 1 10 7v14q0 8-9 13l-12 8V61h11V51H42z' transform='translate(0 54)'/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 96px}
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-mask-col[data-face=hud]{background:#100D0D}
+html[data-acid-chrome=marathon][data-acid-faction=arachne] .acid-mask-col[data-face=mark]{background:#F3E9E6;--mask-ink:#FF1A1F}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-mask-col[data-face=dither]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='18'%3E%3Cpath d='M0 0H22V18H0Z' fill='%236C5AD0'/%3E%3Cpath d='M1 1L11 14L21 1M1 19L11 32L21 19M1 -17L11 -4L21 -17' fill='none' stroke='%23C4B8F4' stroke-width='5.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/22px 18px}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-mask-col[data-face=hud]{background:#1C1830}
+html[data-acid-chrome=marathon][data-acid-faction=seki] .acid-mask-col[data-face=mark]{background:#5B4AB8;--mask-ink:#EAFBF4}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-mask-col[data-face=dither]{background:repeating-radial-gradient(circle at 50% 50%,#D3DAF7 0 10px,#1B2A8C 10px 12px)}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-mask-col[data-face=hud]{background:#D3DAF7;color:#1B2A8C}
+html[data-acid-chrome=marathon][data-acid-faction=uesc] .acid-mask-col[data-face=mark]{background:#D6202E;--mask-ink:#fff}
