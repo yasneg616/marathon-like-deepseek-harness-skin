@@ -58,10 +58,13 @@ const HOUSE_CARDS={
   }
 };
 
-// The board's clock. It is started by the board being on the page (a ref on its root) and stops by
-// itself once the board is gone; only a card that is moving, picked or under the pointer is drawn.
+// The React ref and the showcase share one clock. Wake on input or a changed selection;
+// only transitions and the full-motion card textures need more than one frame.
 const contractBoard=(()=>{
-  const sets={},levels={};let frame=0,last=0,lastPick=null;
+  const sets={},levels={};let root=null,frame=0,last=0,lastPick=null,watch,size;
+  const events=['pointerover','pointerout','focusin','focusout'];
+  const wake=()=>{if(root&&!frame&&!document.hidden)frame=requestAnimationFrame(tick);};
+  const resize=()=>{if(root){for(const canvas of root.querySelectorAll('canvas.acid-contract-fx'))delete canvas._k;wake();}};
   const motionOf=()=>document.documentElement.dataset.industrialMotion||'full';
   const paint=(canvas,key,id,k,t,moving,motion)=>{
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
@@ -80,26 +83,52 @@ const contractBoard=(()=>{
     const was=levels[id]??(target===1?1:0);
     const now=motion==='off'?(target===1?1:0):target>was?Math.min(target,was+dt/BOARD_IN):Math.max(target,was-dt/BOARD_OUT);
     levels[id]=now;
-    const fresh=canvas._key!==key||canvas._k!==now,live=motion==='full'&&now>0;
-    if(fresh||live){paint(canvas,key,id,now,t,now!==was,motion);canvas._key=key;canvas._k=now;}
-    node.toggleAttribute('data-filled',now>.5);node.toggleAttribute('data-set',now>=1);
+    const fresh=canvas._key!==key||canvas._k!==now||canvas._motion!==motion,live=motion==='full'&&now>0;
+    if(fresh||live){
+      paint(canvas,key,id,now,t,now!==was,motion);canvas._key=key;canvas._k=now;canvas._motion=motion;
+    }
+    if(fresh){node.toggleAttribute('data-filled',now>.5);node.toggleAttribute('data-set',now>=1);}
+    return live||(motion!=='off'&&now!==target);
   };
   const tick=now=>{
-    frame=0;const root=document.querySelector('.acid-contract');
-    if(!root){for(const id in levels)delete levels[id];lastPick=null;last=0;return;}
+    frame=0;if(!root?.isConnected){detach();return;}
+    if(document.hidden){last=0;return;}
     const dt=Math.min(64,last?now-last:16),motion=motionOf();last=now;
+    let more=false;
     let pick=null;
     for(const card of root.querySelectorAll('.acid-contract-card')){
       const key=card.dataset.faction,on=card.getAttribute('aria-selected')==='true';if(on)pick=key;
-      step(card,key,key,on?1:card.matches(':hover,:focus-visible')?BOARD_PEEK:0,dt,now,motion);
+      if(step(card,key,key,on?1:card.matches(':hover,:focus-visible')?BOARD_PEEK:0,dt,now,motion))more=true;
     }
     const link=root.querySelector('.acid-contract-link');
     if(link){
       if(pick!==lastPick){levels.link=0;lastPick=pick;}
-      const off=link.disabled||!pick;link.dataset.faction=pick||'';
-      step(link,pick||Object.keys(HOUSE_CARDS)[0],'link',off?0:1,off?1e4:dt,now,motion);
+      const off=link.disabled||!pick;if(link.dataset.faction!==(pick||''))link.dataset.faction=pick||'';
+      if(step(link,pick||Object.keys(HOUSE_CARDS)[0],'link',off?0:1,off?1e4:dt,now,motion))more=true;
     }
-    frame=requestAnimationFrame(tick);
+    if(more)wake();else last=0;
   };
-  return node=>{if(!node||typeof requestAnimationFrame!=='function'||frame)return;frame=requestAnimationFrame(tick);};
+  function detach(){
+    if(!root)return;
+    if(frame)cancelAnimationFrame(frame);
+    watch?.disconnect();size?.disconnect();
+    for(const event of events)root.removeEventListener(event,wake);
+    document.removeEventListener('visibilitychange',wake);window.removeEventListener('resize',resize);
+    for(const id in levels)delete levels[id];
+    root=watch=size=lastPick=null;last=frame=0;
+  }
+  return node=>{
+    if(node===root){wake();return;}
+    detach();if(!node||typeof requestAnimationFrame!=='function')return;
+    root=node;
+    for(const event of events)root.addEventListener(event,wake);
+    document.addEventListener('visibilitychange',wake);window.addEventListener('resize',resize);
+    watch=new MutationObserver(records=>{
+      if(records.some(r=>r.target!==document.documentElement||r.oldValue!==motionOf()))wake();
+    });
+    watch.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-selected','disabled']});
+    watch.observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:['data-industrial-motion']});
+    if(typeof ResizeObserver==='function'){size=new ResizeObserver(resize);size.observe(root);}
+    wake();
+  };
 })();

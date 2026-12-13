@@ -175,7 +175,17 @@ function createDotMotion({getMotion,statusSource}){
   }
   /* RATE */
   let meter=null,mctx=null,history=new Array(RATE_COLS).fill(0),lastTick=0,arrived=0,running=runningSessions(statusSource.getSnapshot());
-  let paintedColor=null;
+  let paintedColor=null,paintedHouse=null,inkHouse=null,ink='',inkAt=-Infinity;
+  // A contract's line colour is stable. Recheck periodically for late styles, and immediately
+  // when the company changes. Keep this cache local to the mounted controller.
+  function meterColor(house,now,lit){
+    if(house&&(house!==inkHouse||now-inkAt>=500)){
+      ink=getComputedStyle(document.documentElement).getPropertyValue('--line').trim();inkAt=now;
+    }
+    inkHouse=house;
+    if(house&&ink)return ink;
+    return lit?`rgb(${wsRgb().join(',')})`:null;
+  }
   function drawRate(now,force=false){
     if(!mctx)return false;
     let changed=false;
@@ -191,10 +201,9 @@ function createDotMotion({getMotion,statusSource}){
       return running>0||arrived>0||history.some(h=>h>0);
     }
     const litHistory=history.some(h=>h>0),more=running>0||litHistory||arrived>0;
-    const color=litHistory?`rgb(${wsRgb().join(',')})`:null;
-    if(!force&&!changed&&color===paintedColor)return more;
-    paintedColor=color;mctx.clearRect(0,0,RATE_COLS*RATE_PITCH,RATE_ROWS*RATE_PITCH);
-    const house=HOUSE_METERS?.[houseKey()];
+    const house=HOUSE_METERS[houseKey()],color=meterColor(house,now,litHistory);
+    if(!force&&!changed&&house===paintedHouse&&color===paintedColor)return more;
+    paintedHouse=house;paintedColor=color;mctx.clearRect(0,0,RATE_COLS*RATE_PITCH,RATE_ROWS*RATE_PITCH);
     if(house){houseMeter(mctx,house,history,color);return more;}
     for(let x=0;x<RATE_COLS;x++){
       const h=history[x];

@@ -182,6 +182,7 @@
     const title=tab==='contract'?'选择合约':'配色盘';dialog.querySelector('.acid-dialog-heading h2').textContent=title;dialog.setAttribute('aria-label',title);
     dialog.querySelector('.acid-cs-tabs').innerHTML=`<button type="button" role="tab" data-tab="custom" aria-selected="${tab==='custom'}" ${faction?'':'data-on'}><span class="acid-hud-icon">${core.HUD_ICONS.palette}</span><b>自订</b><small>配色盘</small></button><button type="button" role="tab" data-tab="contract" aria-selected="${tab==='contract'}" ${faction?'data-on':''}><span class="acid-hud-icon">${faction?core.factionLogoSvg(faction,'acid-faction-logo'):core.HUD_ICONS.workspace}</span><b>合约</b><small>${faction?core.FACTIONS[faction].name:'选择合约'}</small></button>`;
     dialog.querySelectorAll('.acid-cs-tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+    core.contractBoard(null);
     const body=dialog.querySelector('.acid-cs-body');body.replaceChildren();
     if(tab==='contract'){body.append(element('div',{className:'acid-contract'}));renderContract();return;}
     if(faction){const paused=element('div',{className:'acid-cs-paused',role:'status'});paused.innerHTML=`${core.factionLogoSvg(faction,'acid-faction-logo')}<span>合约生效中：自订配色已暂停，解约后恢复。</span><button type="button">解约 · 回到自订</button>`;paused.querySelector('button').addEventListener('click',()=>{setFaction(null);showTab('custom');});body.append(paused);}
@@ -198,7 +199,7 @@
     dialog.append(element('div',{className:'acid-dialog-heading'},element('h2',{},'配色盘'),element('button',{'aria-label':'关闭',onClick:closeDialog},'×')),element('div',{className:'acid-cs-tabs',role:'tablist'}),element('div',{className:'acid-cs-body'}));
     dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});document.body.append(dialog);showTab(tab);dialog.showModal();
   }
-  function closeDialog(){stopClearance?.();stopClearance=null;if(!dialog)return;const node=dialog;controller.closeSurface(node,()=>{node.close();node.remove();if(dialog===node)dialog=undefined;},'dialog');}
+  function closeDialog(){core.contractBoard(null);stopClearance?.();stopClearance=null;if(!dialog)return;const node=dialog;controller.closeSurface(node,()=>{node.close();node.remove();if(dialog===node)dialog=undefined;},'dialog');}
   function openMore(){
     if(menu){menu.remove();menu=undefined;return;}
     menu=element('section',{className:'demo-more-menu','data-menu-material':'','data-acid-motion-owned':'menu',role:'menu'});

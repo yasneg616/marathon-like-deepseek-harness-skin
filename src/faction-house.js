@@ -123,14 +123,50 @@ const HOUSE_WAVES={
   seki:{tint:[124,227,192],span:(x,y)=>Math.hypot(x,y)/(.62+.38*Math.abs(Math.cos(Math.atan2(y,x)*4))),lit:(x,y,k)=>k,dot(c,x,y,v){c.beginPath();c.moveTo(x-4,y-3);c.lineTo(x+1,y+3);c.lineTo(x+6,y-3);c.lineWidth=1.4;c.globalAlpha=Math.min(1,v*1.3);c.strokeStyle=c.fillStyle;c.stroke();c.globalAlpha=1;}},
   uesc:{tint:[214,32,46],span:(x,y)=>Math.hypot(x,y),lit:(x,y,k)=>k,axis:true,dot(c,x,y,v){c.fillRect(x-2,y,6,1.4);if(v>.7)c.fillRect(x+.3,y-2,1.4,6);}}
 };
-// A wave lights the cells its edge is passing; the council's ring also drags a cross-hair with it.
+// The front is a band around a square, two diagonals, or a distorted circle. Bound each row
+// conservatively, then use the original distance and light functions for the exact edge.
 function houseWaveEnergy(energy,cols,rows,wave,r,band,fade,house){
-  for(let y=0;y<rows;y++){const dy=dotAt(y)-wave.y;for(let x=0;x<cols;x++){
-    const dx=dotAt(x)-wave.x,d=house.span(dx,dy)-r;let v=0;
-    if(d>-band&&d<band*.35)v=house.lit(x,y,1-Math.abs(d)/band)*fade;
-    if(house.axis&&d<0&&(Math.abs(dx)<8||Math.abs(dy)<8))v=Math.max(v,.5*fade);
-    const k=y*cols+x;if(v>energy[k])energy[k]=v;
-  }}
+  if(fade<=0)return;
+  const inner=r-band,outer=r+band*.35;
+  for(let y=0;y<rows;y++){
+    const dy=dotAt(y)-wave.y,ay=Math.abs(dy);
+    let center=wave.x,lo=inner,hi=outer;
+    if(house===HOUSE_WAVES.cyac){
+      if(ay>hi)continue;
+      if(ay>=lo)lo=0;
+    }else if(house===HOUSE_WAVES.traxus){
+      const shift=ay*(dy<0?1.6:.4);lo-=shift;hi-=shift;
+    }else if(house===HOUSE_WAVES.nucal){
+      center-=dy;lo/=.72;hi/=.72;
+    }else{
+      if(house===HOUSE_WAVES.mida){
+        const shift=(groundHash(Math.round(dy/42),5)-.5)*260;lo-=shift;hi-=shift;
+      }else if(house===HOUSE_WAVES.arachne){
+        lo/=1.16;hi/=.84; // the twelve lobes multiply the radius by .84 to 1.16
+      }else if(house===HOUSE_WAVES.seki){
+        lo*=.62; // the four lobes divide by .62 to 1
+      }
+      if(ay>hi)continue;
+      lo=lo>ay?Math.sqrt(lo*lo-dy*dy):0;
+      hi=Math.sqrt(Math.max(0,hi*hi-dy*dy));
+    }
+    if(hi<0)continue;
+    // Round outwards. The council cross-hair is also lit inside the ring.
+    const left=Math.max(0,Math.floor((center-hi-DOT_OFFSET)/DOT_PITCH));
+    const right=Math.min(cols-1,Math.ceil((center+hi-DOT_OFFSET)/DOT_PITCH));
+    const gapStart=Math.floor((center-lo-DOT_OFFSET)/DOT_PITCH);
+    const gapEnd=Math.ceil((center+lo-DOT_OFFSET)/DOT_PITCH);
+    for(let x=left;x<=right;x++){
+      if(x>gapStart&&x<gapEnd){
+        if(!house.axis){x=gapEnd-1;continue;}
+        if(ay>=8&&Math.abs(dotAt(x)-wave.x)>=8)continue;
+      }
+      const dx=dotAt(x)-wave.x,d=house.span(dx,dy)-r;let v=0;
+      if(d>-band&&d<band*.35)v=house.lit(x,y,1-Math.abs(d)/band)*fade;
+      if(house.axis&&d<0&&(Math.abs(dx)<8||ay<8))v=Math.max(v,.5*fade);
+      const k=y*cols+x;if(v>energy[k])energy[k]=v;
+    }
+  }
 }
 // The rate meter in the masthead, read off the company's own instrument. Each draws one column of
 // height h (0-5) at x, in a box 72 by 15.
@@ -144,7 +180,7 @@ const HOUSE_METERS={
   uesc(c,x,h,i){if(i%4===0)c.fillRect(x,12,.8,3);if(h)c.fillRect(x,15-h*3,3,1);}
 };
 function houseMeter(c,bar,history,color){
-  const ink=getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||color||'#888';
+  const ink=color||'#888';
   c.fillStyle=c.strokeStyle=ink;c.globalAlpha=.4;c.fillRect(0,14.2,72,.8);c.globalAlpha=1;
   history.forEach((h,i)=>bar(c,i*3,h,i,history));
 }
