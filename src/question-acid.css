@@ -6,7 +6,7 @@
    while the skin is off.
    Matched only through stable hooks: [data-question-key], [data-option-row], [data-option-line],
    [role], aria-checked, plus the host's CSS-module *suffixes* (`_card`, `_number`, `_checkbox`).
-   No `Prefix_local` token appears here, so the skin's module-hash rewrite leaves this file alone
+   No hash-prefixed class appears here, so the skin's module-hash rewrite leaves this file alone
    and a DSH build change cannot silently point these rules at the wrong component.
    ─────────────────────────────────────────────────────────────────────────────────────────── */
 

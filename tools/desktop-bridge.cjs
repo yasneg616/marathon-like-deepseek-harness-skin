@@ -15,7 +15,8 @@ const SUPPORTED_DESKTOPS = Object.freeze({
   '5fa8a6b21bceb8f3e99e30efa2270efd0cc773a11e42aa0488f804a64b34e637': '0.2.2-rc.1',
   '49fd1b087190d594b15c44fe6394c6ffd591200aba76e209b5769498f83076ae': '0.2.2-rc.2',
   '14cfd81c9135bf0afb89417543c94f9ecfe09266574452a9b106890c698725ae': '0.2.2-rc.3',
-  '5ec8acd9e72b93b6680c953c1be44a729fd3a5170e472e8025690a1713d20f69': '0.2.2-rc.5'
+  '5ec8acd9e72b93b6680c953c1be44a729fd3a5170e472e8025690a1713d20f69': '0.2.2-rc.5',
+  'a9d03513bcd6028132cb9e8061715a0ffb42267d027aff42a4a87f4d1b38ced1': '0.3.0-rc.1'
 });
 const CHANNEL = 'dsh-desktop:industrial-window-controls';
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
@@ -29,7 +30,7 @@ const MAIN_IPC = `
             const window = mainWindow;
             if (action === "minimize") window.minimize();
             else if (action === "maximize") { if (window.isMaximized()) window.unmaximize(); else window.maximize(); }
-            else if (action === "restore") { if (window.isMinimized()) window.restore(); window.show(); }
+            else if (action === "restore") { if (window.isMinimized()) window.restore(); else if (window.isMaximized()) window.unmaximize(); window.show(); }
             else if (action === "close") window.close();
             return window.isDestroyed() ? {closed:true} : {maximized:window.isMaximized(), minimized:window.isMinimized()};
         });

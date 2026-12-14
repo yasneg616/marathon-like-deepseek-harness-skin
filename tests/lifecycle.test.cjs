@@ -130,6 +130,25 @@ test('workspace numbering crosses decimal boundaries and caps 1000 at 999 plus',
   for(const invalid of [0,-1,1.5,NaN,Infinity,'1',Number.MAX_SAFE_INTEGER+1])assert.throws(()=>format(invalid),/positive safe integer/);
 });
 
+test('the sound level is a saved setting, follows other windows, and an old yellow standby turns Marathon green', () => {
+  const key='dsh-industrial-acid-skin:sound',palettes='dsh-industrial-acid-skin:palettes';
+  const old={day:{accent:'#D5FF00',signal:'#5234EC',surface:'#F0F1E8',text:'#111511'},night:{accent:'#FF953D',signal:'#7957FF',surface:'#0C100F',text:'#EDEFE7'}};
+  const runtime=harness({storage:{[key]:'quiet',[palettes]:JSON.stringify(old)}});runtime.exports.apply(runtime.ctx,{});
+  const appearance=()=>runtime.slots.get('industrial.masthead').Component({})[1].useAppearance();
+  assert.equal(appearance().sound,'quiet');
+  assert.equal(appearance().palettes.day.accent,'#C1FE04','the old default moves to Marathon green');
+  assert.equal(appearance().palettes.night.accent,'#FF953D','a colour the user picked stays');
+  const mint=harness({storage:{[palettes]:JSON.stringify({...old,day:{...old.day,accent:'#3DFF7F'}})}});mint.exports.apply(mint.ctx,{});
+  assert.equal(mint.slots.get('industrial.masthead').Component({})[1].useAppearance().palettes.day.accent,'#C1FE04','the first, paler green moves too');mint.dispose();
+  const neon=harness({storage:{[palettes]:JSON.stringify({...old,day:{...old.day,accent:'#00FF55'}})}});neon.exports.apply(neon.ctx,{});
+  assert.equal(neon.slots.get('industrial.masthead').Component({})[1].useAppearance().palettes.day.accent,'#C1FE04','and the second');neon.dispose();
+  runtime.storage.set(key,'off');runtime.notifyStorage(key);
+  assert.equal(appearance().sound,'off');
+  runtime.storage.set(key,'loud');runtime.notifyStorage(key);
+  assert.equal(appearance().sound,'full');
+  runtime.dispose();
+});
+
 test('motion preference updates and restores only owned markers on withdrawal', () => {
   const key='dsh-industrial-acid-skin:motion';const runtime=harness({storage:{[key]:'quiet'}});
   runtime.exports.apply(runtime.ctx,{});
@@ -202,14 +221,14 @@ test('palette controls update only the active mode and persist across plugin rem
   assert.equal(runtime.attributes.get('data-industrial-mode'), 'night');
   treeFind(render('industrial.canvas'), n => n[1]?.['data-palette-preset'] === 'orange')[1].onClick();
   const saved = JSON.parse(runtime.storage.get('dsh-industrial-acid-skin:palettes'));
-  assert.equal(saved.night.accent, '#FF953D'); assert.equal(saved.day.accent, '#D5FF00');
+  assert.equal(saved.night.accent, '#FF953D'); assert.equal(saved.day.accent, '#C1FE04');
   assert.ok([...runtime.styles][0].textContent.includes('--acid-palette-surface:' + saved.night.surface));
   assert.ok([...runtime.styles][0].textContent.includes('--acid-palette-text:' + saved.night.text));
   const next = harness({ storage: Object.fromEntries(runtime.storage) }); next.exports.apply(next.ctx, {});
   assert.equal(next.attributes.get('data-industrial-mode'), 'night');
   assert.ok([...next.styles][0].textContent.includes('--acid-lime:#FF953D'));
   treeFind(render('industrial.canvas'), n => n[1]?.['data-palette-reset'])[1].onClick();
-  assert.equal(JSON.parse(runtime.storage.get('dsh-industrial-acid-skin:palettes')).night.accent, '#D5FF00');
+  assert.equal(JSON.parse(runtime.storage.get('dsh-industrial-acid-skin:palettes')).night.accent, '#C1FE04');
   runtime.dispose(); next.dispose();
 });
 
@@ -345,7 +364,7 @@ test('the current or hovered workspace colour drives the skin accent without tou
   const masthead=()=>runtime.slots.get('industrial.masthead').Component({})[1];
   const sidebarFill=()=>[...runtime.layers.values()][0].tokens['--dsw-specific-sidebar-fill'].light;
   const saved=JSON.stringify(masthead().useAppearance().palettes);
-  assert.equal(sidebarFill(),'#D5FF00');
+  assert.equal(sidebarFill(),'#C1FE04');
   masthead().setWorkspaceAccent('#ff2d78');
   assert.equal(sidebarFill(),'#FF2D78');
   assert.equal(masthead().useAppearance().effectivePalettes.day.accent,'#FF2D78');
@@ -353,11 +372,11 @@ test('the current or hovered workspace colour drives the skin accent without tou
   assert.equal(JSON.stringify(masthead().useAppearance().palettes),saved);
   assert.equal(runtime.storage.get('dsh-industrial-acid-skin:palettes'),undefined);
   masthead().setWorkspaceAccent('url(evil)');
-  assert.equal(sidebarFill(),'#D5FF00');
+  assert.equal(sidebarFill(),'#C1FE04');
   masthead().setWorkspaceAccent('#2B45FF');
   assert.equal(sidebarFill(),'#2B45FF');
   masthead().setWorkspaceAccent(null);
-  assert.equal(sidebarFill(),'#D5FF00');
+  assert.equal(sidebarFill(),'#C1FE04');
   runtime.dispose();
 });
 
@@ -368,7 +387,7 @@ test('the workspace colour follow can be switched off and syncs across windows',
   const sidebarFill=()=>[...runtime.layers.values()][0].tokens['--dsw-specific-sidebar-fill'].light;
   assert.equal(masthead().useAppearance().workspaceAccent,'off');
   masthead().setWorkspaceAccent('#FF2D78');
-  assert.equal(sidebarFill(),'#D5FF00');
+  assert.equal(sidebarFill(),'#C1FE04');
   runtime.storage.set(key,'on');runtime.notifyStorage(key);
   assert.equal(masthead().useAppearance().workspaceAccent,'on');
   assert.equal(sidebarFill(),'#FF2D78');

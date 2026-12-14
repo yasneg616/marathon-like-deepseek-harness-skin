@@ -4,12 +4,14 @@ const MODEL_DICTIONARIES = {
     'models.default':'Default', 'models.choose':'选择模型', 'models.loading':'正在加载模型…', 'models.empty':'没有匹配的模型',
     'models.none':'当前模型未提供推理等级。', 'models.unavailable':'当前保存的等级已不可用，请选择一个支持的等级。',
     'models.partial':'部分提供方加载失败，已加载的模型仍可选择。', 'models.close':'关闭模型选择', 'models.retry':'重试',
-    'models.saving':'正在保存选择…', 'models.next':'应用于下一条消息', 'models.snap':'拖动会吸附到最近一格 · ←→ 调整', 'models.inUse':'会话正由其他连接使用，请稍后重试。' },
+    'models.saving':'正在保存选择…', 'models.next':'应用于下一条消息', 'models.snap':'拖动会吸附到最近一格 · ←→ 调整', 'models.inUse':'会话正由其他连接使用，请稍后重试。',
+    'term.session':'本次会话中', 'term.deployed':'模型已部署', 'term.deploy':'部署', 'term.stow':'收起' },
   en: { 'models.title':'Model & reasoning', 'models.model':'Model', 'models.effort':'Reasoning effort', 'models.search':'Search configured models',
     'models.default':'Default', 'models.choose':'Select model', 'models.loading':'Loading models…', 'models.empty':'No matching models',
     'models.none':'This model provides no reasoning levels.', 'models.unavailable':'The saved level is unavailable. Choose a supported level.',
     'models.partial':'Some providers failed to load. Loaded models remain available.', 'models.close':'Close model selection', 'models.retry':'Retry',
-    'models.saving':'Saving selection…', 'models.next':'Applies to the next message', 'models.snap':'Snaps to the nearest level · ←→ to adjust', 'models.inUse':'This session is in use by another connection. Try again later.' }
+    'models.saving':'Saving selection…', 'models.next':'Applies to the next message', 'models.snap':'Snaps to the nearest level · ←→ to adjust', 'models.inUse':'This session is in use by another connection. Try again later.',
+    'term.session':'In this session', 'term.deployed':'Model deployed', 'term.deploy':'Deploy', 'term.stow':'Stow' }
 };
 
 function modelControlSnapshot(state, defaultLabel = 'Default') {
@@ -343,6 +345,63 @@ function CoreBlock({ levels, shownIndex, nearest, landed, motion, coreRef, trigg
     h('i', { className: 'acid-gl-crush', 'aria-hidden': true, hidden: true }));
 }
 
+// The panel is a field terminal held up in front of you: a screen plate over a keypad plate. The screen shows what
+// is loaded (the dial fills with the effort, the card names the model); every reasoning level is a key with a shape
+// of its own, and the lit key is the one in use. The higher the effort, the less steady the screen.
+const TERM_SHAPES = ['pill', 'tilt', 'twin', 'block', 'kite', 'wide'];
+// Sounds go out as a window event; the skin's sound bank (client.js) plays them if sound is on.
+function termCue(name, variation) { try { window.dispatchEvent?.(new CustomEvent('acid-sound', { detail: { name, variation } })); } catch { /* No events outside a page. */ } }
+// The dial: a quarter at the lowest level, a full disc at the highest.
+function termPie(amount) {
+  const f = .25 + .75 * Math.max(0, Math.min(1, Number(amount) || 0));
+  if (f > .999) return 'M50 10A40 40 0 1 1 49.99 10Z';
+  const a = -Math.PI / 2 + f * Math.PI * 2, x = (50 + 40 * Math.cos(a)).toFixed(2), y = (50 + 40 * Math.sin(a)).toFixed(2);
+  return `M50 50L50 10A40 40 0 ${f > .5 ? 1 : 0} 1 ${x} ${y}Z`;
+}
+const termStar = className => h('svg', { className, viewBox: '0 0 24 24', 'aria-hidden': true },
+  h('path', { d: 'M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4 }));
+function TerminalBlock({ levels, nearest, landed, amount, modelName, provider, motion, rangeRef, rangeProps, label, disabled, onPick, t }) {
+  const n = levels.length, level = levels[nearest], tier = level ? rcTier(level) : 0, word = level ? rcState(level)[0] : 'IDLE';
+  const pick = i => { if (disabled || i === nearest) return; termCue('blip', n > 1 ? i / (n - 1) : 0); onPick(i); };
+  const keyDown = event => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    const to = event.key === 'Home' ? 0 : event.key === 'End' ? n - 1 : step === undefined ? null : Math.max(0, Math.min(n - 1, nearest + step));
+    if (to === null) return;
+    event.preventDefault(); event.stopPropagation(); pick(to);
+    event.currentTarget.querySelectorAll?.('[role=radio]')[to]?.focus();
+  };
+  return h('div', { className: 'acid-term', 'data-tier': String(tier), 'data-energy-motion': motion, style: { '--term-n': Math.max(1, n) } },
+    h('div', { className: 'acid-term-screen', 'aria-hidden': true },
+      h('div', { className: 'acid-term-dial' },
+        h('svg', { viewBox: '0 0 100 100' }, h('path', { className: 'acid-term-pie', d: termPie(amount) }), h('line', { className: 'acid-term-slash', x1: 6, y1: 22, x2: 94, y2: 78 })),
+        h('span', { className: 'acid-term-dial-code' }, `${String(Math.max(0, nearest) + 1).padStart(2, '0')}/${String(Math.max(1, n)).padStart(2, '0')}`)),
+      h('div', { className: 'acid-term-card' },
+        h('small', null, 'LOADED'), h('strong', null, modelName), provider ? h('span', null, provider) : null,
+        termStar('acid-term-star'), h('em', null, word))),
+    h('div', { className: 'acid-term-pad' },
+      n ? h('div', { className: 'acid-term-keys', role: 'radiogroup', 'aria-label': t('models.effort'), onKeyDown: keyDown },
+        ...levels.map((item, i) => h('button', { key: item.id ?? 'default', type: 'button', role: 'radio', className: 'acid-term-key',
+          'aria-checked': i === nearest, tabIndex: i === nearest ? 0 : -1, disabled, 'data-shape': TERM_SHAPES[i % TERM_SHAPES.length],
+          'data-on': i === nearest ? '' : undefined, 'data-landed': i === landed ? '' : undefined, style: { '--i': i },
+          onClick: () => pick(i) }, i === nearest ? termStar('acid-term-key-star') : h('i', { 'aria-hidden': true }), h('span', null, item.name))))
+        : h('p', { className: 'acid-term-empty' }, t('models.none')),
+      h('div', { className: 'acid-term-strip' },
+        h('svg', { className: 'acid-term-fork', viewBox: '0 0 16 24', 'aria-hidden': true }, h('path', { d: 'M3 2v8q0 5 5 5t5-5V2M8 15v7', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4 })),
+        n ? h('input', { ref: rangeRef, ...rangeProps }) : h('span', { className: 'acid-term-track' }),
+        h('output', { className: 'acid-term-word', htmlFor: rangeProps.id, 'aria-live': 'polite' }, label))));
+}
+// A model taken up is announced the way the field announces a deployment: a ruled box in the middle of the screen
+// with the name on a tag under it, gone again in under two seconds.
+function showTermBanner(title, tag, motion) {
+  if (typeof document === 'undefined' || !document.body?.append) return;
+  document.querySelector('.acid-term-banner')?.remove();
+  const el = document.createElement('div'), box = document.createElement('div'), label = document.createElement('div');
+  el.className = 'acid-term-banner'; el.setAttribute('role', 'status'); el.dataset.motion = motion ?? 'full';
+  box.className = 'acid-term-banner-box'; box.textContent = title; label.className = 'acid-term-banner-tag'; label.textContent = tag;
+  el.append(box, label); document.body.append(el);
+  setTimeout(() => { el.dataset.leaving = ''; setTimeout(() => el.remove(), 320); }, motion === 'off' ? 1400 : 1900);
+}
+
 // Directory-less fallback: keeps the custom control mounted (disabled) instead of throwing and
 // letting the host swap in its native selector.
 const EMPTY_MODEL_SNAPSHOT = Object.freeze({ current: undefined, groups: Object.freeze([]), pending: null, retainedEffort: undefined });
@@ -404,12 +463,12 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
     }
     place(); const observer = new ResizeObserver(place); observer.observe(panel.current); observer.observe(anchor.current);
     window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
-    const focus = requestAnimationFrame(() => (intent.current === 'effort' ? range.current : search.current)?.focus());
+    const focus = requestAnimationFrame(() => (intent.current === 'effort' ? panel.current?.querySelector('.acid-term-key[aria-checked=true]') ?? range.current : search.current)?.focus());
     return () => { observer.disconnect(); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); cancelAnimationFrame(focus); };
   }, [open]);
   React.useLayoutEffect(() => {
     if (!open || !position || intent.current !== 'effort') return;
-    const frame = requestAnimationFrame(() => range.current?.closest('.acid-core')?.scrollIntoView({ block: 'nearest' }));
+    const frame = requestAnimationFrame(() => range.current?.closest('.acid-term')?.scrollIntoView({ block: 'nearest' }));
     return () => cancelAnimationFrame(frame);
   }, [open, position?.maxHeight]);
   function toggle(which, element) {
@@ -417,9 +476,9 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
     if(panel.current?.dataset.acidClosing){activeAcceptedMotion?.reopenSurface(panel.current);return;}
     if (open && element === document.activeElement && panel.current) { close(); return; }
     if (disabled) return;
-    setPosition(null); setOpen(true); setError(''); load();
+    setPosition(null); setOpen(true); setError(''); load(); termCue('tick');
   }
-  async function submit(selection, closeModel = false, keepPosition = false) {
+  async function submit(selection, closeModel = false, keepPosition = false, deployed = null) {
     if (!selection || disabled || pending.current) return;
     pending.current = true; setError('');
     expectedSelection.current = selectionIdentity(selection);
@@ -428,7 +487,7 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
       const result = await select(selection);
       if (!mounted.current) return;
       if (result && !result.ok) setError(result.error.code === 'session/writer-held' ? t('models.inUse') : result.error.code + ': ' + result.error.message);
-      else { accepted = true; if (closeModel) close(true); }
+      else { accepted = true; if (closeModel) close(true); if (deployed) { showTermBanner(t('term.deployed'), deployed, motion); termCue('lock'); } }
     } catch (failure) { if (mounted.current) setError(String(failure.message ?? failure)); }
     finally {
       pending.current = false;
@@ -477,34 +536,41 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
     onKeyUp:event=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(event.key))commitEffort(event.currentTarget.value);},
     onPointerCancel:()=>{dragging.current=false;setDraft(null);},
     onBlur:event=>{if(dragging.current){dragging.current=false;commitEffort(event.currentTarget.value);}} };
-  const core = snapshot.levels.length
-    ? CoreBlock({ levels:snapshot.levels, shownIndex:Math.max(0,shownIndex), nearest:visual.nearest, landed:snapshot.index, motion, coreRef, triggerRef:effortButton, rangeRef:range, rangeProps, label:label ?? t('models.none') })
-    : h('p', { className:'acid-model-notice' }, t('models.none'));
+  const providerName = state.groups.find(group => group.id === state.current?.provider)?.name ?? state.current?.provider;
+  const terminal = TerminalBlock({ levels: snapshot.levels, nearest: visual.nearest, landed: snapshot.index,
+    amount: snapshot.levels.length > 1 ? Math.max(0, shownIndex) / (snapshot.levels.length - 1) : 0, modelName: modelLabel, provider: providerName,
+    motion, rangeRef: range, rangeProps, label: label ?? t('models.none'), disabled: disabled || snapshot.levels.length < 2, onPick: commitEffort, t });
   const modal = open ? h('section', { ref: panel, id, role: 'dialog', 'aria-label': effortOnly ? t('models.effort') : t('models.title'), 'aria-modal': false,
-    className: 'acid-model-popover', 'data-panel': effortOnly ? 'core' : 'loadout', onKeyDown: onKey,
+    className: 'acid-model-popover', 'data-panel': effortOnly ? 'core' : 'loadout', 'data-device': 'terminal', onKeyDown: onKey,
     style: position ? { ...position, visibility: 'visible' } : { visibility: 'hidden', top: 0, left: 0 } },
-    h('header', { className: 'acid-model-popover-head', 'data-gl-row': '' }, glText(effortOnly ? 'CORE · 02' : 'MODEL / REASONING', { className:'acid-model-eyebrow' }), h('h2', null, effortOnly ? t('models.effort') : t('models.title')),
+    h('header', { className: 'acid-model-popover-head acid-term-head' },
+      h('span', { className: 'acid-term-head-icon', 'aria-hidden': true }),
+      h('div', null, h('span', { className: 'acid-model-eyebrow' }, effortOnly ? 'FIELD TERMINAL · CORE' : 'FIELD TERMINAL · LOADOUT'), h('h2', null, effortOnly ? t('models.effort') : t('models.title'))),
       h('button', { type:'button', className:'acid-model-close', onClick:()=>close(true), 'aria-label': t('models.close') }, '×')),
-    effortOnly ? null : h('label', { className: 'acid-model-section', htmlFor: `${id}-search` }, h('span', null, '01'), t('models.model')),
-    effortOnly ? null : h('input', { ref: search, id: `${id}-search`, type: 'search', className: 'acid-model-search', value: query,
-      placeholder: t('models.search'), autoComplete: 'off', onChange: event => setQuery(event.target.value) }),
-    effortOnly ? null : h('div', { role: 'listbox', 'aria-label': t('models.model'), className: 'acid-model-list' },
-      ...modelRows.map(({group,model}) => {
-        const selected = group.id === state.current?.provider && model.id === state.current?.model;
-        return h('button', { key: JSON.stringify([group.id,model.id]), type: 'button', role: 'option', 'aria-selected': selected,
-          disabled: busy || locked, className: 'acid-model-option', onClick: () => selected ? close(true) : submit({ provider: group.id, model: model.id,
-            ...(model.reasoning?.defaultEffort === undefined ? {} : { reasoningEffort: model.reasoning.defaultEffort }) }, true) },
-          h('span', {className:'acid-model-option-copy'}, h('strong', null, model.name), h('small', null, group.name ?? group.id)), selected ? h('span', {className:'acid-model-check','aria-hidden':true}, '✓') : null);
-      }), modelRows.length === 0 ? h('p', null, t(state.status === 'loading' ? 'models.loading' : 'models.empty')) : null),
-    !effortOnly && state.failures.length ? h('p', { className:'acid-model-notice', role:'status' }, t('models.partial')) : null,
-    effortOnly ? null : h('div', { className: 'acid-model-section' }, h('span', null, '02'), t('models.effort'), h('span', { className:'acid-max-value', 'aria-hidden':true }, label ?? t('models.none'))),
-    core,
-    snapshot.levels.length > 1 ? h('p', { className:'acid-core-hint', 'data-gl-row':'' }, t('models.snap')) : null,
+    terminal,
     snapshot.index < 0 && snapshot.levels.length ? h('p',{className:'acid-model-notice'},t('models.unavailable')) : null,
+    effortOnly ? null : h('div', { className: 'acid-term-log' },
+      h('div', { className: 'acid-term-log-head' }, h('label', { htmlFor: `${id}-search` }, t('term.session')),
+        h('input', { ref: search, id: `${id}-search`, type: 'search', className: 'acid-model-search', value: query, 'aria-label': t('models.model'),
+          placeholder: t('models.search'), autoComplete: 'off', onChange: event => setQuery(event.target.value) })),
+      h('div', { role: 'listbox', 'aria-label': t('models.model'), className: 'acid-model-list' },
+        ...modelRows.map(({group,model}) => {
+          const selected = group.id === state.current?.provider && model.id === state.current?.model;
+          return h('button', { key: JSON.stringify([group.id,model.id]), type: 'button', role: 'option', 'aria-selected': selected,
+            disabled: busy || locked, className: 'acid-model-option', onClick: () => selected ? close(true) : submit({ provider: group.id, model: model.id,
+              ...(model.reasoning?.defaultEffort === undefined ? {} : { reasoningEffort: model.reasoning.defaultEffort }) }, true, false, model.name) },
+            h('span', { className:'acid-term-row-icon', 'aria-hidden':true }),
+            h('span', { className:'acid-term-row-count', 'aria-hidden':true }, selected ? '1/1' : '0/1'),
+            h('span', { className:'acid-model-option-copy' }, h('strong', null, model.name), h('small', null, group.name ?? group.id)));
+        }), modelRows.length === 0 ? h('p', null, t(state.status === 'loading' ? 'models.loading' : 'models.empty')) : null),
+      state.failures.length ? h('p', { className:'acid-term-lock', role:'status' }, h('i', { 'aria-hidden':true }), t('models.partial')) : null),
     (error || state.error) ? h('div', { className:'acid-model-error', role:'alert' }, error || state.error,
       h('button',{type:'button',disabled:busy,onClick:()=>{setError('');load();}},t('models.retry'))) : null,
     optionsRow(),
-    h('footer', { className:'acid-model-note', role:'status', 'data-gl-row':'' }, glText('DSH CORE', { className:'acid-model-note-code', 'aria-hidden':true }), h('span', null, busy ? t('models.saving') : t('models.next')))) : null;
+    h('footer', { className:'acid-model-note acid-term-foot', role:'status' },
+      h('span', { className:'acid-term-hint' }, h('kbd', null, 'Enter'), t('term.deploy')),
+      h('span', { className:'acid-term-hint' }, h('kbd', null, 'Esc'), t('term.stow')),
+      h('span', { className:'acid-term-status' }, busy ? t('models.saving') : t('models.next')))) : null;
   return h('div', { ref: anchor, className:'acid-model-controls', 'data-model-provider':state.current?.provider,
     'data-model-id':state.current?.model, 'data-model-effort':snapshot.effort, 'data-model-status':state.status, 'data-energy-motion':motion },
     h('button', { ref:modelButton, type:'button', className:'acid-model-trigger', disabled,

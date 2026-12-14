@@ -8,7 +8,7 @@
 
 html[data-acid-chrome=marathon]{
   --mf-ground:#141516;--mf-panel:#1B1C1E;--mf-raised:#242628;--mf-line:#2F3134;--mf-line-2:#3D4044;
-  --mf-text:#E9E9E4;--mf-muted:#8C8F8D;--mf-ink:#0B0C0D;--mf-paper:#ECECE8;
+  --mf-text:#E9E9E4;--mf-muted:#8C8F8D;--mf-ink:#0B0C0D;--mf-paper:#ECECE8;--mf-send:#C1FE04;--mf-send-hot:#DAFF6B;
   --mf-ws:var(--acid-ws-context,#C5FA31);--mf-ws-fore:var(--acid-ws-context-fore,#0B0C0D);
   --mf-hatch:repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px);
   --mf-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 23v11M22.5 28.5h11' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'/%3E%3C/svg%3E");
@@ -51,9 +51,9 @@ html[data-acid-chrome=marathon] .GRgSLq_card{background:var(--mf-panel)!importan
 /* Keys invert on hover and while open — white face, black type. */
 html[data-acid-chrome=marathon] .acid-masthead[data-acid-hud] :is(.acid-menus,.acid-window-controls) button:is(:hover,[aria-expanded=true],[aria-pressed=true]){background:var(--mf-paper)!important;color:var(--mf-ink)!important}
 html[data-acid-chrome=marathon] .acid-masthead[data-acid-hud] .acid-menus button:is(:hover,[aria-expanded=true],[aria-pressed=true]) :is(.acid-hud-icon,.acid-hud-key,.acid-hud-serial){color:var(--mf-ink)!important}
-/* The primary action is the inverted block. */
-html[data-acid-chrome=marathon] .GRgSLq_card .GRgSLq_primary{background:var(--mf-paper)!important;color:var(--mf-ink)!important;border-color:var(--mf-paper)!important}
-html[data-acid-chrome=marathon] .GRgSLq_card .GRgSLq_primary:hover{background:#fff!important}
+/* The primary action is the Marathon-green block. */
+html[data-acid-chrome=marathon] .GRgSLq_card .GRgSLq_primary{background:var(--mf-send)!important;color:var(--mf-ink)!important;border-color:var(--mf-send)!important}
+html[data-acid-chrome=marathon] .GRgSLq_card .GRgSLq_primary:hover{background:var(--mf-send-hot)!important;border-color:var(--mf-send-hot)!important}
 /* "ACTIVE WORKSPACE" becomes the status tag: a dark icon square, then the label on the workspace colour. */
 html[data-acid-chrome=marathon] .acid-masthead[data-acid-hud] .workspace-detail .acid-meta{display:inline-flex!important;align-items:center;align-self:flex-start;gap:5px;padding:2px 6px 2px 2px;border-radius:3px;background:var(--mf-ws);color:var(--mf-ws-fore)!important;font-size:8px!important;letter-spacing:.04em!important;white-space:nowrap}
 html[data-acid-chrome=marathon] .acid-masthead[data-acid-hud] .workspace-detail .acid-meta:before{content:'✓';display:grid;place-items:center;width:13px;height:13px;border-radius:2px;background:var(--mf-ink);color:var(--mf-ws);font:700 9px/1 var(--dsw-font-family,sans-serif)}

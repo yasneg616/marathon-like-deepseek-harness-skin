@@ -64,6 +64,8 @@ html[data-acid-sidebar=next] [data-acid-ws-strip] .wnFoaW_projectRow:focus-visib
 .acid-ws-command:hover{background:#E8EAE6;color:var(--acid-next-block)}
 .acid-ws-command[aria-pressed=true]{background:var(--acid-ws-first,#C6F500);border-color:var(--acid-ws-first,#C6F500);color:var(--acid-next-block)}
 .acid-ws-command:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.acid-ws-commands:has([data-command=review]){gap:1px}
+.acid-ws-commands:has([data-command=review]) .acid-ws-command{height:19px;width:28px}
 /* 3 — conversation card: slides out right of the whole rail, never over strips */
 .acid-ws-flyout{position:fixed;z-index:60;border-top:4px solid var(--acid-ws-id)!important;width:min(320px,calc(100vw - 140px));max-height:min(480px,calc(100vh - 24px));display:flex;flex-direction:column;box-sizing:border-box;background:var(--acid-next-card);color:var(--acid-next-card-ink);border:1px solid var(--acid-next-card-rule);border-left:6px solid var(--acid-ws-id);box-shadow:6px 6px 0 rgba(0,0,0,.55);overflow:hidden}
 .acid-ws-fly-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;padding:11px 12px 10px}

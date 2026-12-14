@@ -188,7 +188,7 @@ function Masthead(props){
   const [clearance,setClearance]=React.useState(hasClearance);
   React.useEffect(()=>paletteOpen==='contract'&&!clearance?listenForClearance(()=>setClearance(true)):undefined,[paletteOpen,clearance]);
   const releaseContract=()=>{setContractPick(null);props.updateAppearance?.({faction:null});};
-  const establishLink=key=>{setPaletteOpen(false);setContractPick(null);playFactionLink(key,{getMotion:props.getMotion,lang:props.t('contract')==='Contract'?'en':'zh',onSwap:()=>props.updateAppearance?.({faction:key})});};
+  const establishLink=key=>{setPaletteOpen(false);setContractPick(null);props.sound?.('link');playFactionLink(key,{getMotion:props.getMotion,lang:props.t('contract')==='Contract'?'en':'zh',onSwap:()=>props.updateAppearance?.({faction:key})});};
   const [,setOrderRevision]=React.useState(0);
   // The current workspace decides the skin's colour. Hovering another strip or line only lights
   // that strip or line in its own colour; the skin and the masthead stay on the current workspace.
@@ -212,6 +212,9 @@ function Masthead(props){
   const ops=hudOps(ordered.map(item=>String(item.workspaceId)),activity,shownId,numbers);
   React.useLayoutEffect(()=>{const root=document.documentElement;root.setAttribute('data-acid-masthead','hud');return()=>root.removeAttribute('data-acid-masthead');},[]);
   React.useLayoutEffect(()=>{props.setWorkspaceAccent?.(accent);},[accent]);
+  // Another workspace in front: the LED digits roll over with a run of ticks.
+  const heardWorkspace=React.useRef(shownId);
+  React.useEffect(()=>{if(heardWorkspace.current&&shownId&&heardWorkspace.current!==shownId)props.sound?.('switch');heardWorkspace.current=shownId;},[shownId]);
   React.useEffect(()=>()=>props.setWorkspaceAccent?.(null),[]);
   const copy=React.useRef(props.t);copy.current=props.t;
   const native=window.dshDesktop?.windowControls;

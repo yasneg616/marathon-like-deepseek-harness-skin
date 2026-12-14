@@ -40,14 +40,18 @@ function fixture(selectResult = { ok: true }) {
     output:()=>find(render(),node=>node.type==='output'), async settle(){await Promise.resolve(); await Promise.resolve();render();} };
 }
 
-test('the effort chip opens the core alone, one segment per level over a stepped range', () => {
+test('the effort chip opens the terminal alone, one key per level over a stepped range', () => {
   const f=fixture(), range=f.range(), tree=f.render();
   const find=(node,p)=>{if(!node||typeof node!=='object')return;if(p(node))return node;for(const c of node.children||[]){const r=find(c,p);if(r)return r;}};
   assert.equal(range.props.step,1);
   assert.equal(find(tree,n=>n.props?.className==='acid-model-list'),undefined);
-  const segs=find(tree,n=>n.props?.className==='acid-core-segs');
-  assert.equal(segs.children.filter(n=>n.props?.className==='acid-core-seg').length,2);
-  assert.ok(find(tree,n=>n.props?.className==='acid-core-strip'));
+  const keys=find(tree,n=>n.props?.className==='acid-term-keys');
+  assert.equal(keys.props.role,'radiogroup');
+  const lit=keys.children.filter(n=>n.props?.className==='acid-term-key');
+  assert.equal(lit.length,2);
+  assert.equal(lit.filter(n=>n.props['aria-checked']===true).length,1,'one key is lit');
+  assert.ok(find(tree,n=>n.props?.className==='acid-term-strip'));
+  assert.equal(find(tree,n=>n.props?.className==='acid-model-popover')?.props['data-device'],'terminal');
 });
 test('a drag release snaps to the nearest level, stays there after acknowledgement and sends only a supported enum', async () => {
   const f=fixture(), range=f.range();
@@ -82,4 +86,14 @@ test('actual sparse, reordered and single-level catalogs determine charge withou
   const levels=[{id:'low',name:'Low'},{id:'high',name:'High'},{id:'max',name:'Max'}];
   assert.equal(api.effortVisual(levels,1).amount,0);
   assert.ok(api.effortVisual(levels,1.5).amount>0);assert.equal(api.effortVisual(levels,2).amount,1);
+});
+test('pressing an unlit key on the terminal sends that level; the lit key sends nothing', async () => {
+  const f=fixture(), tree=f.render();
+  const find=(node,p)=>{if(!node||typeof node!=='object')return;if(p(node))return node;for(const c of node.children||[]){const r=find(c,p);if(r)return r;}};
+  const keys=find(tree,n=>n.props?.className==='acid-term-keys').children.filter(n=>n.props?.className==='acid-term-key');
+  keys.find(n=>n.props['aria-checked']===true).props.onClick();
+  assert.equal(f.calls.length,0);
+  keys.find(n=>n.props['aria-checked']!==true).props.onClick();
+  await f.settle();
+  assert.equal(f.calls.at(-1).reasoningEffort,'max');
 });

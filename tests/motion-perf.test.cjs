@@ -383,6 +383,23 @@ function openThenClose(stage, root, panel, onOpen) {
   assert.equal(stage.pendingFrames(), 0);
 }
 
+test('typing and token updates skip panel scans unless a live region or structure changes', () => {
+  const stage = motionHarness();
+  const parentElement = new stage.Element('p');
+  stage.body.append(parentElement);
+  const text = { nodeType: 3, parentElement };
+  const edit = { type: 'characterData', target: text };
+  stage.resetPanelQueries();
+  for (let i = 0; i < 32; i++) stage.main.fn([edit]);
+  stage.main.fn([{ type: 'childList', target: parentElement, addedNodes: [text], removedNodes: [] }]);
+  assert.equal(stage.panelQueries(), 0);
+  stage.main.fn([edit, { type: 'attributes', target: parentElement }]);
+  assert.equal(stage.panelQueries(), 1);
+  parentElement.closest = selector => selector.includes('[role="status"]') ? parentElement : null;
+  stage.main.fn([edit]);
+  assert.equal(stage.panelQueries(), 2);
+});
+
 test('a connected panel is masked and then exit-proxied in the mutation callbacks, at any depth or sibling index', () => {
   const stage = motionHarness();
   const deep = nest(stage, 80);

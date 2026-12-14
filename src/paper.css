@@ -57,9 +57,10 @@ html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-thin-line[data-s
 html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-thin-line[data-status=done]{box-shadow:inset 0 5px 0 var(--pp-ink)}
 html[data-acid-chrome=marathon][data-industrial-mode=day] .acid-thin-expand:is(:hover,:focus-visible){outline-color:var(--pp-ink)}
 
-/* ── Composer: a white card ruled in ink with a hard offset shadow; send is the ink block. */
+/* ── Composer: a white card ruled in ink with a hard offset shadow; send is the green block ruled in ink. */
 html[data-acid-chrome=marathon][data-industrial-mode=day] .GRgSLq_card{background:color-mix(in oklab,var(--pp-stock) 25%,#fff)!important;border:1px solid var(--pp-ink)!important;box-shadow:4px 4px 0 var(--pp-ink)}
-html[data-acid-chrome=marathon][data-industrial-mode=day] .GRgSLq_card .GRgSLq_primary:hover{background:color-mix(in oklab,var(--pp-ink) 80%,#000)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .GRgSLq_card .GRgSLq_primary{border-color:var(--pp-ink)!important}
+html[data-acid-chrome=marathon][data-industrial-mode=day] .GRgSLq_card .GRgSLq_primary:hover{background:color-mix(in oklab,var(--mf-send) 82%,#000)!important;border-color:var(--pp-ink)!important}
 html[data-acid-chrome=marathon][data-industrial-mode=day] .GRgSLq_card .acid-layered:not(.GRgSLq_primary){background:var(--mf-panel)!important;border-color:var(--mf-line-2)!important}
 
 /* ── Menus and dialogs: the item card on stock, its rows and footers one step darker. */

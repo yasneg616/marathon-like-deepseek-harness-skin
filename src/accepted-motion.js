@@ -593,6 +593,15 @@ function createAcceptedMotionController(getMotion) {
   // per record, which is what made `prepare` the most expensive function in a recorded session
   // (37.7 s of JavaScript time).
   const observer=new MutationObserver(records=>{
+    // Editing a draft or streaming text cannot open a panel. Live regions still need signal().
+    if(records.every(record=>{
+      if(record.type==='childList'){
+        for(const node of record.addedNodes)if(node.nodeType!==3)return false;
+        for(const node of record.removedNodes)if(node.nodeType!==3)return false;
+      }else if(record.type!=='characterData')return false;
+      const target=record.type==='characterData'?record.target.parentElement:record.target;
+      return !target?.closest('[role="status"],[role="alert"]');
+    }))return;
     // Collapse the batch without comparing every pair: a node is covered when one of its ancestors
     // also arrived in the same batch. `contains()` over every earlier node was O(n^2) and could
     // block the main thread for a long batch.

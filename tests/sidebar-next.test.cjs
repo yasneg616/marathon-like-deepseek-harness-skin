@@ -5,6 +5,28 @@ function load(){
   vm.runInNewContext(code,{window:{__ModuleLoader__:{load:module=>api=module.factory(()=>({createElement:(...args)=>args}))}}});
   return api;
 }
+test('command stack keeps the optional Forge button active and forwards to the native panel',()=>{
+  let api,clicked=0;
+  const start={},plugins={},automation={},review={};
+  const panels=[plugins,automation];
+  for(const node of [start,...panels,review])Object.assign(node,{
+    querySelector:s=>node===review&&s.includes('dsh-experimental-client-ui-forge')?{}:null,
+    getAttribute:key=>key==='aria-current'&&node===review?'page':null,
+    classList:{contains:()=>false},click:()=>{if(node===review)clicked++;}
+  });
+  const root={querySelector:()=>start,querySelectorAll:()=>panels};
+  const document={querySelector:()=>root,querySelectorAll:()=>[]};
+  const code=fs.readFileSync(path.join(__dirname,'../lib/client.js'),'utf8').replace("return { inject: ['slots'","return { CommandStack, inject: ['slots'");
+  vm.runInNewContext(code,{document,window:{__ModuleLoader__:{load:module=>api=module.factory(()=>({createElement:(type,props,...children)=>({type,props,children})}))}}});
+  const commands=()=>api.CommandStack({toggleSidebar(){}}).children.map(b=>b.props);
+  assert.equal(commands().length,4);
+  panels.push(review);
+  const buttons=commands();
+  assert.equal(buttons[3]['data-command'],'review');
+  assert.equal(buttons[3]['aria-pressed'],true);
+  assert.equal(buttons[4]['data-command'],'rail');
+  buttons[3].onClick();assert.equal(clicked,1);
+});
 test('identity colours are assigned once per workspace and stay stable',()=>{
   const {assignIdentity,IDENTITY_COLORS}=load();
   const first=assignIdentity({},['a','b','c']);

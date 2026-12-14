@@ -141,7 +141,7 @@ function attachBerserk(host, kind, preferences = {}) {
 
   function readPalette() {
     const style = getComputedStyle(surface);
-    const fallback = { accent: '#D5FF00', signal: '#7957FF', surface: '#0C100F', ink: '#EDEFE7', muted: '#ABB0A9', rail: '#6E746D' };
+    const fallback = { accent: '#C1FE04', signal: '#7957FF', surface: '#0C100F', ink: '#EDEFE7', muted: '#ABB0A9', rail: '#6E746D' };
     for (const role of Object.keys(fallback)) {
       const value = style.getPropertyValue(`--max-${role}`).trim();
       colors[role] = /^#[0-9a-f]{6}$/i.test(value) ? value : fallback[role];

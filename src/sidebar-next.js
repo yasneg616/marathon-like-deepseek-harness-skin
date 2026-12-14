@@ -268,12 +268,14 @@ function nextSidebarList(){
   const frame=[...document.querySelectorAll(moduleSelector('.mP3x-q_frame'))].find(node=>!node.closest('[data-acid-motion-owned]'));
   return frame?.querySelector(moduleSelector('[data-slot="sidebar.workspaces"] .GAkraW_list'))??null;
 }
+const isReviewCommand=button=>button.querySelector('[data-plugin="@deepseek-ai/dsh-experimental-client-ui-forge"]');
 function nativeCommands(){
   const root=document.querySelector(moduleSelector('.mP3x-q_frame .wtg9ga_root'));
   if(!root)return [];
   const start=root.querySelector(moduleSelector('.wtg9ga_newSession'));
   const panels=[...root.querySelectorAll(moduleSelector('.wtg9ga_panelList .wtg9ga_panelRow:not(.wtg9ga_moreAnchor *)'))];
-  return [start,...panels].filter(Boolean).slice(0,3);
+  const review=panels.find(isReviewCommand);
+  return [start,...panels.filter(button=>button!==review).slice(0,2),review].filter(Boolean);
 }
 function sessionRows(group){
   return [...group.querySelectorAll('[data-row-key^="session:"][role="treeitem"]')].map(row=>({
@@ -360,15 +362,16 @@ const COMMAND_ICONS={
   new:'M8 3v10M3 8h10',
   plugins:'M3 5.5h2.6a1.6 1.6 0 1 1 3.2 0H11.5V8a1.6 1.6 0 1 1 0 3.2V13.5H8.8a1.6 1.6 0 1 0-3.2 0H3V10.8a1.6 1.6 0 1 0 0-3.2Z',
   automations:'M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11ZM8 5v3.2l2.2 1.4',
+  review:'M4 6v4M12 10V6a2 2 0 0 0-2-2H8m2-2L8 4l2 2M4 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4M4 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
   rail:'M4 2.5v11M13 8H7.5M10 5L7 8l3 3'
 };
 function CommandStack({tick,t,toggleSidebar}){
   const commands=nativeCommands();
   const icon=d=>h('svg',{width:16,height:16,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.3,strokeLinecap:'square','aria-hidden':true},h('path',{d}));
-  // Fourth key: fold the strips down to one colour line per workspace (the native Ctrl+B toggle).
+  // Last key: fold the strips down to one colour line per workspace (the native Ctrl+B toggle).
   const collapse=toggleSidebar?h('button',{key:'rail',type:'button',className:'acid-ws-command','data-command':'rail','aria-label':t?.('ws.collapse'),title:t?.('ws.collapse'),onClick:()=>{railMorph.capture();toggleSidebar();}},icon(COMMAND_ICONS.rail)):null;
   return h('div',{className:'acid-ws-commands',role:'group','aria-label':'commands','data-tick':tick},...commands.map((button,i)=>{
-    const kind=['new','plugins','automations'][i];
+    const kind=isReviewCommand(button)?'review':['new','plugins','automations'][i];
     const label=button.querySelector(moduleSelector('.wtg9ga_newSessionLabel,.wtg9ga_panelTitle'))?.textContent||button.getAttribute('aria-label')||kind;
     const active=button.getAttribute('aria-current')==='page'||button.classList.contains(moduleClass('wtg9ga_panelActive'));
     return h('button',{key:i,type:'button',className:'acid-ws-command','data-command':kind,'aria-pressed':i?active:undefined,'aria-label':label,title:label,
@@ -575,7 +578,7 @@ function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSe
       const main=[...document.querySelectorAll(moduleSelector('.mP3x-q_frame'))].find(node=>!node.closest('[data-acid-motion-owned]'));
       setCollapsed(!!main?.hasAttribute('data-sidebar-collapsed'));
       const groups=next?next.querySelectorAll(moduleSelector(':scope > .GAkraW_groupSection')).length:0;
-      const value=groups+'|'+(next?.childElementCount??0)+'|'+nativeCommands().map(button=>button.className+(button.textContent||'')).join('/');
+      const value=groups+'|'+(next?.childElementCount??0)+'|'+nativeCommands().map(button=>button.className+(button.textContent||'')+button.getAttribute('aria-current')).join('/');
       if(value!==signature){signature=value;setTick(x=>x+1);}
     };
     // Collapse/expand is applied in the same task as the native flip (flushSync), so no frame
@@ -586,7 +589,7 @@ function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSe
       if(flipped()){if(frame){cancelAnimationFrame(frame);frame=0;}railMorph.capture();flushSync(sync);return;}
       if(!frame)frame=requestAnimationFrame(sync);
     });
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-sidebar-collapsed','data-row-key']});
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-current','data-sidebar-collapsed','data-row-key']});
     // Ctrl+B or any pointer press may collapse the sidebar: record the strips while they still exist.
     const before=event=>{if(event.type==='pointerdown'||((event.ctrlKey||event.metaKey)&&event.key?.toLowerCase()==='b'))railMorph.capture();};
     window.addEventListener('pointerdown',before,true);window.addEventListener('keydown',before,true);
