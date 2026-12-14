@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 let api;
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../lib/client.js'), 'utf8'), {
-  window: { __ModuleLoader__: { load: mod => { api = mod.factory(() => ({ createElement() {} })); } } }
+  window: { __ModuleLoader__: { load: mod => { api = mod.factory(() => ({ createElement: (type, props) => ({type, props}) })); } } }
 });
 const normalize = value => JSON.parse(JSON.stringify(value));
 const base = () => ({ current:{provider:'p',model:'m'}, groups:[{id:'p',name:'Provider',models:[{id:'m',name:'Model',reasoning:{defaultEffort:'high',efforts:[{id:'high',name:'High'},{id:'max',name:'Max'}]}}]}], pending:null });
@@ -52,6 +52,58 @@ test('the model slot declares the options child slot so plugin rows keep an outl
   assert.equal(registered.length, 1);
   assert.equal(registered[0].options.name, 'conversation.input.model');
   assert.deepEqual(normalize(registered[0].options.children), { 'conversation.input.model.options': { kind: 'list', scope: 'session' } });
+});
+
+test('the model slot registers without unused remote services and still gates subagent actions', async () => {
+  const calls = [], registered = [];
+  const directory = { store: {}, load: async () => calls.push('load'), select: async choice => calls.push(choice) };
+  const services = { modelDirectories: { directoryFor: () => directory }, sessions: {}, slots: {
+    inject: (_name, build) => build(), register: options => registered.push(options)
+  } };
+  api.installModelControls({ inject(deps, factory) {
+    if (deps.every(name => Object.hasOwn(services, name))) factory(services);
+  } }, () => ({}));
+  assert.equal(registered.length, 1);
+  const main = registered[0].inject('main');
+  assert.equal(main.available, true);
+  assert.equal(main.directory, directory.store);
+  main.load(); await main.select('chosen');
+  services.sessions.subagentAddress = id => id === 'child' ? { mode: 'readonly' } : undefined;
+  const child = registered[0].inject('child');
+  assert.equal(child.available, false);
+  child.load(); await child.select('blocked');
+  assert.deepEqual(calls, ['load', 'chosen']);
+});
+
+for (const hasSpec of [true, false]) test(`native-first: keep the team outlet and mount beside it (spec: ${hasSpec})`, () => {
+  const child = 'conversation.input.model.options', native = { kind: 'list', scope: 'session' };
+  const seats = new Map([['conversation.input.model', 'native'], [child, 'agent-team']]);
+  let dispose;
+  const slots = {
+    inject: (_key, build) => (dispose = build()),
+    spec: hasSpec ? key => key === child ? native : undefined : undefined,
+    register(options, Component) {
+      if (options.children?.[child]) throw Error(`slot "${child}" is already declared`);
+      assert.equal(seats.has(options.name), false);
+      seats.set(options.name, { options, Component });
+      return () => seats.delete(options.name);
+    }
+  };
+  api.installModelControls({ inject: (_deps, factory) => factory({ slots }) }, () => ({}));
+  const panel = seats.get('conversation.input.right');
+  assert.equal(panel.options.id, 'industrial.model-controls');
+  assert.equal(typeof panel.options.inject, 'function');
+  const live = { useSession: read => read({ removed: false }), available: true };
+  assert.equal(typeof panel.Component(live).type, 'function');
+  assert.equal(panel.Component({ ...live, available: false }), null);
+  assert.equal(panel.Component({ useSession: read => read({ removed: true }), available: true }), null);
+  dispose();
+  assert.deepEqual([...seats.values()], ['native', 'agent-team']);
+});
+
+test('unrelated registration errors are not treated as duplicate options', () => {
+  const slots = { inject: (_name, build) => build(), register: () => { throw Error('invalid scope'); } };
+  assert.throws(() => api.installModelControls({ inject: (_deps, factory) => factory({ slots }) }, () => ({})), /invalid scope/);
 });
 
 test('the model slot provides a stable cold-start snapshot and switches to the live directory once available', () => {
