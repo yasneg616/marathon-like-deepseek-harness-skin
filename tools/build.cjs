@@ -6,6 +6,12 @@ const css = (fs.readFileSync(path.join(root, 'src/skin.css'), 'utf8') + '\n' + f
   .concat('\n', fs.readFileSync(path.join(root, 'src/token-activity.css'), 'utf8'))
   .concat('\n', fs.readFileSync(path.join(root, 'src/marathon.css'), 'utf8'))
   .concat('\n', fs.readFileSync(path.join(root, 'src/chrome.css'), 'utf8'))
+  // DSH 0.3's session panel, on the chrome tokens (so PAPER and the contracts follow).
+  .concat('\n', fs.readFileSync(path.join(root, 'src/session-panel.css'), 'utf8'))
+  // Every host menu as a Marathon sheet; DSH 0.3's model menu as square tiles (the skin's own panel cannot take the slot there).
+  .concat('\n', fs.readFileSync(path.join(root, 'src/menus.css'), 'utf8'))
+  // Every host key (Button, Switch, Checkbox, segmented controls, pills) re-cut as a Marathon key.
+  .concat('\n', fs.readFileSync(path.join(root, 'src/buttons.css'), 'utf8'))
   // Day mode (PAPER) reuses the chrome's tokens with paper and ink swapped, so it follows chrome.css.
   .concat('\n', fs.readFileSync(path.join(root, 'src/paper.css'), 'utf8'))
   // Contract mode (合约) re-points the same chrome tokens per faction, so it follows PAPER.

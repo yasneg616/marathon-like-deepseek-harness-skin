@@ -1,0 +1,49 @@
+/* 3.5.1 · every Harness key. The host's shared controls (Button, Switch, Checkbox, SegmentedControl,
+   SegmentedTabs, Pill and the dialog close key) are re-cut as Marathon keys: square, ruled in graphite, bold
+   type; under the pointer a key turns over to its paper face with ink type, the way the masthead keys do.
+   The primary action is the Marathon-lime block with a cut corner (the send key's colour); switches and
+   checkboxes light up in the same lime. Built on the chrome tokens, so PAPER swaps paper and ink with
+   everything else. Matched by stable local names inside the class attribute ([class*="_name"]), paired so
+   that a lone word cannot catch an unrelated element, never by a build hash. */
+html[data-acid-chrome=marathon]{--mk-lime:var(--mf-send,#C1FE04);--mk-lime-hot:var(--mf-send-hot,#DAFF6B)}
+
+/* ── Buttons: <button class="…_button …_md|_sm …_primary|_ghost|_outline|_toolbar"> */
+html[data-acid-chrome=marathon] button:is([class*="_button"][class*="_md"],[class*="_button"][class*="_sm"]){border-radius:0!important;font-weight:700;letter-spacing:.03em;transition:background-color .08s,color .08s,box-shadow .08s}
+html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"]):is([class*="_outline"],[class*="_toolbar"]){border:1px solid var(--mf-line-2)!important;box-shadow:none!important;background:var(--mf-raised);color:var(--mf-text)}
+html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"])[class*="_outline"]{background:transparent}
+html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"])[class*="_primary"]{border:0!important;background:var(--mk-lime)!important;color:var(--mf-ink)!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
+@media(hover:hover){
+  html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"]):is([class*="_outline"],[class*="_toolbar"],[class*="_ghost"]):hover:not(:disabled){border-color:var(--mf-paper)!important;background:var(--mf-paper)!important;color:var(--mf-ink)!important}
+  html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"])[class*="_primary"]:hover:not(:disabled){background:var(--mk-lime-hot)!important}
+}
+html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"]):active:not(:disabled){transform:translateY(1px)}
+html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"]):disabled{opacity:.5;background-image:var(--mf-hatch)!important}
+html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"]):focus-visible{outline:2px solid var(--mk-lime)!important;outline-offset:2px;box-shadow:none!important}
+/* The dialog's close key and the footer's row of keys. */
+html[data-acid-chrome=marathon] button[class*="_close"][aria-label]{border-radius:0!important}
+@media(hover:hover){html[data-acid-chrome=marathon] [role=dialog] button[class*="_close"][aria-label]:hover{background:var(--mf-paper)!important;color:var(--mf-ink)!important}}
+
+/* ── Switch: a square track and a square block; on, the track is lit lime and the block goes ink. */
+html[data-acid-chrome=marathon] button[role=switch][class*="_switch"]{width:40px;height:20px;padding:2px;border:1.5px solid var(--mf-line-2);border-radius:0!important;corner-shape:initial;background:var(--mf-hatch),var(--mf-ground)!important}
+html[data-acid-chrome=marathon] button[role=switch][class*="_switch"] [class*="_thumb"]{width:13px;height:13px;border-radius:0!important;corner-shape:initial;background:var(--mf-muted)!important;transition:transform .1s steps(2)}
+html[data-acid-chrome=marathon] button[role=switch][class*="_switch"][aria-checked=true]{border-color:var(--mk-lime);background:var(--mk-lime)!important}
+html[data-acid-chrome=marathon] button[role=switch][class*="_switch"][aria-checked=true] [class*="_thumb"]{background:var(--mf-ink)!important;transform:translate(20px)}
+html[data-acid-chrome=marathon] button[role=switch][class*="_switch"]:focus-visible{outline:2px solid var(--mk-lime);outline-offset:2px}
+
+/* ── Checkbox: a square, lit lime with an ink mark when ticked. */
+html[data-acid-chrome=marathon] label[class*="_checkbox"] [class*="_control"] input{border:1.5px solid var(--mf-muted)!important;border-radius:0!important;background:var(--mf-ground)!important}
+html[data-acid-chrome=marathon] label[class*="_checkbox"] [class*="_control"] input:is(:checked,:indeterminate){border-color:var(--mk-lime)!important;background:var(--mk-lime)!important}
+html[data-acid-chrome=marathon] label[class*="_checkbox"] [class*="_control"] :is([class*="_mark"]){color:var(--mf-ink)}
+html[data-acid-chrome=marathon] label[class*="_checkbox"] [class*="_control"] [class*="_dash"]{border-radius:0;background:var(--mf-ink)}
+html[data-acid-chrome=marathon] label[class*="_checkbox"] [class*="_control"] input:focus-visible{outline:2px solid var(--mk-lime);outline-offset:2px}
+
+/* ── Segmented controls and tabs: a ruled strip; the chosen segment is the paper face with ink type. */
+html[data-acid-chrome=marathon] :is([class*="_control"]:has(>[class*="_indicator"]+[class*="_tab"]),[class*="_tabs"]:has(>[class*="_indicator"])){border:1px solid var(--mf-line-2);border-radius:0!important;background:var(--mf-ground)!important}
+html[data-acid-chrome=marathon] :is([class*="_control"],[class*="_tabs"])>[class*="_indicator"]{border:0!important;border-radius:0!important;background:var(--mf-paper)!important;box-shadow:none!important}
+html[data-acid-chrome=marathon] :is([class*="_control"],[class*="_tabs"]):has(>[class*="_indicator"])>[class*="_tab"]{border-radius:0!important;font-weight:700;letter-spacing:.03em}
+html[data-acid-chrome=marathon] :is([class*="_control"],[class*="_tabs"]):has(>[class*="_indicator"])>[class*="_tab"][aria-selected=true]{color:var(--mf-ink)!important}
+
+/* ── Pills (filters, chips): square tags; the active one is ruled in lime. */
+html[data-acid-chrome=marathon] :is(button,span,a)[class*="_pill"]{border-radius:0!important;corner-shape:initial}
+html[data-acid-chrome=marathon] :is(button,span,a)[class*="_pill"][class*="_active"]{box-shadow:inset 2px 0 0 var(--mk-lime),inset 0 0 0 1px var(--mf-line-2)!important}
+@media(hover:hover){html[data-acid-chrome=marathon] button[class*="_pill"][class*="_interactive"]:hover:not(:disabled):not([class*="_active"]){background:var(--mf-paper)!important;color:var(--mf-ink)!important}}
