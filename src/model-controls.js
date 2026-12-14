@@ -585,22 +585,41 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
 
 function installModelControls(ctx, useAppearance) {
   if (typeof ctx.inject !== 'function') return;
-  ctx.inject(['modelDirectories','sessions','remote','remote.session'], scope => {
-    scope.slots.inject('conversation.input.model', () => scope.slots.register({
-      name:'conversation.input.model', id:'industrial.model-controls', locale:'industrial.acid', priority:-100,
-      // Declaring the child slot is what makes the host hand renderSlot to this component; without
-      // it, plugins bound to conversation.input.model.options never render.
-      children:{'conversation.input.model.options':{kind:'list',scope:'session'}},
+  // The directory owns the transport. Do not wait on remote services the panel never reads.
+  ctx.inject(['modelDirectories','sessions'], scope => {
+    const slots = scope.slots, model = 'conversation.input.model', options = model + '.options';
+    const registration = {
+      id:'industrial.model-controls', locale:'industrial.acid',
       inject:sessionId => {
         // A fresh reload can render this slot before the directory registry knows the session.
         // Resolve defensively and hand the component a store it can subscribe to regardless.
         let directory;
         try { directory = scope.modelDirectories.directoryFor(sessionId); } catch { directory = undefined; }
-        const available = !!directory && scope.sessions.subagentAddress(sessionId) === undefined;
+        const available = !!directory && scope.sessions.subagentAddress?.(sessionId) === undefined;
         return { available, directory:directory?.store, useAppearance,
           load:()=>{ if(available) directory.load().catch(()=>{}); },
           select:selection => available ? directory.select(selection) : Promise.resolve(undefined) };
       }
-    }, IndustrialModelControls));
+    };
+    slots.inject(model, () => {
+      // Priority shadows a single seat, NOT its child declarations. When the native selector
+      // already owns options, leave its team rows and detail panes reachable and mount beside it.
+      const besideNative = () => slots.inject('conversation.input.right', () => slots.register({
+        ...registration, name:'conversation.input.right', order:100
+      }, props => {
+        const removed = props.useSession(session => session.removed);
+        return removed || !props.available ? null : h(IndustrialModelControls, props);
+      }));
+      if (slots.spec?.(options)) return besideNative();
+      try {
+        return slots.register({ ...registration, name:model, priority:-100,
+          children:{[options]:{kind:'list',scope:'session'}}
+        }, IndustrialModelControls);
+      } catch (error) {
+        // Older registries may expose register/inject only. Never swallow other setup failures.
+        if (!error?.message?.includes(`slot "${options}" is already declared`)) throw error;
+        return besideNative();
+      }
+    });
   });
 }

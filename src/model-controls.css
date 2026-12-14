@@ -91,6 +91,11 @@ html[data-industrial-acid] .acid-model-controls{display:flex!important;align-ite
 html[data-industrial-acid] .acid-model-controls .acid-model-trigger,html[data-industrial-acid] .acid-model-controls .acid-effort-trigger{display:inline-flex;align-items:center;height:32px}
 html[data-industrial-acid] [data-slot="conversation.input.right"]{display:flex!important;align-items:center!important;padding-right:8px;gap:8px}
 
+/* When the host owns the options outlet, keep its menu keyboard-accessible as a compact key.
+   Scope both rules to this composer; without the sibling skin controls the native key stays full. */
+html[data-industrial-acid] [data-slot="conversation.input.right"]:has(.acid-model-controls) + [data-slot="conversation.input.model"]{--dsh-composer-model-text-display:none;--dsh-composer-model-icon-display:block}
+html[data-industrial-acid] [data-slot="conversation.input.right"]:has(+ [data-slot="conversation.input.model"] button[aria-haspopup=menu]:disabled) .acid-model-controls{display:none!important}
+
 /* v3c-model-bar-host: align with new composer trailing cluster */
 html[data-industrial-acid] .GRgSLq_standardControls,html[data-industrial-acid] .GRgSLq_trailing{display:flex!important;align-items:center!important;gap:8px;padding-right:12px;min-height:36px;box-sizing:border-box}
 html[data-industrial-acid] .GRgSLq_standardControls .acid-model-controls,html[data-industrial-acid] .GRgSLq_trailing .acid-model-controls{margin:0;padding-right:0}
