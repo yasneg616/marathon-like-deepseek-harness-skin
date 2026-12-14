@@ -114,13 +114,14 @@ html[data-acid-chrome=marathon] .acid-ws-fly-overflow:hover{color:var(--mf-text)
 html[data-acid-chrome=marathon] .acid-ws-color{padding:8px 12px!important;border-top:0!important;background:var(--mf-deep)!important}
 html[data-acid-chrome=marathon] .acid-ws-color-bar{height:6px!important;border:0!important}
 
-/* Native menus (more, model, context): system surfaces get a paper rule on top and item rows. */
-html[data-acid-chrome=marathon] [data-menu-material]{min-width:190px;border-top:2px solid var(--mf-paper)!important}
-html[data-acid-chrome=marathon] [data-menu-material] :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option]){display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px!important;border:0!important;border-bottom:1px solid var(--mf-line)!important;border-radius:0!important;background:transparent!important;color:var(--mf-text)!important;font:13px/1.2 var(--dsw-font-family)!important;text-align:left}
+/* Native menus (more, model, context, the composer's / and @ lists): item rows on the graphite sheet of menus.css,
+   in the chrome's light type with its rules; under the pointer a row turns to the paper face with dark type. */
+html[data-acid-chrome=marathon] [data-menu-material]{min-width:190px;border-top:2px solid var(--mn-ink,#0B0C0D)!important}
+html[data-acid-chrome=marathon] [data-menu-material] :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option]){display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px!important;border:0!important;border-bottom:1px solid var(--mn-rule,rgba(11,12,13,.28))!important;border-radius:0!important;background:transparent!important;color:var(--mn-ink,#0B0C0D)!important;font:13px/1.2 var(--dsw-font-family)!important;text-align:left}
 html[data-acid-chrome=marathon] [data-menu-material] :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option]):last-child{border-bottom:0!important}
-html[data-acid-chrome=marathon] [data-menu-material] :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option]):is(:hover,:focus-visible,[data-highlighted]){background:var(--mf-paper)!important;color:var(--mf-ink)!important;outline:0}
-html[data-acid-chrome=marathon] [data-menu-material] :is([aria-checked=true],[aria-selected=true]){box-shadow:inset 3px 0 0 var(--mf-ws)}
-html[data-acid-chrome=marathon] [data-menu-material] [role=separator]{height:0;margin:0;border-top:4px solid var(--mf-deep)}
+html[data-acid-chrome=marathon] [data-menu-material] :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option]):is(:hover,:focus-visible,[data-highlighted]){background:var(--mn-ink,#0B0C0D)!important;color:var(--mn-sheet,#ECECE8)!important;outline:0;--dsw-alias-label-primary:var(--mn-sheet,#ECECE8);--dsw-alias-label-secondary:var(--mn-sheet,#ECECE8);--dsw-alias-label-tertiary:var(--mn-sheet,#ECECE8);--dsw-alias-label-caption:var(--mn-sheet,#ECECE8);--dsw-alias-menu-icon:var(--mn-sheet,#ECECE8)}
+html[data-acid-chrome=marathon] [data-menu-material] :is([aria-checked=true],[aria-selected=true]){box-shadow:inset 4px 0 0 var(--mn-ink,#0B0C0D)}
+html[data-acid-chrome=marathon] [data-menu-material] [role=separator]{height:0;margin:0;border-top:1.5px dashed var(--mn-rule,rgba(11,12,13,.28))}
 
 /* Dialogs: a paper header band with a display title; the close button is an ink square. */
 /* Content in the picker, workspace-colour and token dialogs sits directly in the dialog, so the

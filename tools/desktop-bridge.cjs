@@ -16,7 +16,8 @@ const SUPPORTED_DESKTOPS = Object.freeze({
   '49fd1b087190d594b15c44fe6394c6ffd591200aba76e209b5769498f83076ae': '0.2.2-rc.2',
   '14cfd81c9135bf0afb89417543c94f9ecfe09266574452a9b106890c698725ae': '0.2.2-rc.3',
   '5ec8acd9e72b93b6680c953c1be44a729fd3a5170e472e8025690a1713d20f69': '0.2.2-rc.5',
-  'a9d03513bcd6028132cb9e8061715a0ffb42267d027aff42a4a87f4d1b38ced1': '0.3.0-rc.1'
+  'a9d03513bcd6028132cb9e8061715a0ffb42267d027aff42a4a87f4d1b38ced1': '0.3.0-rc.1',
+  'b2797da5153a08e465f13b1735590a516f289c6b6cebfa4422679bb3290e92c4': '0.3.0-rc.2'
 });
 const CHANNEL = 'dsh-desktop:industrial-window-controls';
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');

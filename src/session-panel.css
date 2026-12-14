@@ -1,0 +1,91 @@
+/* 3.5.1 · the session panel (DSH 0.3). The column DSH 0.3 opens beside the conversation (environment, sub-agents,
+   background work) is read like a field tracker: dark glass with a lit edge and a cut corner, a solid tag bar
+   on top, each section a header row with its number and its count, each entry a table row (status block,
+   index, name, time) that inverts under the pointer like every other key in the skin. Built on the chrome
+   tokens, so PAPER and the contracts re-colour it. Selectors use the panel's data attributes and stable
+   local class names only, never a build hash. While a contract is signed, its house layer is cut away over
+   the panel (faction-house.js installHouseClearance). */
+html[data-acid-chrome=marathon] [data-session-panel]{
+  --sp-acc:var(--mf-ws);--sp-acc-fore:var(--mf-ws-fore);--sp-line:color-mix(in srgb,var(--mf-text) 13%,transparent);--sp-hair:color-mix(in srgb,var(--mf-text) 7%,transparent);
+  --dsh-scrollbar-thumb:color-mix(in srgb,var(--sp-acc) 55%,transparent);--dsh-scrollbar-thumb-hover:var(--sp-acc);
+  counter-reset:acid-sp;padding:0 2px 10px 0!important;border:0!important;border-left:2px solid var(--sp-acc)!important;border-radius:0!important;color:var(--mf-text)!important;
+  background:linear-gradient(225deg,var(--sp-acc) 0 9px,transparent 9px) no-repeat,color-mix(in srgb,var(--mf-ground) 86%,transparent)!important;
+  box-shadow:inset 0 0 0 1px var(--sp-line)!important;backdrop-filter:blur(10px) saturate(1.15);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+/* The tag bar: the panel's name on the workspace colour, a bar code and a survey cross at the far end. Stays put
+   while the log scrolls. */
+html[data-acid-chrome=marathon] [data-session-panel]:before{content:'SESSION LOG' / '';position:sticky;top:0;z-index:3;display:block;box-sizing:border-box;height:30px;margin:0 -2px 4px 0;padding:0 122px 0 12px;overflow:hidden;color:var(--sp-acc-fore);font:800 11px/30px var(--acid-mono);letter-spacing:.2em;white-space:nowrap;text-overflow:ellipsis;
+  background:linear-gradient(var(--sp-acc-fore),var(--sp-acc-fore)) right 30px top 50%/11px 2px no-repeat,linear-gradient(var(--sp-acc-fore),var(--sp-acc-fore)) right 34.5px top 50%/2px 11px no-repeat,
+    repeating-linear-gradient(90deg,var(--sp-acc-fore) 0 2px,transparent 2px 4px,var(--sp-acc-fore) 4px 5px,transparent 5px 7px,var(--sp-acc-fore) 7px 10px,transparent 10px 12px) right 52px top 50%/60px 12px no-repeat,var(--sp-acc)}
+/* Sections: a header row (number cell, name, count at the far end), then the rows. */
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-section]{counter-increment:acid-sp;counter-reset:acid-sp-row;margin:0!important;padding:0 0 6px!important;border-top:0!important}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-section]>[class*="_head"]{gap:10px;min-height:32px;padding:0 10px 0 0;border-radius:0;border-bottom:1px solid var(--sp-line);background:color-mix(in srgb,var(--mf-text) 4%,transparent)}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-section]>[class*="_head"]:before{content:counter(acid-sp,decimal-leading-zero);align-self:stretch;display:grid;flex:none;place-items:center;width:34px;border-right:1px solid var(--sp-line);color:var(--sp-acc);font:800 11px/1 var(--acid-mono)}
+html[data-acid-chrome=marathon] [data-session-panel] [data-section-collapse]>span{color:var(--mf-text);font-size:13px;font-weight:800;letter-spacing:.08em}
+html[data-acid-chrome=marathon] [data-session-panel] [data-section-collapsed] [data-section-collapse]>span{color:var(--mf-muted)}
+html[data-acid-chrome=marathon] [data-session-panel] [data-section-fold-icon]{order:2;color:var(--mf-muted)}
+html[data-acid-chrome=marathon] [data-session-panel] [data-activity-badges]{order:3;margin-left:auto}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-section]>[class*="_head"]>[class*="_actions"]{order:4;flex:0 1 auto}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-grip]{order:5;border-radius:0;color:var(--mf-muted)}
+html[data-acid-chrome=marathon] [data-session-panel] [data-activity-badge]{min-width:0;height:auto;padding:0;border-radius:0;corner-shape:initial;background:none;color:var(--sp-acc);font:400 17px/1 var(--acid-display,var(--acid-mono));letter-spacing:.02em}
+html[data-acid-chrome=marathon] [data-session-panel] [data-activity-badge]:before{content:'×';margin-right:3px;color:var(--mf-muted);font:700 11px/1 var(--acid-mono);vertical-align:2px}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-section]>[class*="_head"]:has([data-section-collapse]:focus-visible){outline-color:var(--sp-acc)}
+/* Rows: table rows with a status cell, an index cell, the name and the time. */
+html[data-acid-chrome=marathon] [data-session-panel] :is([data-session-panel-row]:not([data-session-panel-row=fold]),[class*="_rowLine"]){min-height:32px;padding:0 10px 0 0;border-radius:0;border-bottom:1px solid var(--sp-hair)}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_rowLine"]{counter-increment:acid-sp-row}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-row]:not([data-session-panel-row=fold])>[data-row-part=body]>[data-row-part=icon],
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_statusSlot"]{position:relative;align-self:stretch;width:34px;height:auto;min-height:32px;border-right:1px solid var(--sp-hair);color:var(--sp-acc)}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_rowBody"]:before{content:counter(acid-sp-row,decimal-leading-zero);order:1;flex:none;width:18px;color:var(--mf-muted);font:700 10px/1 var(--acid-mono)}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_rowBody"]>[class*="_statusSlot"]{order:0}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_rowBody"]>:not([class*="_statusSlot"]){order:2}
+html[data-acid-chrome=marathon] [data-session-panel] :is([class*="_rowBody"]>[class*="_text"],[data-row-part=content]){color:var(--mf-text);font-size:13px}
+html[data-acid-chrome=marathon] [data-session-panel] :is([data-session-panel-activities] [class*="_time"],[data-row-part=detail],[data-row-part=trailing]){color:var(--mf-muted);font-family:var(--acid-mono);font-size:10px;letter-spacing:.04em}
+html[data-acid-chrome=marathon] [data-session-panel] :is([class*="_chevron"],[class*="_gotoIcon"]){color:var(--mf-muted)}
+/* Status as blocks: lit square done, blinking frame at work, amber diamond waiting on you, red cross failed,
+   empty frame idle. The host's own icon stays in the tree for its label. */
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_statusSlot"]:has([data-activity-icon])>*{opacity:0;position:absolute}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_statusSlot"]:has([data-activity-icon]):before{content:'';width:10px;height:10px;box-sizing:border-box;border:1.5px solid var(--mf-muted)}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_statusSlot"]:has([data-activity-icon=done]):before{border-color:var(--sp-acc);background:var(--sp-acc)}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_statusSlot"]:has([data-activity-icon]:not([data-activity-icon=done],[data-activity-icon=failed],[data-activity-icon=attention],[data-activity-icon=waiting],[data-activity-icon=canceled],[data-activity-icon=inactive])):before{border-color:var(--sp-acc);animation:acid-sp-live 1s steps(2) infinite}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_statusSlot"]:has([data-activity-icon=attention]):before{border-color:#FFB020;background:#FFB020;transform:rotate(45deg) scale(.85)}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_statusSlot"]:has([data-activity-icon=failed]):before{border:0;background:#FF3B3B;clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
+@keyframes acid-sp-live{50%{background:var(--sp-acc)}}
+/* Under the pointer a row turns into a key: paper face, ink type. */
+@media(hover:hover){
+  html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-row]:not([data-session-panel-row=fold]):is(:has(>button[data-row-part=body]),:has(>[data-row-part=menu]:not(:empty))):hover,
+  html[data-acid-chrome=marathon] [data-session-panel] [class*="_rowInteractive"]:hover{--mf-text:var(--mf-ink);--mf-muted:color-mix(in srgb,var(--mf-ink) 62%,transparent);--sp-acc:var(--mf-ink);--sp-hair:color-mix(in srgb,var(--mf-ink) 18%,transparent);background:var(--mf-paper);color:var(--mf-ink)}
+}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-row]:has(>[data-row-part=menu] [aria-expanded=true]){--mf-text:var(--mf-ink);--mf-muted:color-mix(in srgb,var(--mf-ink) 62%,transparent);--sp-acc:var(--mf-ink);background:var(--mf-paper);color:var(--mf-ink)}
+html[data-acid-chrome=marathon] [data-session-panel] [data-row-part=menu] button{border-radius:0;color:var(--mf-muted)}
+/* "Show all" and "collapse": a dashed key under the rows. */
+html[data-acid-chrome=marathon] [data-session-panel] :is([data-session-panel-row=fold],[class*="_foldButton"]){justify-content:center;min-height:26px;margin:6px 10px 0 34px;padding:0 10px;border:1px dashed var(--sp-line);border-radius:0;color:var(--sp-acc);font-family:var(--acid-mono);font-size:11px;letter-spacing:.1em}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-row=fold]>[data-row-part=body]{justify-content:center;height:26px}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_foldRow"]{padding:0}
+html[data-acid-chrome=marathon] [data-session-panel] [class*="_foldButton"]{display:flex;width:calc(100% - 44px);align-items:center}
+@media(hover:hover){html[data-acid-chrome=marathon] [data-session-panel] :is([data-session-panel-row=fold],[class*="_foldButton"]):hover{border-style:solid;background:var(--sp-acc);color:var(--sp-acc-fore)}}
+/* Environment: the folder in full weight, its parent path in mono. */
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-project] [class*="_name"]{color:var(--mf-text);font-weight:800}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-project] [class*="_parent"]{color:var(--mf-muted);font-family:var(--acid-mono);font-size:11px}
+/* Background work: stop keys square, their labels in mono. */
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-activities] :is([class*="_stop"],[class*="_itemIcon"]){border-radius:0}
+html[data-acid-chrome=marathon] [data-session-panel] [data-session-panel-activities] [class*="_stopLabel"]{font-family:var(--acid-mono);letter-spacing:.06em}
+/* The card that opens beside a row: the same glass, the lit edge, figures in mono. */
+html[data-acid-chrome=marathon] div:has(>[data-session-panel-details]){border:0!important;border-left:2px solid var(--mf-ws)!important;border-radius:0!important;background:color-mix(in srgb,var(--mf-ground) 92%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mf-text) 13%,transparent),0 14px 30px rgba(0,0,0,.4)!important;backdrop-filter:blur(10px)}
+html[data-acid-chrome=marathon] [data-session-panel-details] [class*="_title"]{color:var(--mf-text);font-weight:800}
+html[data-acid-chrome=marathon] [data-session-panel-details] :is([class*="_status"],[class*="_facts"],[class*="_line"]){font-family:var(--acid-mono);font-size:11px}
+/* Arrival: scanned in from the top in four steps. */
+html[data-acid-chrome=marathon] [data-session-panel][data-session-panel-motion=enter]{animation:acid-sp-enter .2s steps(4) both}
+@keyframes acid-sp-enter{from{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 0,0 0);opacity:.6}to{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);opacity:1}}
+html[data-acid-chrome=marathon][data-industrial-motion=off] [data-session-panel][data-session-panel-motion]{animation:none}
+html[data-acid-chrome=marathon][data-industrial-motion=off] [data-session-panel] [class*="_statusSlot"]:before{animation:none}
+@media(prefers-reduced-motion:reduce){html[data-acid-chrome=marathon] [data-session-panel][data-session-panel-motion],html[data-acid-chrome=marathon] [data-session-panel] [class*="_statusSlot"]:before{animation:none}}
+/* The toggle in the conversation bar: a square key; open, it carries the workspace colour on its lower edge. */
+html[data-acid-chrome=marathon] [data-session-panel-toggle]{border-radius:0!important}
+html[data-acid-chrome=marathon] [data-session-panel-toggle][aria-expanded=true]{box-shadow:inset 0 -2px 0 var(--mf-ws)}
+html[data-acid-chrome=marathon] [data-session-panel-toggle] [class*="_count"]{font-family:var(--acid-mono)}
+html[data-acid-chrome=marathon] [data-session-panel-toggle] [class*="_glow"]{border-radius:0;box-shadow:inset 0 0 0 1px var(--mf-ws)}
+/* A signed contract's house layer and line give way over the open panel (the hole follows the panel). */
+html[data-acid-clear] :is(.acid-house,.acid-line){-webkit-mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
+  -webkit-mask-size:100% 100%,var(--acid-clear-w,0) var(--acid-clear-h,0);mask-size:100% 100%,var(--acid-clear-w,0) var(--acid-clear-h,0);
+  -webkit-mask-position:0 0,var(--acid-clear-x,0) var(--acid-clear-y,0);mask-position:0 0,var(--acid-clear-x,0) var(--acid-clear-y,0);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:xor;mask-composite:exclude}

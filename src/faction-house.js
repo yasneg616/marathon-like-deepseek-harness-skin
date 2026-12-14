@@ -184,3 +184,33 @@ function houseMeter(c,bar,history,color){
   c.fillStyle=c.strokeStyle=ink;c.globalAlpha=.4;c.fillRect(0,14.2,72,.8);c.globalAlpha=1;
   history.forEach((h,i)=>bar(c,i*3,h,i,history));
 }
+
+// DSH 0.3 opens a session panel in the right gutter, which is where a contract's house layer draws its stacks and
+// sparks. That layer is fixed above the whole app, so over the panel it is cut away: a CSS mask with a hole the
+// size of the panel (session-panel.css), its rectangle kept in four root variables while the panel is open. A
+// light poll finds the panel (it mounts and unmounts inside the host's tree); a resize observer follows its size.
+function installHouseClearance({ poll = 300 } = {}) {
+  const win = globalThis.window;
+  if (typeof document === 'undefined' || typeof win?.requestAnimationFrame !== 'function' || typeof win?.setInterval !== 'function') return () => {};
+  const root = document.documentElement, keys = ['x', 'y', 'w', 'h'];
+  let panel = null, frame = 0, last = '';
+  const sizer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => schedule()) : null;
+  const clear = () => { if (!last) return; last = ''; root.removeAttribute('data-acid-clear'); for (const k of keys) root.style.removeProperty(`--acid-clear-${k}`); };
+  const update = () => {
+    frame = 0;
+    // Nothing to cut without a contract layer on screen.
+    if (!document.querySelector('.acid-house,.acid-line')) { clear(); return; }
+    const next = document.querySelector('[data-session-panel]');
+    if (next !== panel) { if (panel) sizer?.unobserve(panel); panel = next; if (panel) sizer?.observe(panel); }
+    const rect = panel && panel.dataset.sessionPanelMotion !== 'exit' ? panel.getBoundingClientRect() : null;
+    if (!rect || rect.width < 2 || rect.height < 2) { clear(); return; }
+    const values = [rect.left - 2, rect.top - 2, rect.width + 4, rect.height + 4].map(v => `${Math.round(v)}px`), key = values.join();
+    if (key === last) return;
+    last = key; keys.forEach((k, i) => root.style.setProperty(`--acid-clear-${k}`, values[i])); root.setAttribute('data-acid-clear', '');
+  };
+  const schedule = () => { if (!frame) frame = win.requestAnimationFrame(update); };
+  const timer = win.setInterval(schedule, poll);
+  win.addEventListener?.('resize', schedule); win.addEventListener?.('scroll', schedule, true);
+  schedule();
+  return () => { win.clearInterval(timer); win.cancelAnimationFrame?.(frame); sizer?.disconnect(); win.removeEventListener?.('resize', schedule); win.removeEventListener?.('scroll', schedule, true); clear(); };
+}
