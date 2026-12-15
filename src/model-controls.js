@@ -520,7 +520,15 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
   // keeps the host order.
   const listMode = globalThis.document?.documentElement?.dataset?.acidModelList === 'flat' ? 'flat' : 'clustered';
   const stripeMode = globalThis.document?.documentElement?.dataset?.acidProviderStripe ?? 'auto';
+  const providerColors = (() => { try { return JSON.parse(globalThis.document?.documentElement?.dataset?.acidProviderColors || '{}') || {}; } catch { return {}; } })();
   const currentProvider = state.current?.provider;
+  // Remember the provider list so the settings panel can offer a colour per provider.
+  React.useEffect(() => {
+    try {
+      const list = state.groups.map(group => ({ id: group.id, name: group.name ?? group.id }));
+      localStorage.setItem('dsh-industrial-acid-skin:providers', JSON.stringify(list));
+    } catch {}
+  }, [state.groups.map(group => group.id + ':' + (group.name ?? '')).join('|')]);
   const providerLabel = group => String(group.name ?? group.id).toLowerCase();
   modelRows.sort((a, b) => {
     const aPin = [a.group.id, a.model.id].join('\u0000') === currentKey;
@@ -531,7 +539,12 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
     if (aOwn !== bOwn) return aOwn ? -1 : 1;
     return providerLabel(a.group).localeCompare(providerLabel(b.group)) || a.model.name.localeCompare(b.model.name);
   });
-  const stripeColor = group => stripeMode === 'off' ? undefined : `hsl(${providerHue(group.id)} 65% 52%)`;
+  const stripeColor = group => {
+    if (stripeMode === 'off') return undefined;
+    const custom = providerColors[group.id];
+    if (custom) return custom;
+    return `hsl(${providerHue(group.id)} 65% 52%)`;
+  };
   function onKey(event) {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }
     else if (event.key === 'ArrowDown' && event.target === search.current) { event.preventDefault(); panel.current.querySelector('[role=option]')?.focus(); }
