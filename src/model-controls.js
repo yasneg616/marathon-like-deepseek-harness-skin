@@ -14,6 +14,12 @@ const MODEL_DICTIONARIES = {
     'term.session':'In this session', 'term.deployed':'Model deployed', 'term.deploy':'Deploy', 'term.stow':'Stow' }
 };
 
+// Stable hue per provider: the left stripe groups providers without adding a header row.
+function providerHue(value) {
+  let hash = 0;
+  for (const ch of String(value ?? '')) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+  return hash;
+}
 function modelControlSnapshot(state, defaultLabel = 'Default') {
   const current = state.current;
   const group = state.groups.find(item => item.id === current?.provider);
@@ -506,8 +512,26 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
     submit(effortSelection(state.current, level), false, true);
   }
   const modelLabel = snapshot.modelLabel || t(state.status === 'loading' ? 'models.loading' : 'models.choose');
+  const currentKey = [state.current?.provider, state.current?.model].join('\u0000');
   const modelRows = state.groups.flatMap(group => group.models.map(model => ({ group, model })))
     .filter(({ group, model }) => `${group.name} ${model.name} ${model.id}`.toLowerCase().includes(query.trim().toLowerCase()));
+  // Ordering: the current model stays first, then the current provider, then provider and model
+  // names, so the same model under two providers stays adjacent instead of scattered. Flat mode
+  // keeps the host order.
+  const listMode = globalThis.document?.documentElement?.dataset?.acidModelList === 'flat' ? 'flat' : 'clustered';
+  const stripeMode = globalThis.document?.documentElement?.dataset?.acidProviderStripe ?? 'auto';
+  const currentProvider = state.current?.provider;
+  const providerLabel = group => String(group.name ?? group.id).toLowerCase();
+  modelRows.sort((a, b) => {
+    const aPin = [a.group.id, a.model.id].join('\u0000') === currentKey;
+    const bPin = [b.group.id, b.model.id].join('\u0000') === currentKey;
+    if (aPin !== bPin) return aPin ? -1 : 1;
+    if (listMode === 'flat') return 0;
+    const aOwn = a.group.id === currentProvider, bOwn = b.group.id === currentProvider;
+    if (aOwn !== bOwn) return aOwn ? -1 : 1;
+    return providerLabel(a.group).localeCompare(providerLabel(b.group)) || a.model.name.localeCompare(b.model.name);
+  });
+  const stripeColor = group => stripeMode === 'off' ? undefined : `hsl(${providerHue(group.id)} 65% 52%)`;
   function onKey(event) {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }
     else if (event.key === 'ArrowDown' && event.target === search.current) { event.preventDefault(); panel.current.querySelector('[role=option]')?.focus(); }
@@ -557,6 +581,7 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
         ...modelRows.map(({group,model}) => {
           const selected = group.id === state.current?.provider && model.id === state.current?.model;
           return h('button', { key: JSON.stringify([group.id,model.id]), type: 'button', role: 'option', 'aria-selected': selected,
+            style: { '--acid-model-provider-color': stripeColor(group) },
             disabled: busy || locked, className: 'acid-model-option', onClick: () => selected ? close(true) : submit({ provider: group.id, model: model.id,
               ...(model.reasoning?.defaultEffort === undefined ? {} : { reasoningEffort: model.reasoning.defaultEffort }) }, true, false, model.name) },
             h('span', { className:'acid-term-row-icon', 'aria-hidden':true }),
