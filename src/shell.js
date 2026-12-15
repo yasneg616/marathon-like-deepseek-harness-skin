@@ -12,8 +12,13 @@ function NativeDialog({title,children,onClose,className=''}){
   const ref=React.useRef(null),alive=React.useRef(true);
   const close=()=>{const finish=()=>{if(alive.current)onClose();};if(ref.current&&activeAcceptedMotion)activeAcceptedMotion.closeSurface(ref.current,finish,'dialog');else finish();};
   React.useEffect(()=>{alive.current=true;const dialog=ref.current;dialog.showModal();return()=>{alive.current=false;if(dialog.open)dialog.close();};},[]);
-  return h('dialog',{ref,className:'acid-dialog '+className,onCancel:event=>{event.preventDefault();close();},onClose:()=>{if(alive.current)onClose();},onClick:event=>{if(event.target===ref.current){const rect=ref.current.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}},'aria-label':title},
-    h('div',{className:'acid-dialog-heading'},h('h2',null,title),h('button',{type:'button','aria-label':'关闭',onClick:close},'×')),children);
+  // The dialog is rendered by the masthead, which is the window drag region (-webkit-app-region:
+  // drag). A tall dialog starts under that strip, so its heading — the close key included —
+  // could drag the window instead of clicking; a double click there maximized the window, and only
+  // then did the key work. Portalling to <body> takes the dialog and its backdrop out of the drag
+  // region.
+  return createPortal(h('dialog',{ref,className:'acid-dialog '+className,onCancel:event=>{event.preventDefault();close();},onClose:()=>{if(alive.current)onClose();},onClick:event=>{if(event.target===ref.current){const rect=ref.current.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}},'aria-label':title},
+    h('div',{className:'acid-dialog-heading'},h('h2',null,title),h('button',{type:'button','aria-label':'关闭',onClick:close},'×')),children),document.body);
 }
 
 function WorkspaceRailButtons({items,numbers,workspaceId,onPick,t,colors,onColor}){

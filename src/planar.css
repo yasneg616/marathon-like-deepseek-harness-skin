@@ -115,6 +115,8 @@ html[data-industrial-acid] .AnXs9G_panel{animation:acid-panel-in .36s cubic-bezi
 html[data-industrial-acid] .AnXs9G_options>*,html[data-industrial-acid] .V7pFBG_cardHead{animation:acid-layer-in .42s cubic-bezier(.16,.8,.18,1) both}
 html[data-industrial-acid] .AnXs9G_options>*:nth-child(2){animation-delay:45ms}html[data-industrial-acid] .AnXs9G_options>*:nth-child(3){animation-delay:90ms}
 .acid-dialog{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--acid-rule);width:min(660px,calc(100vw - 36px));max-height:calc(100dvh - 50px);padding:22px;box-sizing:border-box;box-shadow:7px 7px 0 color-mix(in srgb,var(--acid-lime),transparent 70%);animation:acid-panel-in .35s cubic-bezier(.16,.8,.18,1) both}
+/* A dialog box is never a window drag region, so its close key always clicks. */
+.acid-dialog{-webkit-app-region:no-drag}
 .acid-dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
 .acid-dialog-heading{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--acid-rule);margin-bottom:16px}.acid-dialog-heading h2{font:24px var(--dsw-font-family);margin:0}
 .acid-dialog-heading button{width:29px;height:29px;background:transparent;color:inherit;border:1px solid var(--acid-rule);font:20px var(--dsw-font-family);cursor:pointer}
