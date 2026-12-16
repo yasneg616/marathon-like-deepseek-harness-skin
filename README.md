@@ -1,5 +1,7 @@
 # marathon-like deepseek harness skin
 
+https://github.com/user-attachments/assets/1bab4359-8ca1-41e9-b98d-17443885f0de
+
 演示 PV · 52 秒 · [下载 1080p60 原片](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/DSH-Marathon-v3.6.0-1080p60.mp4)
 
 给 DeepSeek Harness 做的一套酸性工业皮肤。
