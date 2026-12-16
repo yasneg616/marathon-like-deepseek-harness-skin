@@ -139,6 +139,10 @@ function createAcceptedMotionController(getMotion) {
   let disposed = false, pendingStage, routeRun, workspaceRun, navigationFrame, observedFrame;
   const geometryObserver=new MutationObserver(()=>scanShellSurfaces());
   const localRouteSelector=moduleSelector('.Dc7zOa_tab,[data-row-key^="session:"][role="treeitem"]');
+  // The settings page swaps its own sections on every group click. A page mask over the stage on
+  // each swap reads as the whole page flashing; the page is a form, not a place.
+  const settingsSurfaceSelector='[data-slot="settings.header"],[data-slot="settings.section"],[data-slot="settings.general.item"]';
+  const settingsStageOpen=()=>!!document.querySelector(settingsSurfaceSelector);
 
   function run(owner, duration, done = () => {}) {
     const current = { owner, animations:[], nodes:[], timers:[], ended:false, done,
@@ -329,6 +333,8 @@ function createAcceptedMotionController(getMotion) {
     if(pendingStage)pendingStage.shell=shell;
   }
   function revealStage(kind='page',direction='down-up',info={}) {
+    // Never cover the stage for a settings section swap.
+    if(kind==='page'&&settingsStageOpen())return undefined;
     routeRun?.finish(false);
     const maskKind=kind==='workspace'?'workspace':'page';
     const stage=document.querySelector(moduleSelector('.mP3x-q_centerCol'));if(!stage||getMotion()==='off'||disposed)return;
@@ -357,6 +363,9 @@ function createAcceptedMotionController(getMotion) {
   // corners snap in two steps and CSS holds them while hovered. A press is one short flash.
   function keyButton(button){return !!button.closest?.(`${KEY_BUTTONS},${composerSelector()}`);}
   function feedback(button, kind='press') {
+    // The settings section rail is a tab row, not a key: its press fill covered the whole rail
+    // cell on every section switch and read as the page blinking.
+    if(kind==='press'&&button.closest?.('.AnXs9G_nav'))return;
     if(button.disabled||getMotion()==='off'||disposed||!decorateButton(button))return;
     if(kind==='hover'&&!keyButton(button))return;
     buttonRuns.get(button)?.finish(false);
@@ -625,7 +634,8 @@ function createAcceptedMotionController(getMotion) {
     if(button&&!excluded(button)&&event.button===0)feedback(button);
     if(button?.matches(moduleSelector('.wtg9ga_panelRow,.wtg9ga_newSession,.acid-brand-home,.acid-workspace-option,.Dc7zOa_tab,[data-row-key]'))||button?.closest(moduleSelector('[data-slot="sidebar.workspaces"],.wtg9ga_settingsArea')))captureStage();
     const route=event.target.closest(localRouteSelector);
-    if(route&&route.getAttribute('aria-selected')!=='true'&&event.button===0)captureStage();
+    // A section click inside the settings page is not a page transition.
+    if(route&&route.getAttribute('aria-selected')!=='true'&&event.button===0&&!settingsStageOpen())captureStage();
     if(shellGeometryTarget(event.target)&&event.button===0)captureStage(true);
   },{capture:true,signal:controller.signal});
   document.addEventListener('keydown',event=>{
@@ -635,6 +645,8 @@ function createAcceptedMotionController(getMotion) {
   },{capture:true,signal:controller.signal});
   document.addEventListener('click',event=>{
     const button=event.target.closest('button');if(button&&!excluded(button)&&event.detail===0)feedback(button);
+    // Drop the snapshot a settings click captured; never replay it later.
+    if(settingsStageOpen()&&pendingStage){pendingStage=undefined;}
     if(pendingStage&&event.target.closest(localRouteSelector)){
       if(navigationFrame!==undefined)cancelAnimationFrame(navigationFrame);
       // Native React navigation commits first. Workspace/panel transitions may

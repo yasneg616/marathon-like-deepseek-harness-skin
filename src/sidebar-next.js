@@ -593,7 +593,22 @@ function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSe
     // Ctrl+B or any pointer press may collapse the sidebar: record the strips while they still exist.
     const before=event=>{if(event.type==='pointerdown'||((event.ctrlKey||event.metaKey)&&event.key?.toLowerCase()==='b'))railMorph.capture();};
     window.addEventListener('pointerdown',before,true);window.addEventListener('keydown',before,true);
-    flipped();sync();return()=>{observer.disconnect();window.removeEventListener('pointerdown',before,true);window.removeEventListener('keydown',before,true);railMorph.cancel();if(frame)cancelAnimationFrame(frame);document.documentElement.removeAttribute('data-acid-sidebar');};
+    flipped();sync();
+    // The native workspace tree can mount a few frames after this one, and a restart replay can
+    // land it later. Without a retry the strips stay on the native grouping (no flyout, dead
+    // strips) until the user switches style by hand.
+    let disposed=false,attempt=0;
+    const retries=[];
+    const groupsPresent=node=>!!node&&[...node.querySelectorAll(moduleSelector(':scope > .GAkraW_groupSection'))].some(group=>group.querySelector(':scope [data-row-key^="workspace:"]'));
+    const settle=()=>{
+      if(disposed)return;
+      if(groupsPresent(nextSidebarList())){flushSync(sync);return;}
+      if(++attempt>6)return;
+      retries.push(setTimeout(()=>{if(!disposed)settle();},60*Math.pow(1.7,attempt)));
+    };
+    settle();return()=>{
+      disposed=true;for(const id of retries)clearTimeout(id);
+      observer.disconnect();window.removeEventListener('pointerdown',before,true);window.removeEventListener('keydown',before,true);railMorph.cancel();if(frame)cancelAnimationFrame(frame);document.documentElement.removeAttribute('data-acid-sidebar');document.documentElement.removeAttribute('data-acid-sidebar-ready');};
   },[]);
   // Two widths: the 113px strips, or (native collapse / Ctrl+B) one thin colour line per workspace.
   // A flyout belongs to the strips, so collapsing closes it.
@@ -611,8 +626,9 @@ function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSe
     const root=document.documentElement;
     // Collapsed: the thin line rail owns the sidebar column (ThinRail); the strips stay unpainted.
     if(collapsed){if(root.getAttribute('data-acid-sidebar')!=='thin')root.setAttribute('data-acid-sidebar','thin');return;}
-    if(!list||!active){root.removeAttribute('data-acid-sidebar');return;}
+    if(!list||!active){root.removeAttribute('data-acid-sidebar');root.removeAttribute('data-acid-sidebar-ready');return;}
     if(root.getAttribute('data-acid-sidebar')!=='next')root.setAttribute('data-acid-sidebar','next');
+    if(root.getAttribute('data-acid-sidebar-ready')==null)root.setAttribute('data-acid-sidebar-ready','');
     list.setAttribute('data-acid-ws-grid','');
     groups.forEach((group,k)=>{
       const row=group.querySelector('[data-row-key^="workspace:"]'),id=row.dataset.rowKey.slice(10),i=(numbers?.[id]??k+1)-1;

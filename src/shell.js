@@ -12,8 +12,13 @@ function NativeDialog({title,children,onClose,className=''}){
   const ref=React.useRef(null),alive=React.useRef(true);
   const close=()=>{const finish=()=>{if(alive.current)onClose();};if(ref.current&&activeAcceptedMotion)activeAcceptedMotion.closeSurface(ref.current,finish,'dialog');else finish();};
   React.useEffect(()=>{alive.current=true;const dialog=ref.current;dialog.showModal();return()=>{alive.current=false;if(dialog.open)dialog.close();};},[]);
-  return h('dialog',{ref,className:'acid-dialog '+className,onCancel:event=>{event.preventDefault();close();},onClose:()=>{if(alive.current)onClose();},onClick:event=>{if(event.target===ref.current){const rect=ref.current.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}},'aria-label':title},
-    h('div',{className:'acid-dialog-heading'},h('h2',null,title),h('button',{type:'button','aria-label':'关闭',onClick:close},'×')),children);
+  // The dialog is rendered by the masthead, which is the window drag region (-webkit-app-region:
+  // drag). A tall dialog starts under that strip, so its heading — the close key included —
+  // could drag the window instead of clicking; a double click there maximized the window, and only
+  // then did the key work. Portalling to <body> takes the dialog and its backdrop out of the drag
+  // region.
+  return createPortal(h('dialog',{ref,className:'acid-dialog '+className,onCancel:event=>{event.preventDefault();close();},onClose:()=>{if(alive.current)onClose();},onClick:event=>{if(event.target===ref.current){const rect=ref.current.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}},'aria-label':title},
+    h('div',{className:'acid-dialog-heading'},h('h2',null,title),h('button',{type:'button','aria-label':'关闭',onClick:close},'×')),children),document.body);
 }
 
 function WorkspaceRailButtons({items,numbers,workspaceId,onPick,t,colors,onColor}){
@@ -415,7 +420,7 @@ function Masthead(props){
       // a child, because a button inside a button is invalid and swallows the outer click.
       const id=String(item.workspaceId),number=formatWorkspaceIndex(numbers[id]??i+1),name=item.title||item.name||item.path?.split(/[\\/]/).filter(Boolean).at(-1)||props.t('none');
       return h('div',{key:item.workspaceId,className:'acid-workspace-entry',style:{'--acid-ws-id':identity[id]}},
-        h('button',{type:'button',className:'acid-workspace-option','data-acid-workspace':item.workspaceId,'aria-pressed':workspace?.workspaceId===id,onClick:()=>{setPicker(false);props.pickWorkspace(item.workspaceId);}},h('span',null,number),h('strong',null,name),h('span',{'aria-hidden':true},workspace?.workspaceId===id?'↗':'+')),
+        h('button',{type:'button',className:'acid-workspace-option','data-acid-workspace':item.workspaceId,'aria-pressed':workspace?.workspaceId===id,onClick:()=>{setPicker(false);props.pickWorkspace(item.workspaceId);}},h('span',{className:'acid-workspace-number'},number),h('strong',null,name),h('span',{'aria-hidden':true},workspace?.workspaceId===id?'↗':'+')),
         h('button',{type:'button',className:'acid-workspace-swatch','data-workspace-color':id,'data-acid-ws-picked':appearance.workspaceColors?.[id]?'':'',style:{'--acid-ws-id':identity[id]},title:`${copy.current('ws.color')} · ${number} ${name}`,'aria-label':`${copy.current('ws.color')} · ${number} ${name}`,'aria-haspopup':'dialog','aria-expanded':colorTarget===id,onClick:()=>setColorTarget(current=>current===id?null:id)}));
     })):null,
     colorTarget!=null?h(NativeDialog,{title:`${copy.current('ws.color')} · ${items.filter(entry=>String(entry.workspaceId)===colorTarget).map(entry=>entry.title||entry.name||entry.path?.split(/[\\/]/).filter(Boolean).at(-1))[0]||''}`,className:'acid-workspace-dialog',onClose:()=>setColorTarget(null)},

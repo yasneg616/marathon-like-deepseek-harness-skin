@@ -350,3 +350,8 @@ html[data-industrial-motion=off] .acid-drawer-handle[data-state=alert]{animation
 .acid-cs-mark-pick[data-on]{border-color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-label-primary)}
 .acid-cs-mark-pick:focus-visible{outline:2px solid var(--dsw-focus-ring-color);outline-offset:2px}
 .acid-cs-mark-pick>.acid-cs-mark{pointer-events:none}
+/* The strips already open this skin's own flyout on hover. The host's workspace hover card still
+   fires from the native row underneath (its HoverCard portal carries the workspace hover content),
+   so it peeked out beside the flyout as a stray name tail and a NEW CHAT HERE button. Suppress only
+   those cards while the strips own the sidebar; other hover cards are untouched. */
+html[data-acid-sidebar=next] .KGxpjW_portal:has(> .KGxpjW_card .wnFoaW_hoverContent){display:none!important}
