@@ -602,7 +602,7 @@ function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSe
     const groupsPresent=node=>!!node&&[...node.querySelectorAll(moduleSelector(':scope > .GAkraW_groupSection'))].some(group=>group.querySelector(':scope [data-row-key^="workspace:"]'));
     const settle=()=>{
       if(disposed)return;
-      if(groupsPresent(nextSidebarList())){flushSync(sync);return;}
+      if(groupsPresent(nextSidebarList())){sync();return;}
       if(++attempt>6)return;
       retries.push(setTimeout(()=>{if(!disposed)settle();},60*Math.pow(1.7,attempt)));
     };

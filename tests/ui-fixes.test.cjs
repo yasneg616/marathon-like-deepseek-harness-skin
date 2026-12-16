@@ -21,7 +21,7 @@ test('dialogs leave the masthead drag region, so their close key clicks', () => 
 test('a settings section switch takes no page mask and no rail press flash', () => {
   assert.ok(motion.includes("const settingsSurfaceSelector='[data-slot=\"settings.header\"],[data-slot=\"settings.section\"],[data-slot=\"settings.general.item\"]';"));
   assert.ok(motion.includes("if(kind==='page'&&settingsStageOpen())return undefined;"));
-  assert.ok(motion.includes("if(kind==='press'&&button.closest?.('.AnXs9G_nav'))return;"));
+  assert.ok(motion.includes("if(kind==='press'&&button.closest?.(moduleSelector('.AnXs9G_nav')))return;"));
   assert.ok(motion.includes("event.button===0&&!settingsStageOpen())captureStage();"));
   assert.ok(motion.includes('if(settingsStageOpen()&&pendingStage){pendingStage=undefined;}'));
 });

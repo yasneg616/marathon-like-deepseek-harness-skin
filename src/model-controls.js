@@ -20,6 +20,7 @@ function providerHue(value) {
   for (const ch of String(value ?? '')) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
   return hash;
 }
+function providerColor(id) { return `hsl(${providerHue(id)} 65% 52%)`; }
 function modelControlSnapshot(state, defaultLabel = 'Default') {
   const current = state.current;
   const group = state.groups.find(item => item.id === current?.provider);
@@ -515,35 +516,29 @@ function IndustrialModelControls({ locked, available, directory, load, select, t
   const currentKey = [state.current?.provider, state.current?.model].join('\u0000');
   const modelRows = state.groups.flatMap(group => group.models.map(model => ({ group, model })))
     .filter(({ group, model }) => `${group.name} ${model.name} ${model.id}`.toLowerCase().includes(query.trim().toLowerCase()));
-  // Ordering: the current model stays first, then the current provider, then provider and model
-  // names, so the same model under two providers stays adjacent instead of scattered. Flat mode
-  // keeps the host order.
-  const listMode = globalThis.document?.documentElement?.dataset?.acidModelList === 'flat' ? 'flat' : 'clustered';
-  const stripeMode = globalThis.document?.documentElement?.dataset?.acidProviderStripe ?? 'auto';
-  const providerColors = (() => { try { return JSON.parse(globalThis.document?.documentElement?.dataset?.acidProviderColors || '{}') || {}; } catch { return {}; } })();
+  const { modelList, providerStripe, providerColors = {} } = appearance;
   const currentProvider = state.current?.provider;
   // Remember the provider list so the settings panel can offer a colour per provider.
   React.useEffect(() => {
     try {
       const list = state.groups.map(group => ({ id: group.id, name: group.name ?? group.id }));
-      localStorage.setItem('dsh-industrial-acid-skin:providers', JSON.stringify(list));
+      if (list.length) localStorage.setItem('dsh-industrial-acid-skin:providers', JSON.stringify(list));
     } catch {}
   }, [state.groups.map(group => group.id + ':' + (group.name ?? '')).join('|')]);
   const providerLabel = group => String(group.name ?? group.id).toLowerCase();
-  modelRows.sort((a, b) => {
+  if (modelList === 'clustered') modelRows.sort((a, b) => {
     const aPin = [a.group.id, a.model.id].join('\u0000') === currentKey;
     const bPin = [b.group.id, b.model.id].join('\u0000') === currentKey;
     if (aPin !== bPin) return aPin ? -1 : 1;
-    if (listMode === 'flat') return 0;
     const aOwn = a.group.id === currentProvider, bOwn = b.group.id === currentProvider;
     if (aOwn !== bOwn) return aOwn ? -1 : 1;
     return providerLabel(a.group).localeCompare(providerLabel(b.group)) || a.model.name.localeCompare(b.model.name);
   });
   const stripeColor = group => {
-    if (stripeMode === 'off') return undefined;
+    if (providerStripe === 'off') return undefined;
     const custom = providerColors[group.id];
     if (custom) return custom;
-    return `hsl(${providerHue(group.id)} 65% 52%)`;
+    return providerColor(group.id);
   };
   function onKey(event) {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }

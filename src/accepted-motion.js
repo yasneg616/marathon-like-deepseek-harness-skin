@@ -375,7 +375,7 @@ function createAcceptedMotionController(getMotion) {
   function feedback(button, kind='press') {
     // The settings section rail is a tab row, not a key: its press fill covered the whole rail
     // cell on every section switch and read as the page blinking.
-    if(kind==='press'&&button.closest?.('.AnXs9G_nav'))return;
+    if(kind==='press'&&button.closest?.(moduleSelector('.AnXs9G_nav')))return;
     if(button.disabled||getMotion()==='off'||disposed||!decorateButton(button))return;
     if(kind==='hover'&&!keyButton(button))return;
     buttonRuns.get(button)?.finish(false);
