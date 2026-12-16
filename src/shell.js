@@ -182,13 +182,20 @@ function Masthead(props){
   // board). The drawer's mode switch opens it on the board through an event, since the drawer lives
   // in another slot. A pick on the board is local until a link is established.
   const [paletteOpen,setPaletteOpen]=React.useState(false),[contractPick,setContractPick]=React.useState(null);
-  const openPalette=tab=>{setContractPick(null);setPaletteOpen(tab);};
+  const openPalette=tab=>{props.sound?.('open');setContractPick(null);setPaletteOpen(tab);};
+  const changeTab=tab=>{if(tab!==paletteOpen)props.sound?.('blip');setPaletteOpen(tab);};
+  const selectContract=key=>{if(key!==(contractPick??faction))props.sound?.('pick');setContractPick(key);};
   React.useEffect(()=>{if(typeof window.addEventListener!=='function')return;const open=()=>openPalette('contract');window.addEventListener('acid-contract-open',open);return()=>window.removeEventListener('acid-contract-open',open);},[]);
   // The hidden seventh contract: clearance is typed on the board (or pressed out of the redacted line).
   const [clearance,setClearance]=React.useState(hasClearance);
   React.useEffect(()=>paletteOpen==='contract'&&!clearance?listenForClearance(()=>setClearance(true)):undefined,[paletteOpen,clearance]);
-  const releaseContract=()=>{setContractPick(null);props.updateAppearance?.({faction:null});};
-  const establishLink=key=>{setPaletteOpen(false);setContractPick(null);props.sound?.('link');playFactionLink(key,{getMotion:props.getMotion,lang:props.t('contract')==='Contract'?'en':'zh',onSwap:()=>props.updateAppearance?.({faction:key})});};
+  const releaseContract=()=>{props.sound?.('release');setContractPick(null);props.updateAppearance?.({faction:null});};
+  const establishLink=key=>{
+    setPaletteOpen(false);setContractPick(null);
+    if(props.getMotion?.()!=='off')props.sound?.('link');
+    playFactionLink(key,{getMotion:props.getMotion,lang:props.t('contract')==='Contract'?'en':'zh',
+      onSwap:()=>{props.sound?.('seal');props.updateAppearance?.({faction:key});}});
+  };
   const [,setOrderRevision]=React.useState(0);
   // The current workspace decides the skin's colour. Hovering another strip or line only lights
   // that strip or line in its own colour; the skin and the masthead stay on the current workspace.
@@ -358,8 +365,8 @@ function Masthead(props){
     h('div',{className:'acid-wordmark'},h('button',{type:'button',className:'acid-brand-home','aria-label':'DeepSeek Harness',onClick:props.goHome,onContextMenu:native?.menu?event=>{event.preventDefault();native.menu('application',event.clientX,event.clientY).catch(()=>{});}:undefined},faction?h(FactionLogo,{id:faction,className:'acid-brand-symbol acid-brand-faction'}):h(SkinSymbol,{className:'acid-brand-symbol'}),h('span',{className:'acid-wordmark-svg',dangerouslySetInnerHTML:{__html:MASTHEAD}}))),
     h('div',{className:'acid-menus'},
       h('button',{type:'button','aria-haspopup':'dialog','data-acid-contract':faction||undefined,title:faction?`${props.t('contract')} · ${FACTIONS[faction].name}`:props.t('cs.title'),onClick:()=>openPalette(faction?'contract':'custom')},h('span',{className:'acid-hud-serial','aria-hidden':true},'01'),faction?h('span',{className:'acid-hud-icon'},h(FactionLogo,{id:faction})):h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.palette}}),h('span',{className:'acid-hud-key'},props.t(faction?'contract.pick':'cs.key'))),
-      h('button',{type:'button',title:props.t('sidebarStyle'),'aria-pressed':classic,onClick:()=>props.setSidebarStyle(classic?'next':'classic')},h('span',{className:'acid-hud-serial','aria-hidden':true},'02'),h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.workspace}}),h('span',{className:'acid-hud-key'},props.t('workspace')))),
-    h('button',{ref:context,type:'button',className:'acid-context workspace-display','data-acid-identity':accent||undefined,style:accent?{'--acid-ws-context':accent,'--acid-ws-context-fore':foreground(accent)}:undefined,onClick:()=>setPicker(true),disabled:items.length===0,'aria-label':props.t('workspace')},
+      h('button',{type:'button',title:props.t('sidebarStyle'),'aria-pressed':classic,onClick:()=>{props.sound?.('tick');props.setSidebarStyle(classic?'next':'classic');}},h('span',{className:'acid-hud-serial','aria-hidden':true},'02'),h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.workspace}}),h('span',{className:'acid-hud-key'},props.t('workspace')))),
+    h('button',{ref:context,type:'button',className:'acid-context workspace-display','data-acid-identity':accent||undefined,style:accent?{'--acid-ws-context':accent,'--acid-ws-context-fore':foreground(accent)}:undefined,onClick:()=>{props.sound?.('open');setPicker(true);},disabled:items.length===0,'aria-label':props.t('workspace')},
       h('span',{className:'workspace-counter'},h('strong',{className:'acid-context-number workspace-index',id:'workspace-index'},'—')),
       h('span',{className:'workspace-detail'},h('span',{className:'acid-meta'},'ACTIVE WORKSPACE'),h('span',{className:'workspace-name-slot'},h('span',{className:'acid-context-title',id:'workspace-name',title:workspace?.title},props.t('none'))),shownItem?.path?h('span',{className:'acid-context-path',title:shownItem.path},shownItem.path):null),
       shownId&&marks[shownId]?h('span',{className:'acid-context-mark','aria-hidden':true},h(WorkspaceMark,{mark:marks[shownId],state:activity[shownId]}),h('span',{dangerouslySetInnerHTML:{__html:HUD_REGISTRATION}})):null,
@@ -394,15 +401,15 @@ function Masthead(props){
       if(id===workspace?.workspaceId){props.goHome();return;}
       props.motion()?.captureStage();props.pickWorkspace(id);
     }}):null,
-    paletteOpen?h(NativeDialog,{title:props.t(paletteOpen==='contract'?'contract.pick':'cs.title'),className:`acid-cs-dialog${paletteOpen==='contract'?' acid-cs-contract':''}`,onClose:()=>setPaletteOpen(false)},
+    paletteOpen?h(NativeDialog,{title:props.t(paletteOpen==='contract'?'contract.pick':'cs.title'),className:`acid-cs-dialog${paletteOpen==='contract'?' acid-cs-contract':''}`,onClose:()=>{props.sound?.('back');setPaletteOpen(false);}},
       h('div',{className:'acid-cs-tabs',role:'tablist','aria-label':props.t('cs.title')},
-        h('button',{type:'button',role:'tab','aria-selected':paletteOpen==='custom','data-on':!faction?'':undefined,onClick:()=>setPaletteOpen('custom')},h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.palette}}),h('b',null,props.t('cs.custom')),h('small',null,props.t('cs.title'))),
-        h('button',{type:'button',role:'tab','aria-selected':paletteOpen==='contract','data-on':faction?'':undefined,onClick:()=>setPaletteOpen('contract')},faction?h('span',{className:'acid-hud-icon'},h(FactionLogo,{id:faction})):h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.workspace}}),h('b',null,props.t('contract')),h('small',null,faction?FACTIONS[faction].name:props.t('contract.pick')))),
-      paletteOpen==='contract'?h(ContractPanel,{t:props.t,current:faction,selected:contractPick??faction,onSelect:setContractPick,onLink:establishLink,revealed:clearance,onReveal:()=>setClearance(true),onRelease:()=>{releaseContract();setPaletteOpen('custom');}})
+        h('button',{type:'button',role:'tab','aria-selected':paletteOpen==='custom','data-on':!faction?'':undefined,onClick:()=>changeTab('custom')},h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.palette}}),h('b',null,props.t('cs.custom')),h('small',null,props.t('cs.title'))),
+        h('button',{type:'button',role:'tab','aria-selected':paletteOpen==='contract','data-on':faction?'':undefined,onClick:()=>changeTab('contract')},faction?h('span',{className:'acid-hud-icon'},h(FactionLogo,{id:faction})):h('span',{className:'acid-hud-icon',dangerouslySetInnerHTML:{__html:HUD_ICONS.workspace}}),h('b',null,props.t('contract')),h('small',null,faction?FACTIONS[faction].name:props.t('contract.pick')))),
+      paletteOpen==='contract'?h(ContractPanel,{t:props.t,current:faction,selected:contractPick??faction,onSelect:selectContract,onLink:establishLink,revealed:clearance,onReveal:()=>setClearance(true),onRelease:()=>{releaseContract();setPaletteOpen('custom');}})
         :h(React.Fragment,null,
           faction?h('div',{className:'acid-cs-paused',role:'status'},h(FactionLogo,{id:faction}),h('span',null,props.t('contract.paused')),h('button',{type:'button',onClick:releaseContract},props.t('contract.release'))):null,
           props.updateAppearance?h(ColorSystem,{t:props.t,appearance,updateAppearance:props.updateAppearance,items:ordered,numbers,identity,marks,activity,setWorkspaceColor:props.setWorkspaceColor,setWorkspaceMark:props.setWorkspaceMark}):h(props.paletteSettings,{t:props.t,prefix:'acid-masthead-palette'}))):null,
-    picker?h(NativeDialog,{title:props.t('workspace'),className:'acid-workspace-dialog',onClose:()=>setPicker(false)},...ordered.map((item,i)=>{
+    picker?h(NativeDialog,{title:props.t('workspace'),className:'acid-workspace-dialog',onClose:()=>{props.sound?.('back');setPicker(false);}},...ordered.map((item,i)=>{
       // Every row keeps its native pick target and gains the one thing the classic layout never
       // had: a swatch that opens the colour field for that workspace. The swatch is a sibling, not
       // a child, because a button inside a button is invalid and swallows the outer click.

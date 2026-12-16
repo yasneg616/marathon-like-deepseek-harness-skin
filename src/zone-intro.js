@@ -1,8 +1,9 @@
-// Opening the app the way a runner enters a zone: the zone card on black, the zone's map pushing in under
+// Opening the app the way a runner enters a zone: the DSH mark, the zone card, the map pushing in under
 // nested frames and markers, the zone's colour filling the screen, then the screen breaking into dot-matrix
 // blocks with the app showing through. Eleven seconds, skippable. Every frame is drawn from t alone (like
 // linkFrame), so the showcase can record it frame by frame. Shapes, words and numbers are the skin's own.
-const ZONE={title:.35,map:1.15,push:2.0,marks:2.55,jump:5.2,solid:5.55,hide:7.5,breakAt:8.1,dissolve:8.83,orange:9.03,reveal:9.07,clear:10.85,end:11};
+const ZONE={logo:.12,signature:.78,title:2.65,map:3.08,push:3.54,marks:3.72,jump:5.2,solid:5.55,hide:7.5,breakAt:8.1,dissolve:8.83,orange:9.03,reveal:9.07,clear:10.85,end:11};
+const ZONE_BEATS=[0,.6,.9];
 // Measured from 60 fps footage of the current game: the snake covers the screen in about 0.63 s, a chunk every
 // four frames, each one white-blue until the next lands; the orange runs its path in half a second with the app
 // a couple of chunks behind; the leftover crosses go almost together a second and a bit later.
@@ -239,6 +240,65 @@ function zoneMarks(g,S,W,H,t,z,map){
   if(t>=ZONE.marks+.3&&!cut){const [x,y]=at(-.215,-.255),size=54*u;zoneText(g,S.clock[0],x,y,{font:ZONE_CLOCK,size,color:time,align:'center',weight:'600'});zoneText(g,S.clock[1],x,y+size*.86,{font:ZONE_CLOCK,size,color:time,align:'center',weight:'600'});}
 }
 
+// The skin's own mark precedes the workspace, even when a contract replaces its emblem.
+function zoneLogo(g,W,H,t,S){
+  const age=t-ZONE.logo,tail=Math.floor((t-(ZONE.title-.66))*30);
+  if(age<0||tail>=17)return;
+  if(!S.cache.logo){
+    const symbol=[...SYMBOL.matchAll(/ d="([^"]+)"/g)].map(m=>m[1]);
+    const letters=[...MASTHEAD.matchAll(/data-letter="." d="([^"]+)"/g)].map(m=>m[1]);
+    S.cache.logo={whale:new Path2D(symbol.join(' ')),outline:new Path2D(symbol[0]),
+      type:new Path2D(letters.join(' ')),letters:letters.map(d=>new Path2D(d))};
+  }
+  const logo=S.cache.logo,scale=Math.min(W*.41/1030,H*.23/162);
+  // One 30 Hz exposure per mask, from left to right in the wordmark. A few glyphs light up again.
+  const mask=[0xdb,0x76,0xdb,0x5b,0x24,0xdb,0x5b,0x24,0xdb,0x1b,0x5b,0x1b,0x12,4,0,0,0][tail];
+  g.save();g.translate(W/2,H/2);g.scale(scale,scale);g.translate(-515,-76);
+  g.globalAlpha=.94-.54*zoneProg(t,1.43,ZONE.title-.66)-.36*zoneProg(t,ZONE.title-.66,ZONE.title-.08);
+  const stamp=(color='#E0FA03')=>{
+    g.fillStyle=color;
+    g.save();g.scale(1.65,1.65);
+    if(tail<0)g.fill(logo.whale,'evenodd');
+    else{
+      if(tail===15)g.globalAlpha*=.15;
+      g.strokeStyle=color;g.lineWidth=3;g.stroke(logo.outline);g.fillRect(74,5,18,11);
+    }
+    g.restore();
+    if(mask===0)return;
+    g.save();g.translate(202,4);
+    if(tail<0)g.fill(logo.type,'evenodd');
+    else logo.letters.forEach((letter,i)=>{if(mask&(128>>i))g.fill(letter,'evenodd');});
+    g.fillStyle='#000';g.fillRect(0,37,828,5);g.fillRect(0,75,828,3);
+    for(let i=0;i<7;i++)if(tail<0||(tail<9&&(mask&(128>>i))))zoneText(g,'HARNESS'[i],14+i*133,141,{font:ZONE_MONO,size:38,weight:700,color});
+    g.restore();
+  };
+  if(age<.30){
+    // A wrapped scan, a tear, then a final duplicate of the lower edge.
+    const strip=(y,h,dy)=>{
+      g.save();g.translate(0,dy);g.beginPath();g.rect(0,y,1030,h);g.clip();stamp();g.restore();
+    };
+    if(age<.05){strip(56,36,-12);strip(0,32,80);}
+    else if(age<.13){strip(65,92,-87);strip(0,65,83);}
+    else if(age<.23){strip(0,66,-16);strip(74,86,16);}
+    else{stamp();strip(60,32,104);}
+    g.globalAlpha=.48;
+    for(const x of [8,1018])for(const y of [-52,238]){
+      g.fillStyle='#D4FA03';g.fillRect(x-12,y,24,2);g.fillRect(x,y-10,2,22);
+    }
+    for(let i=0;i<44;i++){
+      g.fillStyle=i%8?'#D4FA03':'#315AFF';
+      g.fillRect(360+i*8,i%8?204:-23,1+zoneHash(i)*5,i%8?12:3);
+    }
+    zoneText(g,'DSH / 03     0'+Math.floor(age*60),890,-24,{font:ZONE_MONO,size:18,color:'#D4FA03'});
+  }else{
+    stamp();
+    [[0,0,165,160],[202,0,828,96],[202,98,828,58]].forEach(([x,y,w,h],i)=>{
+      const dt=t-(ZONE.signature+ZONE_BEATS[i]);if(dt<0||dt>=.16)return;
+      g.save();g.globalAlpha=.37*(1-dt/.16);g.beginPath();g.rect(x,y,w,h);g.clip();stamp('#FCFFBC');g.restore();
+    });
+  }
+  g.restore();
+}
 function zoneIntroPaint(g,W,H,t,S){
   const dpr=S.dpr||1;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
   if(t>=ZONE.end)return;
@@ -246,6 +306,7 @@ function zoneIntroPaint(g,W,H,t,S){
   if(t<ZONE.breakAt){
     if(t<ZONE.solid){
       g.fillStyle='#000000';g.fillRect(0,0,W,H);
+      if(t<ZONE.title){zoneLogo(g,W,H,t,S);return;}
       if(t>=ZONE.map){
         const map=zoneMap(S,W,H),src=zoneMapCanvas(S,map),px=src.width/map.cols;
         const z=zoneZoom(t);
@@ -305,7 +366,7 @@ function zoneGlow(g,S,strength){
 }
 function zoneIntroFrame(g,W,H,t,S){
   zoneIntroPaint(g,W,H,t,S);
-  if(t>=ZONE.title&&t<ZONE.end)zoneGlow(g,S,.85);
+  if(t>=ZONE.logo&&t<ZONE.end)zoneGlow(g,S,t<ZONE.title ? .58 : .85);
 }
 // What the intro shows behind the caption buttons in the top-right corner; null once the app is back there.
 function zoneCaptionColor(t,S,W,H){
@@ -336,38 +397,54 @@ function playZoneIntro({getMotion=()=> 'full',read=zoneRead,sound=null}={}){
     if(!style){style=document.createElement('style');style.dataset.acidZoneCaption='';document.head.append(style);}
     style.textContent=`${ZONE_CAPTION}{--dsw-specific-sidebar-fill:${color}!important;--dsw-alias-label-primary:${color}!important}`;
   };
-  let base=motion==='quiet'?ZONE.hide-.55:0,speed=motion==='quiet'?1.5:1,start=performance.now();
-  const now=()=>base+(performance.now()-start)/1000*speed,rebase=(t,s)=>{base=t;speed=s;start=performance.now();};
-  // The sound runs on the same clock: each cue is scheduled a frame ahead at its exact moment. A skip fades
-  // whatever is still ringing and drops the cues it jumped over.
-  let bus=sound?.bus?.()??null,cues=null,cuesFor=null,heard=base-.001;
-  const listen=t=>{
-    if(!sound)return;
-    if(cuesFor!==S){cues=zoneSoundCues(S,innerWidth,innerHeight);cuesFor=S;}
-    for(const [at,name,variation,options] of cues)if(at>heard&&at<=t+.05)sound.play(name,{at:(at-t)/speed,variation,bus,options,throttle:0});
-    heard=Math.max(heard,t+.05);
+  let base=motion==='quiet'?ZONE.hide-.55:0,speed=motion==='quiet'?1.5:1,start=null;
+  const now=()=>start===null?base:base+(performance.now()-start)/1000*speed;
+  // Schedule against the audio clock so map loading and dropped frames cannot interrupt the score.
+  let bus;
+  const score=()=>{
+    bus?.fade();bus=sound?.bus?.();
+    start=performance.now();
+    if(!bus)return;
+    for(const [at,name,variation,options] of zoneSoundCues(base,speed))
+      sound.play(name,{at:(at-base)/speed,variation,bus,options,throttle:0});
   };
-  const fit=()=>{dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(innerWidth*dpr);c.height=Math.round(innerHeight*dpr);S.dpr=dpr;S.cache.patterns={};cuesFor=null;};
-  const skip=()=>{const t=now();if(t<ZONE.hide){rebase(ZONE.hide,1.6);bus?.fade();bus=sound?.bus?.()??null;heard=ZONE.hide;sound?.play('tick',{bus});}else if(speed<2)rebase(t,2.4);};
+  const fit=()=>{dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(innerWidth*dpr);c.height=Math.round(innerHeight*dpr);S.dpr=dpr;S.cache.patterns={};};
+  const skip=()=>{
+    const t=now();
+    if(t<ZONE.hide){base=ZONE.hide;speed=1.6;}
+    else if(speed<2&&t<ZONE.end){base=t;speed=2.4;}
+    else return;
+    score();
+  };
   const dispose=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(raf);clearTimeout(guard);removeEventListener('resize',fit);removeEventListener('keydown',skip,true);c.remove();setCaption(null);};
   // Keep the wall clock for cues and skips. The full-screen canvas only needs 60 draws/s.
   let lastDraw=-Infinity;
   const frame=stamp=>{
     if(stamp-lastDraw<1000/60-.5){raf=requestAnimationFrame(frame);return;}
     lastDraw=stamp;
+    if(start===null)score();
     const t=now();
     // The masthead may fill in a moment after the app starts: follow it until the map is drawn.
-    if(!locked){if(t>=ZONE.map)locked=true;else{const info=read(),next=zoneIntroSet({...info,dpr});if(next.seed!==S.seed||next.faction!==S.faction)S=next;}}
+    if(!locked&&t>=ZONE.title){if(t>=ZONE.map)locked=true;else{const info=read(),next=zoneIntroSet({...info,dpr});if(next.seed!==S.seed||next.faction!==S.faction)S=next;}}
     // The app has settled by the time the card fades: take the conversation's place once more for the two tones.
     if(!placed&&t>=ZONE.hide-.3){placed=true;const talk=zoneTalkRects(read().talk);if(talk.join(';')!==S.talk.join(';'))S.talk=talk;}
     c.style.pointerEvents=t<ZONE.reveal?'auto':'none';
     setCaption(zoneCaptionColor(t,S,innerWidth,innerHeight));
-    listen(t);
     zoneIntroFrame(g,innerWidth,innerHeight,t,S);
     if(t>=ZONE.end)dispose();else raf=requestAnimationFrame(frame);
   };
   fit();addEventListener('resize',fit);addEventListener('keydown',skip,true);c.addEventListener('pointerdown',skip);
   const guard=setTimeout(dispose,(ZONE.end+4)*1000);
-  raf=requestAnimationFrame(frame);
-  return dispose;
+  // A cold desktop can stall for longer than the tear. Wait for a short run of smooth frames.
+  setCaption(zoneCaptionColor(base,S,innerWidth,innerHeight));
+  zoneIntroFrame(g,innerWidth,innerHeight,base,S);
+  const deadline=performance.now()+1600;
+  let previous=-Infinity,steady=0;
+  const ready=stamp=>{
+    steady=stamp-previous<40?steady+1:0;previous=stamp;
+    if(start!==null||motion==='quiet'||steady>=4||stamp>=deadline)frame(stamp);
+    else raf=requestAnimationFrame(ready);
+  };
+  raf=requestAnimationFrame(ready);
+  return ()=>{bus?.fade();dispose();};
 }

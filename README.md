@@ -4,9 +4,17 @@
 
 从 Marathon 的大色块、硬边界和工业排版开始：字标切开，按钮收方，工作区放上三位数字。3.0 让每个工作区都有自己的颜色和符号，整套界面跟着当前工作区走；3.1 照着 Marathon 游戏内菜单把界面收成石墨灰，颜色只当信号；3.2 加上跟着真实事件亮起的点阵动态和 LED 编号翻牌；3.3 把思考强度做成 AI 的失控程度，并把白天模式重写成印刷海报式的 PAPER；3.4 加入「合约」：选一家 Marathon 公司签约，整套皮肤归这家公司。
 
-`v3.5.1` · `Windows / macOS` · `Harness 0.2.0-rc.2 / 0.2.1（含 RC） / 0.2.2-rc.1 / rc.2 / rc.3 / rc.5 / 0.3.0-rc.1 / rc.2 / 0.3.0`
+`v3.6.0` · `Windows / macOS` · `Harness 0.2.0-rc.2 / 0.2.1（含 RC） / 0.2.2-rc.1 / rc.2 / rc.3 / rc.5 / 0.3.0-rc.1 / rc.2 / 0.3.0`
 
-[下载 3.5.1](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.5.1) · [安装与回退](docs/INSTALL.md) · [本次更新](docs/RELEASE-v3.5.1.md)
+[下载 3.6.0](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.6.0) · [安装与回退](docs/INSTALL.md) · [本次更新](docs/RELEASE-v3.6.0.md)
+
+## 3.6 · 入图与声音
+
+[观看 52 秒演示 PV（1080p，60 fps）](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/DSH-Marathon-v3.6.0-1080p60.mp4)
+
+启动时，DSH 字标在三声提示音中亮起，接着地图展开，露出当前工作区。点击或按键可以跳过。切换工作区、建立合约和等待回复都有各自的声音。任务完成或手动停止时，会再次响起开场的三声提示音。
+
+在「设置 → 通用设置 → 皮肤外观 → 音效」中选择开启、轻声或关闭。音效随插件安装，可以离线播放。
 
 ![3.1 的石墨灰顶栏、工作区色条与准星格线，独立展示页](docs/media/v31-overview.png)
 
@@ -168,11 +176,11 @@ HUD 的 TOKENS 旁边是一个 24 × 5 的点阵表，按每秒到达的字符�
 
 ## 安装
 
-1. 下载 [v3.5.1 正式版](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.5.1) 中的 `dsh-industrial-acid-skin-3.5.1.tgz`。无需 Node.js。
+1. 下载 [v3.6.0 正式版](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.6.0) 中的 `dsh-industrial-acid-skin-3.6.0.tgz`。无需 Node.js。
 2. Harness「插件 → 添加插件」，粘贴完整下载链接，或输入已下载文件的本机绝对路径：
 
    ```text
-   https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.5.1/dsh-industrial-acid-skin-3.5.1.tgz
+   https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz
    ```
 
 3. 启用插件，按提示重启。从 3.4、3.3、3.2、3.1、3.0 或 2.x 升级时，工作区编号、颜色和用量界限都会保留。
