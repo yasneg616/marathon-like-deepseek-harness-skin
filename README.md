@@ -1,5 +1,7 @@
 # marathon-like deepseek harness skin
 
+演示 PV · 52 秒 · [下载 1080p60 原片](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/DSH-Marathon-v3.6.0-1080p60.mp4)
+
 给 DeepSeek Harness 做的一套酸性工业皮肤。
 
 从 Marathon 的大色块、硬边界和工业排版开始：字标切开，按钮收方，工作区放上三位数字。3.0 让每个工作区都有自己的颜色和符号，整套界面跟着当前工作区走；3.1 照着 Marathon 游戏内菜单把界面收成石墨灰，颜色只当信号；3.2 加上跟着真实事件亮起的点阵动态和 LED 编号翻牌；3.3 把思考强度做成 AI 的失控程度，并把白天模式重写成印刷海报式的 PAPER；3.4 加入「合约」：选一家 Marathon 公司签约，整套皮肤归这家公司。
@@ -9,8 +11,6 @@
 [下载 3.6.0](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.6.0) · [安装与回退](docs/INSTALL.md) · [本次更新](docs/RELEASE-v3.6.0.md)
 
 ## 3.6 · 入图与声音
-
-[观看 52 秒演示 PV（1080p，60 fps）](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/DSH-Marathon-v3.6.0-1080p60.mp4)
 
 启动时，DSH 字标在三声提示音中亮起，接着地图展开，露出当前工作区。点击或按键可以跳过。切换工作区、建立合约和等待回复都有各自的声音。任务完成或手动停止时，会再次响起开场的三声提示音。
 
