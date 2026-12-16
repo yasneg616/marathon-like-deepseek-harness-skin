@@ -1,380 +1,111 @@
-# marathon-like deepseek harness skin
+<div align="center">
+
+# Marathon Skin for DeepSeek Harness
+
+**Acid industrial interfaces for DeepSeek Harness**
+
+**English** · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+[![GitHub release](https://img.shields.io/github/v/release/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=A4C639)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/latest) [![Stars](https://img.shields.io/github/stars/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=252B31)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/stargazers) [![MIT](https://img.shields.io/badge/license-MIT-A4C639?style=flat-square)](LICENSE)
+
+[**Download v3.6.0**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz) · [Releases](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [Issues](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
+
+</div>
+
+Transform Harness into a graphic, industrial interface inspired by Marathon. Graphite panels, acid accents, workspace identities and event-driven motion give your day-to-day AI workflows a distinctive visual system without replacing the host’s core controls.
+
+![Graphite interface and workspace signal colors (showcase)](docs/media/v31-overview.png)
 
 https://github.com/user-attachments/assets/1bab4359-8ca1-41e9-b98d-17443885f0de
 
-演示 PV · 52 秒 · [下载 1080p60 原片](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/DSH-Marathon-v3.6.0-1080p60.mp4)
+[52-second launch film (1080p60)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/DSH-Marathon-v3.6.0-1080p60.mp4)
 
-给 DeepSeek Harness 做的一套酸性工业皮肤。
+> The video uses demo workspaces; music and some transitions are editorial effects. Screenshots and GIFs below include labeled showcase fixtures with sample data.
 
-从 Marathon 的大色块、硬边界和工业排版开始：字标切开，按钮收方，工作区放上三位数字。3.0 让每个工作区都有自己的颜色和符号，整套界面跟着当前工作区走；3.1 照着 Marathon 游戏内菜单把界面收成石墨灰，颜色只当信号；3.2 加上跟着真实事件亮起的点阵动态和 LED 编号翻牌；3.3 把思考强度做成 AI 的失控程度，并把白天模式重写成印刷海报式的 PAPER；3.4 加入「合约」：选一家 Marathon 公司签约，整套皮肤归这家公司。
+## Highlights
 
-`v3.6.0` · `Windows / macOS` · `Harness 0.2.0-rc.2 / 0.2.1（含 RC） / 0.2.2-rc.1 / rc.2 / rc.3 / rc.5 / 0.3.0-rc.1 / rc.2 / 0.3.0`
+### Contract identities
 
-[下载 3.6.0](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.6.0) · [安装与回退](docs/INSTALL.md) · [本次更新](docs/RELEASE-v3.6.0.md)
+Choose one of six corporate contracts: CyberAcme, Traxus, NuCaloric, MIDA, Arachne or Sekiguchi Genetics. Each changes the palette, typography accents, ambient motion and signing sequence.
 
-## 3.6 · 入图与声音
+![Contract identities](docs/media/v34-companies.jpg)
 
-启动时，DSH 字标在三声提示音中亮起，接着地图展开，露出当前工作区。点击或按键可以跳过。切换工作区、建立合约和等待回复都有各自的声音。任务完成或手动停止时，会再次响起开场的三声提示音。
+### Workspace HUD
 
-在「设置 → 通用设置 → 皮肤外观 → 音效」中选择开启、轻声或关闭。音效随插件安装，可以离线播放。
+Individual colors, numbered workspaces, status glyphs, OPS activity and a collapsible rail make active and waiting sessions easy to identify.
 
-![3.1 的石墨灰顶栏、工作区色条与准星格线，独立展示页](docs/media/v31-overview.png)
+![Workspace HUD](docs/media/v32-workspace-switch.gif)
 
-## 3.4：合约
+### CORE & PAPER
 
-「合约」是和「自订」二选一的第二种外观。在 `01 配色盘` 的「合约」页选一家公司签约，配色、明暗、背景、工作区色条和动效都交给这家公司；解约回到原来的自订设定。
+Four reasoning states from DORMANT to RAMPANT, plus a paper-and-ink light mode and configurable palettes.
 
-![六家公司：CyberAcme、Traxus、NuCaloric、MIDA、Arachne、Sekiguchi Genetics](docs/media/v34-companies.jpg)
+![CORE & PAPER](docs/media/v33-core-max.png)
 
-### 六家公司
+![PAPER](docs/media/v33-paper-day.png)
 
-CyberAcme、Traxus、MIDA、Arachne 用暗色，NuCaloric、Sekiguchi Genetics 用亮色。每家有自己的色盘和 10 色色阶、左上角符号、首页标志和标语，以及一层照公司短片画的会动的背景：空白首页是整幅海报，对话中只在两侧动。一条合约线从顶栏接到当前工作区再接到输入框，每家材质不同，发送消息时沿线飞回工作区。发送波纹、切换遮罩、顶栏编号、OPS 状态字和速率表也都换成公司的版本。
+### Motion & sound
 
-![选择合约：选中的卡用公司材质填满](docs/media/v34-contract-board.png)
+LED digit transitions, event-driven dot fields, optional motion levels and reduced-motion support. v3.6 adds a skippable opening sequence and offline sound cues (on, quiet or off).
 
-### 签约短片
+### Token activity
 
-签约时播放一支约 5.5 秒的平面短片：满版纯色、硬边、0.25 秒一张的硬切资料卡，故障只在切点上出现，最后一格换上新皮肤。按 Esc 或点一下跳到封面；动效「克制」从联络人的台词开始，「停止」直接换。
+An 18-week activity grid, adjustable thresholds and daily reported input/output token totals across workspaces, including agents.
 
-![CyberAcme 的签约短片](docs/media/v34-link-cyac.gif)
+![Token activity](docs/media/18-token-activity.gif)
 
-标志保留原作造型，标语、台词和短片里的文字全部原创。3.4 也修好了 DSH 0.2.2-rc.5 上工作区色条往上滚不动的问题，并收入 FR0Z3 的 #32。完整内容见 [更新说明](docs/RELEASE-v3.4.0.md)。
+## Quick start
 
-## 3.3：失控核心
+1. Download the `.tgz` package or copy its direct URL below. No Node.js installation is needed for the release package.
+2. In Harness, open **Plugins → Add Plugin**, paste the URL (or the downloaded file’s absolute path), install and enable it. Restart if prompted.
+3. Open **Settings → General → Skin appearance** to configure color, motion and sound. Existing settings are retained when upgrading from supported earlier releases.
 
-思考强度越高，AI 越接近失控：Off 是 DORMANT，Low 是 STABLE，High 是 METASTABLE，Max 是 RAMPANT。
+```text
+https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz
+```
 
-### CORE 面板与持续故障
+Disable the plugin in Harness to return to the default appearance. See the installation guide for removal, source installation and the optional desktop adapter.
 
-思考强度按钮单独打开 CORE 面板，里面有点阵 LED 编号、状态字、TEMP 条、10 个海报式模块和每档一格的分段键，松手会吸附到最近一格。只用工作区的强调色和黑白灰。Low 以上面板一直在坏：撕裂、错行、反相、乱码、换位、压碎带、跳动，档位越高越密。第一次进入 Max 时全窗口闪烁，黑带撕过，RAMPANT 印章出现。
+## Compatibility
 
-![Max 档位的 CORE 面板，背景的「+」翻成 ×](docs/media/v33-core-max.png)
+Declared support: Windows / macOS; the standard Windows caption does not need the optional adapter. Some macOS window operations may require accessibility permissions; further Mac testing is welcome.
 
-### 背景十字联动
+```text
+>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0
+```
 
-面板打开时，对话区的「+」跟着亮起：面板附近变成强调色，换挡时涟漪往外扩，Max 时从面板开始翻成 ×，每次故障时格线被扯开并冒出密文。
+## Documentation & development
 
-### 白天模式 PAPER
+- [Detailed installation and rollback](docs/INSTALL.md)
+- [Release notes v3.6.0](docs/RELEASE-v3.6.0.md)
+- [Full project history — Previous full README (Chinese)](README.history.zh.md)
+- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/SHA256SUMS.txt)
 
-白天整套重写成印刷海报：白天配色的底色当纸、文字色当墨，工作区颜色是唯一的专色。反白变成黑块纸色字，顶栏是纸色底、黑字大编号，窗口按钮是一整条黑色色条；输入框和菜单是白卡、黑框，加硬阴影。
+Requires Node.js 22+ for development; not needed for release installation.
 
-![白天模式 PAPER](docs/media/v33-paper-day.png)
-
-3.3 也重做了 Marathon 彩蛋、降低了点阵和翻牌的每帧开销，并修复了 #14、#17、#27（感谢 FR0Z3 的 #26 与 #30）。完整内容见 [更新说明](docs/RELEASE-v3.3.0.md)。
-
-## 3.2：点阵动态
-
-3.1 的画面稳了，但有点静。3.2 加一层点阵动态，只在真实事件发生时出现：发送、输出、完成、切换工作区。
-
-### LED 编号翻牌与遮罩
-
-切换工作区时，大号码碎成点阵、扫描线带着新颜色刷过、新数字逐行点亮，最后合成为真实字形，不会再跳一下。名称和路径从随机字符解码成新内容，ACTIVE WORKSPACE 标签反转盖章，工作区符号的零件逐个拼上。四色遮罩的每一列也有内容：填满整列的 LED 编号、用 Acid Cipher 解码的名称、放大条码，以及贴合最右一列、带准星框和 LOCK 标签的符号。
-
-![工作区 003 → 004：遮罩、LED 翻牌、名称解码与符号拼装，实际速度](docs/media/v32-workspace-switch.gif)
-
-### 对话区点阵
-
-「+」格线下面多一层很淡的点阵：按 Enter 发送时从输入框扩散一圈波纹，回复文字到达时在写字的位置留下拖尾，会话跑完时一条扫描带扫过。
-
-![发送、输出、完成三个时刻的对话区点阵](docs/media/v32-dot-field.png)
-
-### 输出速率表
-
-HUD 的 TOKENS 旁边是一个 24 × 5 的点阵表，按每秒到达的字符数亮起（对数刻度，约每秒 600 字满格），没有输出时熄灭。
-
-![HUD 的输出速率表](docs/media/v32-rate.png)
-
-动效「完整」全部开启；「克制」只保留速率表和编号翻牌；「停止」全部关闭，也跟随系统的“减少动态效果”。3.2 的展示图录自独立展示页（**1×**，正式插件的样式与动效，虚构的工作区与会话）。
-
-## 3.1：Marathon 化
-
-照着 Marathon 游戏内菜单的做法整理整套界面。游戏的菜单本身是平的，颜色很克制，实物感来自框里的 3D 物件；所以 3.1 不做假立体，而是收颜色、补填料、统一标签和菜单的写法。
-
-### 颜色只当信号
-
-顶栏改为石墨灰，当前工作区的颜色只留在编号区的淡色底、左侧色带、符号和「✓ ACTIVE WORKSPACE」标签上；大号码移到垂直中心。侧栏只有当前工作区是整片饱和色，其他有状态的工作区是石墨卡片加顶部色带。色条编号是白底黑字的价格标签，当前那个反转。
-
-![顶栏：石墨灰底，工作区颜色只剩色带、符号与标签](docs/media/v31-masthead.png)
-
-### 空白处有填料，选中就反转
-
-对话区铺一层很淡的「+」准星格线，侧栏底部铺斜线网纹。发送键是白底黑字的反转块，运行状态、模型和推理档位都改成小标签。
-
-### 二级菜单
-
-所有二级界面照游戏的物品浮窗：顶部色带＋大字标题＋小标签，中段深色说明，列表「方形状态点 · 名称 · 右侧数值」悬停反转，底部较暗的一条放次要操作。
-
-![工作区悬浮卡：工作区色标头、反转编号、NEW CHAT HERE 标签与方形状态点](docs/media/v31-flyout.png)
-
-![01 配色系统：A / B / C 分区、色票组卡片、物品清单式的工作区列表与对比度数据格](docs/media/v31-color-system.png)
-
-### Windows 原生窗口按钮与直角窗口
-
-没装标题栏适配器时，Harness 自己的最小化 / 最大化 / 关闭不再叠在「配色 / 工作区」上：顶栏右上角让出位置，三个按钮使用当前工作区的颜色并跟着切换。窗口改为直角，停用插件时恢复系统圆角。两者都由皮肤完成，不修改 `app.asar`，Harness 更新后依然有效。
-
-![Windows 原生窗口按钮跟随工作区颜色（橙、蓝），实机截图](docs/media/v31-native-caption.png)
-
-### 鲸跃彩蛋
-
-在 Harness 首页空白处点击，鲸鱼会跃出水面，其中一种画法由代码文字组成。皮肤把这些代码换成原创的像素未知文字「Acid Cipher」，用当前工作区的颜色画出来。
-
-![Acid Cipher 字形与鲸鱼代码填充的对照：上方原字体，下方未知文字](docs/media/v31-acid-cipher.png)
-
-3.1 的展示图录自独立展示页（**1×**，正式插件的样式与字体，虚构的工作区与会话）；原生窗口按钮一图为 Windows 实机截图。
-
-## 3.0：每个工作区都有自己的颜色和符号
-
-### 颜色只跟当前工作区走
-
-顶栏、遮罩、按钮和抽屉都取当前工作区的颜色。其他工作区平时是灰色的待选状态；鼠标移上去只点亮那一条，不会把整个界面染过去。正在运行或等你回应的工作区也会亮出自己的颜色，不用点进去就知道哪里在忙。
-
-![悬停其他色条只点亮那一条，顶栏保持当前工作区的颜色](docs/media/32-hover-strip.gif)
-
-### 数字下面的符号
-
-每个工作区自动分到一种符号：像素图腾、对位记号、资料标签或警示贴纸。四种轮流分配，相邻的工作区不会撞在一起；具体形状由工作区本身决定，拖动排序也不会变。
-
-会话状态直接演在符号上：运行中时，每种符号有自己的动作，再加一道扫描线；等你回应时整块反白硬闪；完成但还没查看时框起来，角落盖一个勾。灰色的待选工作区一样显示状态。
-
-![四种符号与运行中、等待中、完成三种状态](docs/media/31-mark-states.gif)
-
-### 收成细色线
-
-按 **Ctrl+B**，或点色条旁的第四个指令键，侧栏收成 18px，每个工作区只剩一条细线。收起和展开是连贯的：色块直接折成色线，栏宽一起缓动，不再盖遮罩。悬停细线会弹出带符号、编号和状态的名牌，点 `»` 展开。
-
-![色条折成细色线，悬停名牌，再展开回色条](docs/media/30-thin-rail.gif)
-
-### HUD 顶栏
-
-顶栏压到 96px。左边是一整块单色海报板：字标、往下出血的大号码、名称与路径，以及放大的工作区符号。右边是安静的 HUD：当前工作区的会话数、运行中、等待中、今日 token；下排 **OPS** 列出其他工作区的状态，等你的排在最前，点一下就切过去。
-
-![HUD 顶栏](docs/media/v3-masthead.png)
-
-### 印刷板遮罩
-
-遮罩保留，但四栏改成同一个工作区色印出来的四种版面：色栏（切换工作区时印着竖排大号码）、1-bit 点阵、墨色 HUD 栏（对位标记、条码、目的地）、图腾栏。事件越大栏数越多：切换工作区 4 栏，切换页面与侧栏面板 3 栏，对话框 2 栏，菜单 1 栏。遮罩落下后继续往下走，内容从上缘先露出来，不用等它退回去。
-
-![切换工作区：印着新号码、名称和符号的四栏遮罩](docs/media/33-workspace-mask.gif)
-
-![切换页面：三栏遮罩，HUD 栏写着要去的页面](docs/media/34-page-mask.gif)
-
-按钮的四角只留给关键按键（顶栏、侧栏指令、SYS 抽屉、对话框、输入框），两格到位后停住；按下时中央闪一下。
-
-### 01 配色系统
-
-顶栏的 **01 配色** 打开配色系统：
-
-- **A 工作区色票**：霓虹、工业、极地三组色票，决定新工作区自动分到的十种颜色；换一组时，所有自动配色的工作区原地换色，手动指定过的不受影响。全部工作区列在一起，可以点选色票、输入 HEX，或恢复自动。
-- **B 阅读画布**：白天、黑天、跟随应用，加上阅读背景、正文色和对比度。
-- **C 互动与待机**：交互色，以及没有选任何工作区时使用的待机色（原来的酸性色），还有「跟随 / 固定」开关。
-
-### SYS 抽屉
-
-左下角的 MORE 改成 SYS 抽屉把手。平时是深色的握把纹，加上今日用量的三格小表；只有用量超过最高界限或统计断线时，才换成走动的黄黑警示斜纹。展开时把手变成当前工作区的颜色。抽屉里放工作区工具、其他面板和白天 / 黑天切换。
-
-![SYS 抽屉展开与收起](docs/media/35-sys-drawer.gif)
-
-3.0 的图片和 6 组新 GIF 录自独立展示页，都是 **1×**。样式、字体、符号、配色与动效来自正式插件；工作区、会话名称和用量计数使用虚构数据，展示页不连接 Harness。皮肤已在 Windows 的 Harness 0.2.2-rc.5 上实际使用。
-
-## 安装
-
-1. 下载 [v3.6.0 正式版](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v3.6.0) 中的 `dsh-industrial-acid-skin-3.6.0.tgz`。无需 Node.js。
-2. Harness「插件 → 添加插件」，粘贴完整下载链接，或输入已下载文件的本机绝对路径：
-
-   ```text
-   https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz
-   ```
-
-3. 启用插件，按提示重启。从 3.4、3.3、3.2、3.1、3.0 或 2.x 升级时，工作区编号、颜色和用量界限都会保留。
-
-Windows 不再需要适配器：3.1 起原生窗口按钮由皮肤让位并配色。仍想要竖排窗口按钮可选用 [适配器](docs/DESKTOP-ADAPTER.md)。macOS 最小化与全屏控制可能需要系统辅助功能权限，仍欢迎 Mac 用户实机反馈。
-
-## Marathon 彩蛋
-
-![观众 Eidhsg 在视频评论区提出彩蛋建议的原始截图](docs/media/eidhsg-marathon-comment.png)
-
-这次彩蛋更新的灵感来自视频评论区的观众 **Eidhsg**，感谢他的建议！
-
-皮肤里新增了许多围绕 **Marathon IP memes** 的彩蛋，留给熟悉这个系列的你慢慢发现。彩蛋中的图形、字形和文案均为原创，未使用游戏的原始界面、标志或音频。
-
-这些彩蛋与工作区色条状态动画包含在安装包中，下载后即可在 Harness 中安装，无需构建源码。
-
-## High → Max
-
-平常的轨道保持稳定。从 High 往 Max 推，震动和残影才逐渐变强；到 Max 后持续，拖回 High 就收住。
-
-三轮选型后留下了这三种。这里分开看，插件里随机出现；一次蓄力保持同一种，回到 High 或更低后再重新抽选。
-
-**01 / 同频震颤**
-
-滑块和轨道一起发紧，短距离的双层残影跟着震动。
-
-![Max 同频震颤，从 High 蓄力到 Max 后收回](docs/media/15-max-tremor.gif)
-
-**02 / 残像追赶**
-
-残影拉长，速度线逐渐展开，能看见滑块后面拖出的几层延迟。
-
-![Max 残像追赶，从 High 蓄力到 Max 后收回](docs/media/16-max-afterimage.gif)
-
-**03 / 错帧暴走**
-
-轨道分片错位，重影把边缘撕开。幅度随位置增加，配色随调色盘变化。
-
-![Max 错帧暴走，从 High 蓄力到 Max 后收回](docs/media/17-max-rupture.gif)
-
-动效有「完整 / 克制 / 停止」三档，也跟随系统的“减少动态效果”。停止时仍保留静态 Max 标识。
-
-## 用量也有自己的颜色
-
-侧栏底部换成 **18 列 × 7 行** 的 token 活动图。一格一天，显示最近 18 周；今日用细边框标出，空白日期是灰色。四种调色盘颜色依次落在阅读背景、正文色、交互色和酸性色上。
-
-三个默认界限是 **100 万 / 1000 万 / 5000 万**。每日总量超过一个界限，今日方块就换到下一种颜色；换调色盘或明暗模式，活动图也一起更新。
-
-![展示用量跨越三个界限，今日方块依次使用四色并跟随配色](docs/media/18-token-activity.gif)
-
-正式插件统计整个应用所有工作区、会话与子代理的**输入 + 输出 token**，按北京时间划分日期。输入包含缓存，推理已经包含在输出里；分叉继承记录排除，避免重复计数。悬停或键盘聚焦可以查看当天的输入、输出与总量。
-
-点击图旁齿轮，可保存三个递增的界限。恰好等于界限时保留当前档，超过后才换色；侧栏收起后留下今日用量小按钮和设置入口。
-
-点击 **TOKEN 活动** 标题可单独折叠或展开日历，收起后保留今日用量与齿轮设置。折叠状态会在本机自动保存，重启或切换侧栏后仍然保留；按钮支持键盘 Enter / 空格操作。
-
-`v2.4.3` 修复皮肤白天模式与 Harness 原生深色模式不一致时，用户消息气泡依然深色、文字却变深色的可读性问题。气泡背景和高亮现跟随皮肤色板；新增交叉主题和自定义配色对比度测试。
-
-`v2.4.2` 更新了 DSH 0.2.1 的插件版本声明，支持新版启动时的兼容检查，并保留 Windows 运行窗口图标功能。
-
-![修改每日界限、校验递增顺序，保存并恢复默认](docs/media/19-token-thresholds.gif)
-
-## 2.x 的设计
-
-以下是 2.x 时期的画面与说明，大部分仍然适用。3.0 取代了其中几处：四色遮罩改为印刷板遮罩，MORE 改为 SYS 抽屉，调色盘并入 01 配色系统，按钮悬停只留给关键按键，悬停色条不再给整个界面换色。
-
-### 2.4.6：工作区收进色条
-
-**新版色条。** 113px 侧栏，两列色条错位排列。每个工作区保留自己的编号和识别色；悬停或键盘聚焦时，会话卡片从旁边展开。黑夜是黑底白字，白天是白底深字。
-
-**工作区管理与颜色。** 色条编号下方的「…」打开 Harness 原生菜单，可重命名或删除工作区，删除仍需原生确认。悬停或聚焦卡片底部的细色带，可选择工作区颜色、输入六位 HEX 色值或恢复默认。配色按工作区在本机保存，顶部当前工作区同步更新，深浅颜色会自动选择清楚的文字色。中文、英文及混排名称统一侧转 90°，从下往上读。
-
-![新版色条、工作区切换与黑白悬停卡片](docs/media/20-next-sidebar.gif)
-
-**经典工作区随时切回。** 在「调色盘 → 工作区样式」选择经典或新版，立即生效并在本机保存。经典侧栏的四个按钮改成紧凑的 2×2，新会话保持高亮，让列表多留一些空间。2.4.6 也修复了经典单列表切回新版色条失效的问题，重新加载时会修正旧的冲突状态。
-
-![调色盘中来回切换经典工作区与新版色条，经典按钮采用田字排列](docs/media/21-classic-switch.gif)
-
-**MORE 跟着调色盘走。** 底部条纹、更多入口和四色遮罩使用当前配色。展开和收起都有转场，再点一次或按 Escape 收回；菜单使用实色背景，修复展开后的黑色遮挡。窄窗口也保留入口。
-
-![MORE 展开收起、更多菜单与调色盘联动](docs/media/22-more-palette.gif)
-
-**输入框和窗口按钮。** 消息输入框恢复矩形边框、切角、信号灯与聚焦反馈。右上角的最小化、最大化／还原、关闭按竖向排列；Windows 原生操作需要安装 Release 中的可选标题栏适配器，现已支持核对过哈希的 `0.2.2-rc.3`。
-
-![消息输入框聚焦时的边框、厚角和状态灯](docs/media/composer-2.4.6.png)
-
-**产出文件随明暗模式换色。** 浅色模式的文档、图片产出卡片与变更摘要使用浅色卡面，避免黑框黑字；工作区当前项的白色小箭头加上深色包边，在各种识别色上都看得清。
-
-![浅色产出文件卡片和带包边的工作区箭头，虚构文件展示](docs/media/deliverables-day.png)
-
-图片和 **22 组 GIF** 录自独立展示页，都是 **1×**。样式、字体、配色、编号排布与动效来自正式插件；页面外壳、工作区、会话名称和用量计数使用虚构数据。展示页不连接 Harness。早期 GIF 保留对应动效的局部展示，当前工作区布局以上方 2.4.6 图片为准。
-
-### 先看颜色和字
-
-这组夜间配色只有四个角色：酸性绿抓住操作和当前状态，蓝色标出交互，石墨黑留给阅读，灰白色撑起正文。四块遮罩也直接取这四种颜色。
-
-![演示使用的四种颜色](docs/media/palette.svg)
-
-字标用矩形切割和断口。GRID 放在开屏、HARNESS 字样和大号数字上，SIGNAL 放在编号与辅助信息里；中文正文保留原来的字体和字号。
-
-**开屏。** 色板从下方铺上来，横线走完，整块向上退去。
-
-![开屏色板、字标与横线](docs/media/01-opening.gif)
-
-**换一组颜色。** 调色盘改完，标题、侧栏、正文和遮罩一起更新。Max 的残影也跟着当前配色走。
-
-![酸性绿、工业橙和极地信号配色](docs/media/07-palette-follow.gif)
-
-**白天与黑天。** 阅读区跟着模式换，字标和边界仍然清楚。两套颜色分别保存。
-
-![白天与黑天模式](docs/media/08-day-night.gif)
-
-### 切换要有来有回
-
-遮罩的动作很简单：先盖住旧画面，停一小拍，再沿原路退回。侧栏走水平方向，页面、菜单和弹窗走竖直方向。
-
-**左侧栏。** 从左向右盖过去，再向左揭开。展开和收起用同一套动作。
-
-![左侧栏水平往返遮罩](docs/media/02-left-sidebar.gif)
-
-**右侧栏。** 方向正好镜像；文件预览沿着右侧栏的方向切换。
-
-![右侧栏水平往返遮罩](docs/media/03-right-sidebar.gif)
-
-**整页切换。** 旧页面留到色板完全覆盖，再露出新页面。
-
-![整页切换的覆盖与揭幕](docs/media/10-page-transition.gif)
-
-**文件标签。** 切到另一份文件，内容区走一次相同的往返。
-
-![README 与配色文件之间的预览转场](docs/media/11-file-preview.gif)
-
-### 编号和小动作
-
-工作区编号跟真实列表的次序走。大号数字切换时做一次扫描校准，名称直接更新；数字动起来，旁边的文字保持安静。
-
-![工作区编号的扫描校准](docs/media/04-workspace-digits.gif)
-
-侧栏收起后，`001`、`002`、`003` 留在窄栏里。可以直接选工作区，当前项高亮，悬停能看到名称。
-
-![窄侧栏中的工作区数字选择](docs/media/09-compact-workspaces.gif)
-
-按钮的反馈落在四个角上：悬停时 **3px 厚角** 收拢，按下时从中心填满，再外扩一圈轮廓。
-
-![按钮厚角、中心填充和外扩轮廓](docs/media/12-button-feedback.gif)
-
-输入框得到焦点，边线接上，厚角落位，右上角的小灯亮起。正文和光标留在原处。
-
-![输入框的边线、厚角与状态灯](docs/media/13-composer-feedback.gif)
-
-状态变化用四个小方块接力亮一下。同一状态不会反复播放。
-
-![状态变化触发的四方块信号](docs/media/14-status-signal.gif)
-
-### 菜单也用这套动作
-
-模型菜单和调色盘弹窗，打开时盖住再揭开，关闭时原路收回。转场做完就撤掉临时图层。
-
-**模型与思考强度。** 模型、等级和保存动作仍由 Harness 提供。
-
-![模型菜单的打开与关闭](docs/media/05-model-menu.gif)
-
-**调色盘。** 色块只在弹窗范围里走，后面的页面保持原位。
-
-![调色盘弹窗的打开与关闭](docs/media/06-palette-dialog.gif)
-
-## 历史版本
-
-**v2.4.19**（`main` 上的源码版本）支持 Harness 0.2.2-rc.5，并修复 Windows 原生窗口按钮挤压工作区顶栏的问题。
-
-**v2.4.17** 适配 Harness 0.2.2-rc.3，修复新版侧栏重复显示「新会话」，让色条和三颗图标按钮回到原位。Windows 竖排窗口按钮适配器也支持 rc.3。
-
-**v2.4.15** 的色条浮层可以展开剩余会话、看每条会话的状态，也可以在同一工作区内拖动排序。手动顺序由 Harness 保存，切回经典模式也能看到。
-
-**v2.4.14** 适配 Harness 0.2.2-rc.1，修复工作区首屏和设置面板的样式识别。Windows 竖排窗口按钮适配器增加了已校验的 0.2.2-rc.1 安装包支持。
-
-**v2.4.13** 的对话浮层紧贴所属色条，掠过相邻工作区时留出移入时间。底部细色带在悬停或聚焦时显示 HEX 编辑器，原生工作区菜单的图标与文字也修复了重叠。
-
-**v2.4.11**：适配 Windows Harness 0.2.1-rc.5，修正右侧栏和字号按钮的跨构建类名识别；可选的 Windows 标题栏适配器新增对已核对哈希的 rc.5 安装包支持。首次启动曾有一次色条与经典布局混杂，刷新后恢复，另两次全新启动未复现；详见[更新说明](docs/RELEASE-v2.4.11.md)。
-
-**v2.4.10 正式版**：解决不同系统、不同构建的 CSS Module 哈希不一致导致的皮肤样式失效；采用 [Siyuan-Zhao770707 的 PR #4](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/pull/4) 主要实现。macOS 增加竖向窗口按钮，部分操作需要系统辅助功能权限，仍欢迎 Mac 用户实机反馈。详情见 [更新说明](docs/RELEASE-v2.4.10.md)。
-
-[历史预发行版 v2.4.10-rc.1](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/tag/v2.4.10-rc.1) 采用不同的 macOS 窗口留白方案，不代表正式版的实现。
-
-想自己拨一拨滑块、试一下切换，可以运行仓库里的展示页：
+```sh
+npm run build
+npm run check
+npm test
+npm pack
+```
 
 ```sh
 node tools/serve-showcase.cjs
 ```
 
-打开 [新版工作区展示](http://127.0.0.1:19411/docs/showcase/next.html) 或 [动效展示页](http://127.0.0.1:19411/?controls=1)。字体与 SVG 内置，皮肤资源可以离线加载。
+[Showcase](http://127.0.0.1:19411/docs/showcase/next.html)
 
-设计方向参考 [Marathon](https://marathonthegame.com/zh-chs)。这是非官方皮肤，与 DeepSeek、Bungie 或 Marathon 没有隶属关系；不包含 Marathon 官网代码或游戏素材。
+## Credits & license
 
-[MIT License](LICENSE) · [GRID / SIGNAL 字体来源](assets/fonts/SOURCE.md)
+Thanks to contributors, including FR0Z3 and Siyuan-Zhao770707, and Eidhsg for the easter-egg suggestion. See the historical README and release notes for detailed credits.
+
+MIT for the code. See the font source notes and the original README for asset provenance. [MIT](LICENSE) · [GRID / SIGNAL](assets/fonts/SOURCE.md)
+
+An independent, unofficial fan-made skin; not affiliated with DeepSeek or the game publishers.
+
+Found a bug? Open an issue with your Harness version, OS and reproduction steps. [Issues](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues) · [Contributors](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/graphs/contributors)
+
+---
+
+[Persona Skin](https://github.com/yasneg616/persona-like-deepseek-harness-skin)
