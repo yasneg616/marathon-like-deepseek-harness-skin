@@ -96,7 +96,6 @@ html[data-acid-chrome=marathon] .acid-ws-fly-new b{display:grid;place-items:cent
 html[data-acid-chrome=marathon] .acid-ws-fly-new:hover{background:#fff!important}
 html[data-acid-chrome=marathon] .acid-ws-fly-list{padding:0!important}
 html[data-acid-chrome=marathon] .acid-ws-fly-row{display:grid!important;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px!important;border:0!important;border-bottom:1px solid var(--mf-line)!important;border-radius:0!important;background:transparent!important;color:var(--mf-text)!important;text-align:left}
-html[data-acid-chrome=marathon] .acid-ws-fly-row:not(:has(.acid-ws-fly-dot)){grid-template-columns:minmax(0,1fr) auto}
 html[data-acid-chrome=marathon] .acid-ws-fly-row[aria-current=true]{background:var(--mf-raised)!important;box-shadow:inset 3px 0 0 var(--acid-ws-id)}
 html[data-acid-chrome=marathon] .acid-ws-fly-row:hover{background:var(--mf-paper)!important;color:var(--mf-ink)!important;box-shadow:none}
 html[data-acid-chrome=marathon] .acid-ws-fly-row:hover .acid-ws-fly-time{color:#55585A!important}

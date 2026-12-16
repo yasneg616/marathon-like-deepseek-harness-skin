@@ -56,6 +56,12 @@ html[data-industrial-acid] ._0Fr0Ha_arrow:hover:not(:disabled){background:var(--
 html[data-industrial-acid] .md-code-block{--dsw-alias-markdown-code-block:#121711;--dsw-alias-markdown-code-block-banner:#121711;--dsw-alias-label-primary:#f0f0e6;--dsw-alias-label-secondary:#cbd5bf;--dsw-alias-label-tertiary:#a4b397;--shiki-light:#f0f0e6;border-left:5px solid var(--acid-lime);border-radius:2px}
 html[data-industrial-acid] .md-code-block pre code{font-family:var(--acid-mono);color:inherit}
 html[data-industrial-acid] .md-code-block .shiki span{color:var(--shiki-dark,inherit)!important}
+/* The run-command card is a dark terminal in both modes: the host paints its background with
+   --dsw-alias-markdown-code-block (dark in the stock theme) and its text with
+   --dsw-alias-label-primary. The skin's day mode makes that token dark ink, so the output is dark
+   on dark; the markdown code block already compensates, the terminal card did not. Give it the
+   same light ink and dark surface. */
+html[data-industrial-acid] [data-terminal]{--dsw-alias-markdown-code-block:#121711;--dsw-alias-markdown-code-block-banner:#121711;--dsw-alias-label-primary:#f0f0e6;--dsw-alias-label-secondary:#cbd5bf;--dsw-alias-label-tertiary:#a4b397;--shiki-light:#f0f0e6}
 html[data-industrial-acid] .WOwLGG_previewBadge{border-radius:1px;background:var(--acid-blue);color:var(--acid-blue-fore)}
 /* Plugins stay a native, searchable/configurable list. */
 html[data-industrial-acid] .V7pFBG_page{padding:clamp(18px,2vw,30px);width:100%;max-width:none;box-sizing:border-box;gap:20px}
@@ -140,3 +146,10 @@ html[data-industrial-acid] .ZNyiNW_span[data-timeline-span=tool],html[data-indus
 html[data-industrial-acid] .acid-palette-swatch{background:linear-gradient(135deg,var(--acid-lime) 50%,var(--acid-blue) 50%)}
 /* Solid menu surfaces avoid Electron backdrop compositing over the fixed MORE drawer. */
 html[data-industrial-acid] [data-menu-material]{--dsw-menu-backdrop-filter:none;background:var(--dsw-specific-menu);color:var(--dsw-alias-label-primary)}
+
+.acid-provider-colors{display:flex;flex-direction:column;gap:6px;margin:2px 0 10px;padding:8px 10px;border:1px solid var(--acid-sidebar-rule)}
+.acid-provider-color-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.acid-provider-color-name{font:600 10px/1.2 var(--acid-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acid-next-fore)}
+.acid-provider-color-row input[type=color]{width:38px;height:18px;padding:0;border:1px solid var(--acid-sidebar-rule);background:none}
+.acid-provider-colors-empty{margin:0;font:10px/1.4 var(--acid-mono);color:var(--acid-next-fore);opacity:.6}
+.acid-provider-colors-open{font:700 9px/1 var(--acid-mono);letter-spacing:.08em;padding:5px 8px;border:1px solid var(--acid-sidebar-rule);background:none;color:inherit;cursor:pointer}

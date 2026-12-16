@@ -302,9 +302,11 @@ test('inserted buttons are decorated before paint, and the first hover, press an
   const disabled = stage.button({ disabled: true });
   stage.body.append(disabled);
   main.fn([{ addedNodes: [disabled], removedNodes: [] }]);
+  // Plain buttons are only marked before paint now; the overlay layer (and the style read it needs)
+  // is created the first time the button is actually hovered or pressed.
   assert.equal(disabled.classList.contains('acid-layered'), true);
-  assert.equal(disabled.classList.contains('acid-layer-positioned'), true);
-  assert.equal(disabled.querySelector(':scope > .acid-fx').className, 'acid-fx');
+  assert.equal(disabled.classList.contains('acid-layer-positioned'), false);
+  assert.ok(!disabled.querySelector(':scope > .acid-fx'));
   fire('pointerover', { target: disabled, relatedTarget: null });
   assert.equal(disabled.dataset.acidFeedback, undefined);
 
@@ -314,11 +316,12 @@ test('inserted buttons are decorated before paint, and the first hover, press an
   stage.body.append(button);
   main.fn([{ addedNodes: [button], removedNodes: [] }]);
   assert.equal(stage.pendingFrames(), 0);
-  assert.equal(button.querySelector(':scope > .acid-fx').querySelectorAll('.acid-hover-corner').length, 4);
+  assert.ok(!button.querySelector(':scope > .acid-fx'), 'the layer waits for the first hover');
   assert.equal(button.dataset.acidFeedback, undefined);
 
   fire('pointerover', { target: button, relatedTarget: null });
   assert.equal(button.dataset.acidFeedback, 'hover');
+  assert.equal(button.querySelector(':scope > .acid-fx').querySelectorAll('.acid-hover-corner').length, 4);
   assert.equal(button.dataset.acidKey, '');
   const corners = animations.filter(entry => entry.node.classes.has('acid-hover-corner'));
   assert.equal(corners.length, 4);

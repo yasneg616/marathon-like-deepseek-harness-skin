@@ -48,6 +48,7 @@ ${MENU}>[class*="_material"]{border-radius:0!important;backdrop-filter:none!impo
   -webkit-mask:none;mask:none}
 ${MENU} ${ITEM}{border-radius:0!important;font-weight:700}
 ${MENU} ${ITEM}:not([data-model-menu] *):before{content:'';flex:none;width:11px;height:11px;background:currentColor;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+html[data-acid-chrome=marathon] :is([class*="_surface"]:has(>[class*="_material"]),[data-menu-material]) :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox]):not([data-model-menu] *):has(svg):before{content:none!important}
 ${GLYPHS.map((g,i)=>glyphMask(`${MENU} [class*="_itemWrap"]:nth-child(${GLYPHS.length}n+${i+1})>${ITEM}:not([data-model-menu] *):before,${MENU} [class*="_viewport"]>${ITEM}:nth-child(${GLYPHS.length}n+${i+1}):not([data-model-menu] *):before`,svg(g))).join('\n')}
 ${MENU} ${ITEM}:is(:hover,:focus-visible,[data-highlighted]):not(:disabled):not([aria-disabled=true]){background:var(--mn-ink)!important;color:var(--mn-sheet)!important;--dsw-alias-menu-icon:var(--mn-sheet);--dsw-alias-label-primary:var(--mn-sheet);--dsw-alias-label-caption:var(--mn-sheet)}
 ${MENU} [class*="_danger"]${ITEM}:is(:hover,:focus-visible):not(:disabled){background:repeating-linear-gradient(135deg,var(--mn-ink) 0 8px,var(--mn-dim) 8px 16px)!important;color:var(--mn-sheet)!important}
