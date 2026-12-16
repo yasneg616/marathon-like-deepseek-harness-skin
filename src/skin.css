@@ -146,3 +146,10 @@ html[data-industrial-acid] .ZNyiNW_span[data-timeline-span=tool],html[data-indus
 html[data-industrial-acid] .acid-palette-swatch{background:linear-gradient(135deg,var(--acid-lime) 50%,var(--acid-blue) 50%)}
 /* Solid menu surfaces avoid Electron backdrop compositing over the fixed MORE drawer. */
 html[data-industrial-acid] [data-menu-material]{--dsw-menu-backdrop-filter:none;background:var(--dsw-specific-menu);color:var(--dsw-alias-label-primary)}
+
+.acid-provider-colors{display:flex;flex-direction:column;gap:6px;margin:2px 0 10px;padding:8px 10px;border:1px solid var(--acid-sidebar-rule)}
+.acid-provider-color-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.acid-provider-color-name{font:600 10px/1.2 var(--acid-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acid-next-fore)}
+.acid-provider-color-row input[type=color]{width:38px;height:18px;padding:0;border:1px solid var(--acid-sidebar-rule);background:none}
+.acid-provider-colors-empty{margin:0;font:10px/1.4 var(--acid-mono);color:var(--acid-next-fore);opacity:.6}
+.acid-provider-colors-open{font:700 9px/1 var(--acid-mono);letter-spacing:.08em;padding:5px 8px;border:1px solid var(--acid-sidebar-rule);background:none;color:inherit;cursor:pointer}

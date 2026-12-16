@@ -27,6 +27,7 @@
 .acid-model-list{display:flex;flex-direction:column;gap:5px;margin-top:10px;max-height:var(--acid-model-list-height,176px);overflow-y:auto;overscroll-behavior:contain}
 .acid-model-list>p{font-size:13px;color:var(--dsw-alias-label-secondary);margin:8px}
 .acid-model-option{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;min-height:58px;flex:none;text-align:left;padding:9px 12px;border:1px solid var(--acid-rule);border-left:4px solid transparent;border-radius:0;background:var(--dsw-alias-bg-layer-1);color:inherit;cursor:pointer}
+.acid-model-option{border-left-color:var(--acid-model-provider-color,transparent)}
 .acid-model-option[aria-selected=true]{border-left-color:var(--acid-accent-display)}
 .acid-model-check{color:var(--acid-accent-display);font-size:20px}
 .acid-model-option:hover:not(:disabled){background:var(--dsw-alias-bg-layer-3)}
@@ -304,7 +305,7 @@ html[data-industrial-motion=quiet] .acid-term[data-tier] :is(.acid-term-slash,.a
 .acid-term-log-head label{font-size:14px;font-weight:700}
 .acid-model-popover[data-device=terminal] .acid-model-search{height:30px;padding:5px 9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#E8ECF2;font-size:12px}
 .acid-model-popover[data-device=terminal] .acid-model-list{gap:0;margin-top:0}
-.acid-model-popover[data-device=terminal] .acid-model-option{display:grid;grid-template-columns:28px 46px minmax(0,1fr);gap:0;align-items:stretch;min-height:48px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:transparent;color:#C9D0DC}
+.acid-model-popover[data-device=terminal] .acid-model-option{display:grid;grid-template-columns:28px 46px minmax(0,1fr);gap:0;align-items:stretch;min-height:48px;padding:0;border:0;border-left:3px solid var(--acid-model-provider-color,transparent);border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:transparent;color:#C9D0DC}
 .acid-model-popover[data-device=terminal] .acid-model-option>span{display:flex;align-items:center}
 .acid-model-popover[data-device=terminal] .acid-term-row-icon{justify-content:center}
 .acid-term-row-icon:before{content:'';width:10px;height:13px;border:1.6px solid currentColor;border-radius:2px;opacity:.6}
