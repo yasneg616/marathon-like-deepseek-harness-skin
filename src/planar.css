@@ -124,6 +124,21 @@ html[data-industrial-acid] .AnXs9G_options>*:nth-child(2){animation-delay:45ms}h
 .acid-workspace-option>.acid-workspace-number{font:900 22px var(--acid-display);font-synthesis:none;color:var(--acid-accent-display)}.acid-workspace-option strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acid-workspace-option[aria-pressed=true]{background:var(--dsw-alias-interactive-bg-hover)}
 .acid-workspace-entry{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:6px;border-bottom:1px solid var(--acid-rule)}
 .acid-workspace-entry .acid-workspace-option{border-bottom:0}
+/* OPS session picker: the Marathon panel rule clips overflow, so keep every session reachable on short screens. */
+html[data-acid-chrome] .acid-dialog.acid-ops-dialog{overflow:auto;overscroll-behavior:contain}
+.acid-ops-dialog.acid-ops-compact{width:min(500px,calc(100vw - 36px))}
+.acid-ops-dialog .acid-dialog-heading{position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-base)}
+.acid-ops-dialog .acid-dialog-heading h2{min-width:0;overflow-wrap:anywhere}
+.acid-ops-dialog .acid-dialog-heading button{flex:none}
+.acid-ops-context{border-left:4px solid var(--acid-ws-id);padding:2px 10px;margin-bottom:4px;font:600 13px/1.4 var(--acid-mono);overflow-wrap:anywhere}
+.acid-ops-dialog .acid-ops-session{grid-template-columns:minmax(40px,max-content) minmax(0,1fr) auto;gap:10px;padding:12px 8px;scroll-margin-top:80px}
+.acid-ops-compact .acid-ops-session{padding-block:9px}
+.acid-ops-session:is(:hover,:focus-visible){background:var(--dsw-alias-interactive-bg-hover)}
+.acid-ops-session:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.acid-ops-detail{display:grid;gap:5px;min-width:0}
+.acid-ops-detail small{font:11px/1.3 var(--acid-mono);overflow-wrap:anywhere}
+.acid-ops-session[data-unread] .acid-ops-detail strong::before{content:"";display:inline-block;vertical-align:.12em;width:.48em;height:.48em;margin-inline-end:.55em;border-radius:50%;background:currentColor}
+.acid-ops-session[data-state=attention] small{justify-self:start;background:var(--mf-paper);color:var(--mf-ink);padding:1px 4px}
 .acid-workspace-swatch{width:34px;height:34px;padding:0;background:var(--acid-ws-id);border:1px solid var(--acid-rule);opacity:.72;cursor:pointer;transition:opacity .12s ease,border-color .12s ease}
 .acid-workspace-swatch:hover{opacity:1;border-color:var(--acid-ws-id)}
 .acid-workspace-swatch[data-acid-ws-picked]{opacity:1;border-color:var(--acid-ws-id);box-shadow:0 0 0 1px var(--acid-ws-id)}
