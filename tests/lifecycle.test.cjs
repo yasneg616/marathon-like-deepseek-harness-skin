@@ -419,3 +419,31 @@ test('late host styles received during the throttle window get a trailing refres
   t.mock.timers.tick(251);
   assert.equal(runtime.stylesheetReads(), initial + 2, 'refresh the final update without another mutation');
 });
+
+test('provider preferences survive independent changes, storage events and remounts', () => {
+  const key = 'dsh-industrial-acid-skin:';
+  const runtime = harness();
+  runtime.exports.apply(runtime.ctx, {});
+  const appearance = target => target.slots.get('industrial.masthead').Component({})[1].useAppearance();
+  const change = (name, value) => {
+    const tree = runtime.slots.get('industrial.canvas').Component({ t: id => id });
+    tree.flat(Infinity).find(props => props?.id === 'acid-' + name).onChange({ target: { value } });
+  };
+  change('model-list', 'flat');
+  change('provider-stripe', 'off');
+  change('sound', 'off');
+  assert.equal(appearance(runtime).modelList, 'flat');
+  assert.equal(appearance(runtime).providerStripe, 'off');
+  runtime.storage.set(key + 'provider-colors', '{"demo":"#fd315a"}');
+  runtime.notifyStorage(key + 'provider-colors');
+  assert.equal(appearance(runtime).providerColors.demo, '#fd315a');
+  runtime.notifyStorage(key + 'motion');
+  const next = harness({ storage: Object.fromEntries(runtime.storage) });
+  next.exports.apply(next.ctx, {});
+  for (const target of [runtime, next]) {
+    assert.equal(appearance(target).modelList, 'flat');
+    assert.equal(appearance(target).providerStripe, 'off');
+    assert.equal(appearance(target).providerColors.demo, '#fd315a');
+    target.dispose();
+  }
+});
