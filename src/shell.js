@@ -92,6 +92,19 @@ function sysStatus(view){
 function hudOps(ids,activity,shownId,numbers){
   return ids.filter(id=>id!==shownId&&activity[id]).sort((a,b)=>HUD_OP_RANK[activity[a]]-HUD_OP_RANK[activity[b]]||(numbers?.[a]??1e9)-(numbers?.[b]??1e9));
 }
+// Count the sessions behind each OPS state from the status snapshot the HUD already reads.
+function workspaceSessionCounts(items,statuses){
+  const out={};
+  for(const item of items||[]){
+    const counts={attention:0,working:0,done:0};
+    for(const id of item?.sessionIds||[]){
+      const state=WORKSPACE_ACTIVITY[sessionActivityRank(statuses?.get?.(id))];
+      if(state)counts[state]++;
+    }
+    if(counts.attention||counts.working||counts.done)out[String(item.workspaceId)]=counts;
+  }
+  return out;
+}
 // OPS opens the session that needs attention instead of its workspace's blank/new-session page.
 function opsWorkspaces(items,archived){
   if(!archived?.length)return items;
@@ -148,7 +161,7 @@ function routeOps(props,item,rows,choose,selected){
   if(props.openSession&&rows.length)props.openSession(rows[0].id);
   else props.pickWorkspace(item.workspaceId);
 }
-function BackgroundOps({owner,items,ops,numbers,identity,marks,activity,statuses,faction}){
+function BackgroundOps({owner,items,ops,numbers,identity,marks,activity,counts,statuses,faction}){
   const {t,useSessions}=owner;
   const [picker,setPicker]=React.useState(null);
   const watch=!!(picker||ops.length);
@@ -170,10 +183,12 @@ function BackgroundOps({owner,items,ops,numbers,identity,marks,activity,statuses
       ops.length?ops.slice(0,4).map(id=>{
         const item=itemFor(id),state=activity[id],number=formatWorkspaceIndex(numbers[id]??1),name=workspaceLabel(item);
         const size=owner.openSession?targets(item).length:0,multi=size>1,expanded=picker===id;
-        const title=`${number} ${name} · ${t(`ws.${state}`)}`;
+        const count=counts?.[id]?.[state]??0,label=hudOpLabel(state,faction)+(count?'·'+count:'');
+        const unit=state==='attention'?'pending':state==='working'?'running':'unread';
+        const title=[`${number} ${name}`,t(`ws.${state}`),count?`${count} ${unit}`:null].filter(Boolean).join(' · ');
         const hint=title+' · '+(multi?`${t('ops.pick')} (${size})`:size?t('ops.open'):t('workspace'));
         return h('button',{key:id,type:'button',className:'acid-hud-op','data-state':state,style:{'--acid-ws-id':identity[id]},title:hint,'aria-label':hint,'aria-haspopup':multi||expanded?'dialog':undefined,'aria-expanded':multi||expanded?expanded:undefined,'aria-controls':expanded?'acid-ops-dialog':undefined,onClick:()=>open(item)},
-          h(WorkspaceMark,{mark:marks[id],state,className:'acid-hud-op-mark'}),h('span',{className:'acid-hud-op-text'},h('b',null,number,multi?' ▾':''),h('span',null,hudOpLabel(state,faction))));
+          h(WorkspaceMark,{mark:marks[id],state,className:'acid-hud-op-mark'}),h('span',{className:'acid-hud-op-text'},h('b',null,number,multi?' ▾':''),h('span',null,label)));
       }):h('span',{className:'acid-hud-quiet'},hudOpLabel('quiet',faction)),
       ops.length>4?h('span',{className:'acid-hud-more'},`+${ops.length-4}`):null),
     target?h(NativeDialog,{id:'acid-ops-dialog',title:`OPS · ${t('ops.pick')}`,label:`${t('ops.pick')} · ${context}`,closeLabel:t('ops.close'),
@@ -312,6 +327,7 @@ function Masthead(props){
   const statusSource=props.statusSource??idleStatusSource;
   const statuses=React.useSyncExternalStore(statusSource.subscribe,statusSource.getSnapshot,statusSource.getSnapshot);
   const activity=workspaceActivity(opsItems,statuses);
+  const sessionCounts=React.useMemo(()=>workspaceSessionCounts(opsItems,statuses),[opsItems,statuses]);
   // An agent at work anywhere sets data-acid-busy; the contract's house layer moves only then.
   const busy=Object.values(activity).includes('working');
   React.useEffect(()=>{const root=document.documentElement;if(busy)root.setAttribute('data-acid-busy','');else root.removeAttribute('data-acid-busy');return()=>root.removeAttribute('data-acid-busy');},[busy]);
@@ -485,7 +501,7 @@ function Masthead(props){
           // Today's total with the live arrival rate beside it (dot-motion.js draws the meter).
           ?h('b',{className:'acid-hud-tokens'},h('span',null,value),h('canvas',{className:'acid-hud-rate','aria-hidden':true,ref:canvas=>props.dots?.()?.attachRate(canvas)}))
           :h('b',null,value)))),
-      h(BackgroundOps,{owner:props,items:opsItems,ops,numbers,identity,marks,activity,statuses,faction})),
+      h(BackgroundOps,{owner:props,items:opsItems,ops,numbers,identity,marks,activity,counts:sessionCounts,statuses,faction})),
     winChrome?h('div',{className:'acid-window-controls','data-acid-chrome':'vertical','data-acid-mac':macCaption&&!native?'true':undefined},
       // On macOS the desktop bridge offers no minimize or zoom channel at all, so those two
       // buttons are present but disabled rather than silently dead. Closing is wired, because

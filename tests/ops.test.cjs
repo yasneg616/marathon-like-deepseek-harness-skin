@@ -4,7 +4,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 function setup() {
   let api;
   const code = fs.readFileSync(path.join(__dirname, '../lib/client.js'), 'utf8')
-    .replace("return { inject: ['slots'", "return { hudOps, opsWorkspaces, opsRootId, opsSessionTargets, routeOps, inject: ['slots'");
+    .replace("return { inject: ['slots'", "return { hudOps, workspaceSessionCounts, opsWorkspaces, opsRootId, opsSessionTargets, routeOps, inject: ['slots'");
   vm.runInNewContext(code, { document: { hidden: false }, window: { __ModuleLoader__: { load: m => api = m.factory(() => ({})) } } });
   return api;
 }
@@ -98,4 +98,20 @@ test('OPS dialog exposes the workspace, selection state, keyboard focus and scro
   assert.ok(css.includes('.acid-ops-session[data-unread] .acid-ops-detail strong::before'));
   assert.match(css, /html\[data-acid-chrome\] \.acid-dialog\.acid-ops-dialog\{overflow:auto/);
   assert.match(css, /\.acid-ops-session:focus-visible\{outline:2px/);
+});
+test('OPS labels carry the number of sessions behind their state', () => {
+  const api = setup();
+  const items = [{ workspaceId: 'A', sessionIds: ['ask', 'r1', 'r2', 'done', 'idle'] }, { workspaceId: 'B', sessionIds: ['b1'] }];
+  const statuses = new Map([
+    ['ask', { pendingInteraction: { kind: 'question' }, running: true }],
+    ['r1', { running: true }], ['r2', { running: true }],
+    ['done', { completionUnread: true }], ['b1', { running: true }]
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(api.workspaceSessionCounts(items, statuses))), {
+    A: { attention: 1, working: 2, done: 1 },
+    B: { attention: 0, working: 1, done: 0 }
+  });
+  const shell = fs.readFileSync(path.join(__dirname, '../src/shell.js'), 'utf8');
+  assert.ok(shell.includes("hudOpLabel(state,faction)+(count?'·'+count:'')"));
+  assert.ok(shell.includes('counts:sessionCounts'));
 });
