@@ -176,7 +176,7 @@ function BackgroundOps({owner,items,ops,numbers,identity,marks,activity,statuses
           h(WorkspaceMark,{mark:marks[id],state,className:'acid-hud-op-mark'}),h('span',{className:'acid-hud-op-text'},h('b',null,number,multi?' ▾':''),h('span',null,hudOpLabel(state,faction))));
       }):h('span',{className:'acid-hud-quiet'},hudOpLabel('quiet',faction)),
       ops.length>4?h('span',{className:'acid-hud-more'},`+${ops.length-4}`):null),
-    target?h(NativeDialog,{id:'acid-ops-dialog',title:`BGD OPS · ${t('ops.pick')}`,label:`${t('ops.pick')} · ${context}`,closeLabel:t('ops.close'),
+    target?h(NativeDialog,{id:'acid-ops-dialog',title:`OPS · ${t('ops.pick')}`,label:`${t('ops.pick')} · ${context}`,closeLabel:t('ops.close'),
       className:'acid-workspace-dialog acid-ops-dialog'+(rows.length<=2?' acid-ops-compact':''),onClose:close},
       h('div',{className:'acid-ops-context',style:{'--acid-ws-id':identity[picker]}},context),
       rows.length?rows.map(({id,title,state,unread},index)=>{
