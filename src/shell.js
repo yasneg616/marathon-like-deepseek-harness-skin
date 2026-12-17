@@ -137,10 +137,11 @@ function opsSessionTargets(item,statuses,byId,projections,hasChildren){
     const summary=byId?.[id];
     if(!summary||summary.blank||summary.archived)continue;
     const status=statuses.get(id),state=WORKSPACE_ACTIVITY[sessionActivityRank(status)];
-    const row=state=>({id,title:summary.title?.trim(),state,unread:status?.completionUnread===true});
+    const subagents=projections?.[id]?.values?.subagentCatalog?.filter(child=>statuses.get(child.id)?.running??byId?.[child.id]?.running).length??0;
+    const row=state=>({id,title:summary.title?.trim(),state,unread:status?.completionUnread===true,subagents});
     if(state==='attention')waiting.push(row(state));
     else if(status?.running??summary.running)working.push(row('working'));
-    else if(parents.has(id)||hasChildren&&projections?.[id]?.values?.subagentCatalog?.some(child=>statuses.get(child.id)?.running??byId?.[child.id]?.running)){
+    else if(parents.has(id)||hasChildren&&subagents>0){
       // Only a known parent is a navigation target, never an aggregate child count.
       working.push(row('agents'));
     }else if(state==='done')unread.push(row(state));
@@ -194,13 +195,14 @@ function BackgroundOps({owner,items,ops,numbers,identity,marks,activity,counts,s
     target?h(NativeDialog,{id:'acid-ops-dialog',title:`OPS · ${t('ops.pick')}`,label:`${t('ops.pick')} · ${context}`,closeLabel:t('ops.close'),
       className:'acid-workspace-dialog acid-ops-dialog'+(rows.length<=2?' acid-ops-compact':''),onClose:close},
       h('div',{className:'acid-ops-context',style:{'--acid-ws-id':identity[picker]}},context),
-      rows.length?rows.map(({id,title,state,unread},index)=>{
+      rows.length?rows.map(({id,title,state,unread,subagents},index)=>{
         const name=title||t('ops.untitled');
         const status=state==='done'?t('ops.unread'):t(state==='agents'?'ops.agents':`ws.${state}`);
+        const subagentText=subagents?` · ${subagents} ${t(subagents===1?'ops.subagent':'ops.subagents')}`:'';
         return h('button',{key:id,type:'button',className:'acid-workspace-option acid-ops-session','data-state':state,'data-unread':unread?'':undefined,title:name,
           onClick:()=>open(target,id)},
           h('span',{className:'acid-workspace-number'},hudCount(index+1)),
-          h('span',{className:'acid-ops-detail'},h('strong',null,name),h('small',null,status,unread&&state!=='done'?` · ${t('ops.unread')}`:null,' · ',String(id).slice(-6))),
+          h('span',{className:'acid-ops-detail'},h('strong',null,name),h('small',null,status,unread&&state!=='done'?` · ${t('ops.unread')}`:null,' · ',String(id).slice(-6),subagentText)),
           h('span',{'aria-hidden':true},'↗'));
       }):h('p',{role:'status'},t('ops.empty'))):null);
 }

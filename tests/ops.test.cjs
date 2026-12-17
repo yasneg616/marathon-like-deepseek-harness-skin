@@ -95,9 +95,26 @@ test('OPS dialog exposes the workspace, selection state, keyboard focus and scro
   assert.ok(block.includes('rows.length<=2') && block.includes("'acid-workspace-option acid-ops-session'"));
   assert.ok(block.includes('onClick:()=>open(target,id)') && block.includes("t('ops.empty')"));
   assert.ok(block.includes("t('ops.unread')") && block.includes("'data-unread':unread"));
+  assert.ok(block.includes("t(subagents===1?'ops.subagent':'ops.subagents')") && block.includes('subagentText'));
   assert.ok(css.includes('.acid-ops-session[data-unread] .acid-ops-detail strong::before'));
   assert.match(css, /html\[data-acid-chrome\] \.acid-dialog\.acid-ops-dialog\{overflow:auto/);
   assert.match(css, /\.acid-ops-session:focus-visible\{outline:2px/);
+});
+test('OPS picker rows count the running subagents behind each session', () => {
+  const api = setup();
+  const item = { workspaceId: 'A', sessionIds: ['run', 'busy', 'parent'] };
+  const byId = { run: {}, busy: {}, parent: {}, c1: { running: true }, c2: { running: false }, c3: { running: true } };
+  const statuses = new Map([
+    ['run', { running: true }], ['busy', { running: true }], ['c1', { running: true }], ['c2', { running: false }], ['c3', { running: true }]
+  ]);
+  const projections = {
+    run: { values: { subagentCatalog: [{ id: 'c1' }, { id: 'c2' }, { id: 'c3' }] } },
+    parent: { values: { subagentCatalog: [{ id: 'c3' }] } }
+  };
+  const rows = api.opsSessionTargets(item, statuses, byId, projections, true);
+  assert.equal(rows.find(row => row.id === 'run').subagents, 2);
+  assert.equal(rows.find(row => row.id === 'busy').subagents, 0);
+  assert.equal(rows.find(row => row.id === 'parent').subagents, 1);
 });
 test('OPS labels carry the number of sessions behind their state', () => {
   const api = setup();
