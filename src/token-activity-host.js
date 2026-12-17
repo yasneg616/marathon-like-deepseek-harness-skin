@@ -4,11 +4,59 @@ import { foldTokenActivity, tokenActivityCalendar, TOKEN_ACTIVITY_ZONE } from '.
 // Only daily counters cross the connection; no messages or paths are returned.
 export function createTokenActivityAggregator(ctx, rescanIntervalMs = 60000) {
   const cache = new Map();
+  let loaded = false;
+  // Only daily totals and file fingerprints are persisted. Never store transcripts.
+  async function storage() {
+    const fs = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    const home = process.env.DSH_HOME || join((await import('node:os')).homedir(), '.dsh');
+    const root = join(home, 'sessions'), directory = join(home, 'cache');
+    const file = join(directory, 'industrial-acid-activity-v1.json');
+    if (!loaded) {
+      try {
+        const entries = JSON.parse(await fs.readFile(file, 'utf8'));
+        for (const [id, fingerprint, rows] of entries) {
+          if (typeof id !== 'string' || typeof fingerprint !== 'string' || !Array.isArray(rows)) continue;
+          if (!rows.every(([day,r]) => typeof day === 'string' && ['input','output','requests','missingUsage'].every(k => Number.isSafeInteger(r?.[k]) && r[k]>=0))) continue;
+          cache.set(id, { fingerprint, days: new Map(rows) });
+        }
+      } catch { cache.clear(); }
+      loaded = true;
+    }
+    const paths = new Map();
+    for (const project of await fs.readdir(root,{withFileTypes:true})) {
+      if (!project.isDirectory()) continue;
+      const dir = join(root, project.name);
+      for (const id of await fs.readdir(dir).catch(()=>[])) {
+        paths.set(id, paths.has(id) ? null : join(dir, id, 'session.v4.jsonl.zstd'));
+      }
+    }
+    return {
+      async key(id) {
+        const path = paths.get(id);
+        if (!path) return;
+        const st = await fs.stat(path,{bigint:true}).catch(()=>null);
+        return st && [st.ino,st.size,st.mtimeNs,st.ctimeNs].join(':');
+      },
+      async save() {
+        const rows = [];
+        for (const [id,entry] of cache) if (entry.fingerprint) rows.push([id,entry.fingerprint,[...entry.days]]);
+        await fs.mkdir(directory,{recursive:true});
+        const tmp = file+'.'+process.pid+'.'+Date.now()+'.tmp';
+        try {
+          await fs.writeFile(tmp,JSON.stringify(rows),{flag:'wx',mode:0o600});
+          await fs.rename(tmp,file);
+        } finally { await fs.unlink(tmp).catch(()=>{}); }
+      }
+    };
+  }
   let pending;
   async function snapshot(signal) {
     const records = await ctx.sessionQuery.listSessions(signal);
+    const disk = await storage().catch(()=>null);
+    let changed = false;
     const present = new Set(records.map(record => record.header.id));
-    for (const id of cache.keys()) if (!present.has(id)) cache.delete(id);
+    for (const id of cache.keys()) if (!present.has(id)) { cache.delete(id); changed = true; }
     let failedSessions = 0, cursor = 0;
     const persistence = ctx.get?.('sessionPersistence');
     async function worker() {
@@ -16,23 +64,29 @@ export function createTokenActivityAggregator(ctx, rescanIntervalMs = 60000) {
         const record = records[cursor++], id = record.header.id;
         signal?.throwIfAborted();
         try {
+          const fingerprint = !record.live && disk ? await disk.key(id) : undefined;
+          if (fingerprint && cache.get(id)?.fingerprint === fingerprint) continue;
           let revision;
-          if (!record.live && persistence) revision = (await persistence.stat(id, signal))?.revision;
+          if (!fingerprint && !record.live && persistence) revision = (await persistence.stat(id, signal))?.revision;
           if (!record.live && revision !== undefined && cache.get(id)?.revision === revision) continue;
           const observation = await ctx.sessionQuery.observeSession(id, { projectionMode: 'none', ...(signal ? { signal } : {}) });
           try {
             const prior = cache.get(id);
             if (observation.source === 'live' && prior?.source === 'live' && prior.cursor === observation.cursor) continue;
-            cache.set(id, { revision, source: observation.source, cursor: observation.cursor,
+            changed = true;
+            cache.set(id, { fingerprint, revision, source: observation.source, cursor: observation.cursor,
               days: foldTokenActivity(observation.events, observation.inheritedEventCount, TOKEN_ACTIVITY_ZONE) });
           } finally { observation[Symbol.dispose](); }
         } catch (error) {
           signal?.throwIfAborted();
-          cache.delete(id); failedSessions++;
+          cache.delete(id); failedSessions++; changed = true;
         }
+        // Yield after each replay so a cold build does not monopolize the host.
+        if (disk) await new Promise(resolve => setTimeout(resolve, 24));
       }
     }
-    await Promise.all([worker(), worker()]);
+    await worker();
+    if (changed && disk) await disk.save().catch(()=>{});
     const now = Date.now(), calendar = tokenActivityCalendar(now), totals = new Map();
     for (const entry of cache.values()) for (const [key, day] of entry.days) {
       const sum = totals.get(key) ?? { input: 0, output: 0, requests: 0, missingUsage: 0 };

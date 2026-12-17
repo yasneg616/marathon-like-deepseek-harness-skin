@@ -401,8 +401,9 @@ function createAcceptedMotionController(getMotion) {
     if(!root||root.nodeType!==1)return;
     if(excluded(root))return;
     if(root.matches('button'))decorateButton(root);
-    if(root.matches(composerSelector()))decorateComposer(root);
-    for(const node of root.querySelectorAll('button,'+composerSelector())){
+    const composer = composerSelector();
+    if(root.matches(composer))decorateComposer(root);
+    for(const node of root.querySelectorAll('button,'+composer)){
       if(node.localName==='button')decorateButton(node);else decorateComposer(node);
     }
   }
