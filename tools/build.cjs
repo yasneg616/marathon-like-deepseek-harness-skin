@@ -43,16 +43,14 @@ const source = fs.readFileSync(path.join(root, 'src/client.js'), 'utf8')
   .replace('__ZONE_ENTRY_OGG__', () => fs.readFileSync(path.join(root, 'assets/zone-entry.ogg')).toString('base64'))
   .replace('"__SKIN_CSS__"', JSON.stringify(css))
   .replace('"__MASTHEAD_SVG__"', JSON.stringify(svg));
-// Every module prefix the stylesheet is authored against. The runtime refuses to paint a
-// partial mapping, so it needs the complete expected set rather than "whatever resolved".
-const authoredPrefixes = [...new Set([...css.matchAll(/\.((?:_?[A-Za-z0-9][A-Za-z0-9_-]*?)_[a-z][A-Za-z0-9]*)/g)]
-  .map(match => match[1].slice(0, match[1].lastIndexOf('_'))))].sort();
+// Resolve host hashes at runtime without re-tokenizing the stylesheet and its embedded fonts.
+const signatures = require('../src/module-map.cjs').moduleSignatures(css);
 // Modules that own the shell: the frame grid, the sidebar tree, the workspace list and the
 // composer. Everything else (settings, plugin manager, deliverables) loads on demand, so making
 // the paint wait for those would hold the skin back until the user opens that page.
 const STRUCTURAL = new Set(['mP3x-q', 'wtg9ga', 'GAkraW', 'wnFoaW', 'RlGAzG', 'GRgSLq', 'Dc7zOa', 'WOwLGG', 'OUqwTW']);
-const structuralPrefixes = authoredPrefixes.filter(prefix => STRUCTURAL.has(prefix));
+const structuralPrefixes = signatures.map(([prefix]) => prefix).filter(prefix => STRUCTURAL.has(prefix)).sort();
 fs.mkdirSync(path.join(root, 'lib'), { recursive: true });
-fs.writeFileSync(path.join(root, 'lib/client.js'), source.replace('__AUTHORED_MODULES__', JSON.stringify(authoredPrefixes)).replace('__STRUCTURAL_MODULES__', JSON.stringify(structuralPrefixes)));
+fs.writeFileSync(path.join(root, 'lib/client.js'), source.replace('__AUTHORED_MODULES__', JSON.stringify(signatures)).replace('__STRUCTURAL_MODULES__', JSON.stringify(structuralPrefixes)));
 for (const name of ['token-activity-core.js', 'token-activity-host.js', 'desktop-icon-host.js', 'desktop-icon.ps1']) fs.copyFileSync(path.join(root, 'src', name), path.join(root, 'lib', name));
 console.log(JSON.stringify({ clientBytes: Buffer.byteLength(source), fontsEmbedded: 3, harnessLetters: [...svg.matchAll(/data-harness-letter="([A-Z])"/g)].map(x => x[1]).join('') }));

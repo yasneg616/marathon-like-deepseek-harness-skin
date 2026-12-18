@@ -32,20 +32,20 @@ window.__ModuleLoader__.load({
       let complete = false;
       try {
         const inventory = modulesFromDocument(document, ID);
-        mapping = mapModules(CSS, inventory);
+        mapping = mapSignatures(authored, inventory);
         complete = structural.every(prefix => mapping.has(prefix));
         if (!complete && mapping.size && Date.now() - started > 4000) complete = true;
       } catch { mapping = new Map(); }
-      // Only reached after an invalidation, which itself only happens when a class name that was
-      // never seen before appears. The rewrite cost is therefore paid a handful of times per
-      // session instead of on every render.
+      // Unrelated host styles still require a sweep, not another rewrite. Readiness can
+      // change at the grace deadline even when all the hashes are identical.
+      if (cssCache && complete === cssCache.complete && mapping.size === cssCache.mapping.size &&
+          [...mapping].every(([prefix, hash]) => cssCache.mapping.get(prefix) === hash)) return cssCache;
       cssCache = { css: complete ? rewrite(CSS, mapping) : '', mapping, complete };
       return cssCache;
     };
     // Empty is a legitimate intermediate answer: the tree may not be mounted yet. It is cached
     // like any other result and refreshed once new class names appear (see the observer below).
     const currentMapping = () => cssCache ?? resolveStyles();
-    const resolvedCss = () => currentMapping().css;
     // Inline query selectors such as `.wnFoaW_projectRow` use the same resolution. Rewriting a
     // selector with a partial mapping would point it at the wrong module, so it waits for the
     // complete set and otherwise falls back to the authored name.
@@ -63,8 +63,6 @@ window.__ModuleLoader__.load({
       const next = mapping.get(name.slice(0, split));
       return next ? next + name.slice(split) : name;
     };
-    // Discard the cached resolution; the next read recomputes it from the current DOM.
-    const invalidateModules = () => { cssCache = null; };
     const paintStyle = (style, palette) => {
       if (!style) return;
       const css = currentMapping().css + '\n' + palette;
@@ -238,8 +236,8 @@ window.__ModuleLoader__.load({
       // Re-resolve after the DOM gained class names, then repaint only if the mapping moved.
       const refreshStyles = () => {
         if (!ownedStyle) return;
-        invalidateModules();
-        syncAppearance();
+        const previous = cssCache;
+        if (resolveStyles() !== previous) syncAppearance();
       };
       function syncAppearance(snapshot = themeSnapshot()) {
         const mode = currentMode(snapshot);
@@ -341,11 +339,7 @@ window.__ModuleLoader__.load({
         // after this plugin, so newly added <style> elements are watched too; a resolution that
         // gains modules triggers one repaint. Token streaming only adds text nodes and elements,
         // which are ignored here, so the expensive path is not taken on every keystroke.
-        // Host stylesheets are injected lazily, one per module, as bundles load. The skin holds
-        // the paint back until every module it was authored against has appeared, so a late
-        // bundle only ever adds to a correct picture; an incomplete one is never shown.
-        // A sweep is coalesced to one animation frame, and a rewrite re-parses the whole injected
-        // stylesheet, so a burst of late bundles is throttled to one rewrite per second. The
+        // Coalesce late bundles into one animation frame and throttle sweeps to one per second. The
         // trailing timer preserves the final insertion even after the startup retry has fired.
         let sweep = 0, trailing = 0, lastSweep = -Infinity;
         const queueSweep = () => {
@@ -372,7 +366,7 @@ window.__ModuleLoader__.load({
         observer.observe(document.body, { childList: true, subtree: true });
         // A missing structural module must not leave the initial stylesheet blank indefinitely.
         // Explicitly retry once after the bounded four-second grace period.
-        const settleTimer = setTimeout(refreshStyles, 4100);
+        const settleTimer = setTimeout(() => { if (!cssCache?.complete) refreshStyles(); }, 4100);
         return () => {
           observer.disconnect();
           clearTimeout(settleTimer);
@@ -380,6 +374,8 @@ window.__ModuleLoader__.load({
           if (sweep) cancelAnimationFrame(sweep);
           style.remove();
           ownedStyle = undefined;
+          cssCache = null;
+          started = Date.now();
           for (const [key, value] of [['data-industrial-acid', previous.enabled], ['data-industrial-canvas', previous.canvas], ['data-industrial-mode', previous.mode], ['data-industrial-shell', previous.shell], ['data-industrial-motion', previous.motion], ['data-acid-chrome', previous.chrome], ['data-industrial-motion-set', previous.motionSet], ['data-acid-faction', null], ['data-acid-fglitch', null]]) {
             if (value === null) root.removeAttribute(key); else root.setAttribute(key, value);
           }
