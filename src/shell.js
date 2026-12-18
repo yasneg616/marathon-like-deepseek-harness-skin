@@ -76,7 +76,7 @@ function panelLabel(panel){return panel?String(panel).split(/[./:]/).filter(Bool
 function workspaceLabel(item,fallback='—'){return item?.title||item?.name||item?.path?.split(/[\\/]/).filter(Boolean).at(-1)||fallback;}
 function todayTokenTotal(view){
   if(!Array.isArray(view?.data?.days))return null;
-  const today=tokenActivityCalendar().find(day=>day.today),record=view.data.days.find(day=>day.date===today?.date);
+  const today=activityToday(),record=view.data.days.find(day=>day.date===today);
   return (record?.input??0)+(record?.output??0);
 }
 function todayTokens(view){const total=todayTokenTotal(view);return total==null?'—':compactTokens(total);}
