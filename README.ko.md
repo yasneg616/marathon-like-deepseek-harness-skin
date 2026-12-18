@@ -8,7 +8,7 @@
 
 [![GitHub release](https://img.shields.io/github/v/release/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=A4C639)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/latest) [![Stars](https://img.shields.io/github/stars/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=252B31)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/stargazers) [![MIT](https://img.shields.io/badge/license-MIT-A4C639?style=flat-square)](LICENSE)
 
-[**다운로드 v3.6.0**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz) · [릴리스](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [문제 신고](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
+[**다운로드 v3.6.1**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/dsh-industrial-acid-skin-3.6.1.tgz) · [릴리스](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [문제 신고](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
 
 </div>
 
@@ -61,7 +61,7 @@ LED 숫자 전환, 이벤트 기반 도트 효과, 모션 단계 및 모션 감�
 3. **설정 → 일반 설정 → 스킨 모양**에서 색상, 모션, 소리를 조정합니다. 지원되는 이전 버전에서 업데이트하면 기존 설정이 유지됩니다.
 
 ```text
-https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz
+https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/dsh-industrial-acid-skin-3.6.1.tgz
 ```
 
 Harness에서 플러그인을 비활성화하면 기본 모양으로 돌아갑니다. 제거, 소스 설치 및 선택적 데스크톱 어댑터는 설치 가이드를 참고하세요.
@@ -71,15 +71,15 @@ Harness에서 플러그인을 비활성화하면 기본 모양으로 돌아갑�
 Windows / macOS 지원을 선언합니다. Windows 기본 창 버튼에는 추가 어댑터가 필요 없습니다. macOS의 일부 창 제어에는 손쉬운 사용 권한이 필요할 수 있으며 실제 환경의 제보를 환영합니다.
 
 ```text
->=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0
+>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0
 ```
 
 ## 문서 및 개발
 
 - [자세한 설치 및 롤백(중국어)](docs/INSTALL.md)
-- [릴리스 노트(중국어) v3.6.0](docs/RELEASE-v3.6.0.md)
+- [릴리스 노트(중국어) v3.6.1](docs/RELEASE-v3.6.1.md)
 - [전체 프로젝트 이력 — 기존 README 전문(중국어)](README.history.zh.md)
-- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/SHA256SUMS.txt)
+- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/SHA256SUMS.txt)
 
 개발에는 Node.js 22 이상이 필요하며 배포 패키지 설치에는 필요하지 않습니다.
 
