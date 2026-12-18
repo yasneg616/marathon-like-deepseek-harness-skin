@@ -8,7 +8,7 @@
 
 [![GitHub release](https://img.shields.io/github/v/release/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=A4C639)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/latest) [![Stars](https://img.shields.io/github/stars/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=252B31)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/stargazers) [![MIT](https://img.shields.io/badge/license-MIT-A4C639?style=flat-square)](LICENSE)
 
-[**Download v3.6.0**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz) · [Releases](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [Issues](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
+[**Download v3.6.1**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/dsh-industrial-acid-skin-3.6.1.tgz) · [Releases](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [Issues](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
 
 </div>
 
@@ -61,7 +61,7 @@ An 18-week activity grid, adjustable thresholds and daily reported input/output 
 3. Open **Settings → General → Skin appearance** to configure color, motion and sound. Existing settings are retained when upgrading from supported earlier releases.
 
 ```text
-https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz
+https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/dsh-industrial-acid-skin-3.6.1.tgz
 ```
 
 Disable the plugin in Harness to return to the default appearance. See the installation guide for removal, source installation and the optional desktop adapter.
@@ -71,15 +71,15 @@ Disable the plugin in Harness to return to the default appearance. See the insta
 Declared support: Windows / macOS; the standard Windows caption does not need the optional adapter. Some macOS window operations may require accessibility permissions; further Mac testing is welcome.
 
 ```text
->=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0
+>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0
 ```
 
 ## Documentation & development
 
 - [Detailed installation and rollback](docs/INSTALL.md)
-- [Release notes v3.6.0](docs/RELEASE-v3.6.0.md)
+- [Release notes v3.6.1](docs/RELEASE-v3.6.1.md)
 - [Full project history — Previous full README (Chinese)](README.history.zh.md)
-- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/SHA256SUMS.txt)
+- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/SHA256SUMS.txt)
 
 Requires Node.js 22+ for development; not needed for release installation.
 

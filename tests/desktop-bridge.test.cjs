@@ -40,6 +40,7 @@ test('caption transform preserves desktop guards and requires every known source
   assert.equal(SUPPORTED_DESKTOPS['5fa8a6b21bceb8f3e99e30efa2270efd0cc773a11e42aa0488f804a64b34e637'],'0.2.2-rc.1');
   assert.equal(SUPPORTED_DESKTOPS['a9d03513bcd6028132cb9e8061715a0ffb42267d027aff42a4a87f4d1b38ced1'],'0.3.0-rc.1');
   assert.equal(SUPPORTED_DESKTOPS['b2797da5153a08e465f13b1735590a516f289c6b6cebfa4422679bb3290e92c4'],'0.3.0-rc.2');
+  assert.equal(SUPPORTED_DESKTOPS['027428d8f64dee22170ab782af96322358345a7fec0e1b81430fc730b3bf9e02'],'0.3.0-rc.4');
 });
 
 test('archive rebuild changes only named entries and preserves their integrity metadata',()=>{

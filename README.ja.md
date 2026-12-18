@@ -8,7 +8,7 @@
 
 [![GitHub release](https://img.shields.io/github/v/release/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=A4C639)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/latest) [![Stars](https://img.shields.io/github/stars/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=252B31)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/stargazers) [![MIT](https://img.shields.io/badge/license-MIT-A4C639?style=flat-square)](LICENSE)
 
-[**ダウンロード v3.6.0**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz) · [リリース](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [不具合報告](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
+[**ダウンロード v3.6.1**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/dsh-industrial-acid-skin-3.6.1.tgz) · [リリース](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [不具合報告](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
 
 </div>
 
@@ -61,7 +61,7 @@ LED 数字の切り替え、イベント連動のドット表現、モーショ�
 3. **設定 → 一般設定 → スキン外観** から配色、モーション、サウンドを調整できます。対応する旧版からの更新では外観設定を引き継ぎます。
 
 ```text
-https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/dsh-industrial-acid-skin-3.6.0.tgz
+https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/dsh-industrial-acid-skin-3.6.1.tgz
 ```
 
 プラグインを無効にすることで既定の外観に戻せます。削除、ソースからのインストール、任意のデスクトップアダプターは導入ガイドを参照してください。
@@ -71,15 +71,15 @@ https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/downlo
 Windows / macOS を対応対象として宣言しています。Windows の標準ウィンドウ操作に追加アダプターは不要です。macOS の一部操作ではアクセシビリティ権限が必要になる場合があります。実機での報告を歓迎します。
 
 ```text
->=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0
+>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0
 ```
 
 ## ドキュメントと開発
 
 - [インストールと復元の詳細（中国語）](docs/INSTALL.md)
-- [リリースノート（中国語） v3.6.0](docs/RELEASE-v3.6.0.md)
+- [リリースノート（中国語） v3.6.1](docs/RELEASE-v3.6.1.md)
 - [これまでの更新履歴 — 旧 README 全文（中国語）](README.history.zh.md)
-- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.0/SHA256SUMS.txt)
+- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/SHA256SUMS.txt)
 
 開発には Node.js 22 以上が必要です。配布パッケージの導入には不要です。
 

@@ -27,3 +27,9 @@ test('installed host maps right sidebar and font controls to their actual styles
   assert.deepEqual(report.unresolved, []);
   assert.equal(report.staleSelectors, 0);
 });
+
+test('the skin and theme peer both accept DSH 0.3.0-rc.4', () => {
+  const pkg = require('../package.json');
+  assert.ok(pkg.engines.dsh.split(' || ').includes('0.3.0-rc.4'));
+  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-client-ui-theme'], pkg.engines.dsh);
+});
