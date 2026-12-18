@@ -99,7 +99,7 @@ function resolvePrefix(locals, candidates) {
   }
   if (!best) return null;
   // A one-name signature cannot tell different modules apart, regardless of their size.
-  if (locals.size < 2 && matches > 1) return null;
+  if ((locals.size ?? locals.length) < 2 && matches > 1) return null;
   return best.prefix;
 }
 
@@ -112,13 +112,14 @@ function modulesFromDocument(doc, ownMark) {
   return modulesFromDom(doc);
 }
 
-function mapModules(css, candidates) {
-  const mapping = new Map();
+// Only the host inventory changes between sweeps. Compile the authored signatures into
+// arrays so the build can embed them in the client without serializing Maps or Sets.
+function moduleSignatures(css) {
   const byPrefix = tokensOf(css);
   // Larger signatures first so the most specific module claims its hash first; ties are ordered
   // by name to keep the result identical across runs.
   const ordered = [...byPrefix].sort((a, b) => b[1].size - a[1].size || (a[0] < b[0] ? -1 : 1));
-  for (const [prefix, locals] of ordered) {
+  return ordered.map(([prefix, locals]) => {
     // The stylesheet only references a common local name for these components. Include the
     // other stable names used by the host so unrelated panels and arrows cannot win the match.
     const extra = prefix === 'OUqwTW' ? ['tabBody'] : prefix === '_0Fr0Ha' ? ['stepper', 'arrows']
@@ -131,10 +132,21 @@ function mapModules(css, candidates) {
     if (prefix === 'wtg9ga') {
       for (const local of ['newSessionRow', 'panelActive', 'panelEntry', 'panelEntryActive', 'panelUnpin', 'scrollRegion', 'scrollArea', 'scrollFade']) signature.delete(local);
     }
-    const hit = resolvePrefix(signature, candidates);
+    return [prefix, [...signature]];
+  });
+}
+
+function mapSignatures(signatures, candidates) {
+  const mapping = new Map();
+  for (const [prefix, locals] of signatures) {
+    const hit = resolvePrefix(locals, candidates);
     if (hit) mapping.set(prefix, hit); // Unchanged hashes still count as resolved for first paint.
   }
   return mapping;
+}
+
+function mapModules(css, candidates) {
+  return mapSignatures(moduleSignatures(css), candidates);
 }
 
 function rewrite(source, mapping) {
@@ -149,5 +161,5 @@ function rewrite(source, mapping) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { TOKEN, parseToken, tokensOf, modulesFromDom, modulesFromStylesheets, modulesFromDocument, resolvePrefix, mapModules, rewrite };
+  module.exports = { TOKEN, parseToken, tokensOf, modulesFromDom, modulesFromStylesheets, modulesFromDocument, resolvePrefix, moduleSignatures, mapSignatures, mapModules, rewrite };
 }

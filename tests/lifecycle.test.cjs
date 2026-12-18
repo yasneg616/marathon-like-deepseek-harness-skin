@@ -27,10 +27,12 @@ function harness(options = {}) {
     Element: class Element {},AbortController,MutationObserver:class{constructor(callback){observers.push(callback);}observe(){}disconnect(){}},setTimeout,clearTimeout,innerHeight:1000,
     ...options.clock,
     window: { addEventListener: (name, fn) => { if (!windowEvents.has(name)) windowEvents.set(name, new Set()); windowEvents.get(name).add(fn); }, removeEventListener: (name, fn) => windowEvents.get(name)?.delete(fn), __ModuleLoader__: { load: declaration => { exports = declaration.factory(() => ({ createElement: (...args) => args, useState: value => [value, () => {}], useEffect: () => {}, useLayoutEffect: () => {}, useRef: current => ({ current }), useId: () => ':acid:', useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot() })); } } },
-    document: { documentElement: html, head: { appendChild: node => styles.add(node) },body:{append:node=>bodies.add(node)},addEventListener(){},removeEventListener(){},querySelectorAll(selector){if(selector==='style')stylesheetReads++;return [];},querySelector(){return null},createElement:makeNode },
+    document: { documentElement: html, head: { appendChild: node => styles.add(node) },body:{append:node=>bodies.add(node)},addEventListener(){},removeEventListener(){},querySelectorAll(selector){if(selector==='style'){stylesheetReads++;return options.sheets??[];}return [];},querySelector(){return null},createElement:makeNode },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) }
   });
-  vm.runInContext(fs.readFileSync(path.join(root, 'lib/client.js'), 'utf8'), context);
+  const client = fs.readFileSync(path.join(root, 'lib/client.js'), 'utf8')
+    .replace("return { inject: ['slots'", "return { currentMapping, moduleSelector, authored, structural, inject: ['slots'");
+  vm.runInContext(client, context);
   const ctx = {
     uiWorkspace: { view: { setGroupBy: mode => { nativeGrouping = mode; } } },
     inject: (_names, fn) => ctx.effect(() => fn(ctx)),
@@ -394,6 +396,55 @@ test('the workspace colour follow can be switched off and syncs across windows',
   runtime.storage.set(key,'bogus');runtime.notifyStorage(key);
   assert.equal(masthead().useAppearance().workspaceAccent,'on');
   runtime.dispose();
+});
+
+test('unrelated styles reuse the resolved skin, but replacing a hash at the same size repaints', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
+  const sheets = [];
+  const runtime = harness({ sheets, clock: {
+    Date, setTimeout, clearTimeout,
+    requestAnimationFrame: fn => setTimeout(fn, 0), cancelAnimationFrame: clearTimeout
+  } });
+  const { authored, structural, currentMapping, moduleSelector } = runtime.exports;
+  assert.deepEqual([...structural], ['GAkraW', 'GRgSLq', 'OUqwTW', 'RlGAzG', 'WOwLGG', 'mP3x-q', 'wnFoaW', 'wtg9ga']);
+  const sheet = hash => ({ nodeType: 1, tagName: 'STYLE', textContent: authored.flatMap(([prefix, names]) =>
+    names.map(name => `.${prefix === 'wtg9ga' ? hash : prefix}_${name}{}`)).join('') });
+  sheets.push(sheet('first'));
+  runtime.exports.apply(runtime.ctx, {});
+  t.after(() => runtime.dispose());
+  const initial = currentMapping(), reads = runtime.stylesheetReads();
+  const [style] = runtime.styles;
+  assert.equal(initial.complete, true);
+  assert.equal(moduleSelector('.wtg9ga_root'), '.first_root');
+  assert.ok(style.textContent.includes('.first_root'));
+  t.mock.timers.tick(4200);
+  assert.equal(runtime.stylesheetReads(), reads, 'a complete shell needs no startup retry');
+  sheets.push({ nodeType: 1, tagName: 'STYLE', textContent: '.unrelated_anotherRule{}' });
+  runtime.observers[0]([{ addedNodes: [sheets[1]] }]);
+  t.mock.timers.tick(1);
+  assert.equal(runtime.stylesheetReads(), reads + 1);
+  assert.equal(currentMapping(), initial, 'a sweep without a full CSS rewrite');
+  sheets[0] = sheet('second');
+  runtime.observers[0]([{ addedNodes: [sheets[0]] }]);
+  t.mock.timers.tick(1100);
+  assert.equal(currentMapping().mapping.size, initial.mapping.size);
+  assert.equal(moduleSelector('.wtg9ga_root'), '.second_root');
+  assert.ok(style.textContent.includes('.second_root'));
+  assert.ok(!style.textContent.includes('.first_root'));
+});
+
+test('the grace timer can paint a partial host even when its hashes have not changed', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
+  const sheets = [{ textContent: '.RIGHT_panel{} .RIGHT_tabBody{}' }];
+  const runtime = harness({ sheets, clock: { Date, setTimeout, clearTimeout } });
+  runtime.exports.apply(runtime.ctx, {});
+  t.after(() => runtime.dispose());
+  const [style] = runtime.styles;
+  assert.equal(runtime.exports.currentMapping().css, '');
+  assert.ok(!style.textContent.includes('.RIGHT_panel'));
+  t.mock.timers.tick(4101);
+  assert.equal(runtime.exports.currentMapping().complete, true);
+  assert.ok(style.textContent.includes('.RIGHT_panel'));
 });
 
 test('late host styles received during the throttle window get a trailing refresh', t => {
