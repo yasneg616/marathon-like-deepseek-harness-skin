@@ -8,7 +8,7 @@ function HeroMark({t,useAppearance}){
 }
 function SettingsHeader({t}){return h('strong',{className:'acid-settings-title'},t('settings'));}
 
-function NativeDialog({title,children,onClose,className=''}){
+function NativeDialog({title,children,onClose,className='',id,label=title,closeLabel='关闭'}){
   const ref=React.useRef(null),alive=React.useRef(true);
   const close=()=>{const finish=()=>{if(alive.current)onClose();};if(ref.current&&activeAcceptedMotion)activeAcceptedMotion.closeSurface(ref.current,finish,'dialog');else finish();};
   React.useEffect(()=>{alive.current=true;const dialog=ref.current;dialog.showModal();return()=>{alive.current=false;if(dialog.open)dialog.close();};},[]);
@@ -17,8 +17,8 @@ function NativeDialog({title,children,onClose,className=''}){
   // could drag the window instead of clicking; a double click there maximized the window, and only
   // then did the key work. Portalling to <body> takes the dialog and its backdrop out of the drag
   // region.
-  return createPortal(h('dialog',{ref,className:'acid-dialog '+className,onCancel:event=>{event.preventDefault();close();},onClose:()=>{if(alive.current)onClose();},onClick:event=>{if(event.target===ref.current){const rect=ref.current.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}},'aria-label':title},
-    h('div',{className:'acid-dialog-heading'},h('h2',null,title),h('button',{type:'button','aria-label':'关闭',onClick:close},'×')),children),document.body);
+  return createPortal(h('dialog',{ref,id,className:'acid-dialog '+className,onCancel:event=>{event.preventDefault();close();},onClose:()=>{if(alive.current)onClose();},onClick:event=>{if(event.target===ref.current){const rect=ref.current.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}},'aria-label':label},
+    h('div',{className:'acid-dialog-heading'},h('h2',null,title),h('button',{type:'button','aria-label':closeLabel,onClick:close},'×')),children),document.body);
 }
 
 function WorkspaceRailButtons({items,numbers,workspaceId,onPick,t,colors,onColor}){
@@ -91,6 +91,120 @@ function sysStatus(view){
 }
 function hudOps(ids,activity,shownId,numbers){
   return ids.filter(id=>id!==shownId&&activity[id]).sort((a,b)=>HUD_OP_RANK[activity[a]]-HUD_OP_RANK[activity[b]]||(numbers?.[a]??1e9)-(numbers?.[b]??1e9));
+}
+// Count the sessions behind each OPS state from the status snapshot the HUD already reads.
+function workspaceSessionCounts(items,statuses){
+  const out={};
+  for(const item of items||[]){
+    const counts={attention:0,working:0,done:0};
+    for(const id of item?.sessionIds||[]){
+      const state=WORKSPACE_ACTIVITY[sessionActivityRank(statuses?.get?.(id))];
+      if(state)counts[state]++;
+    }
+    if(counts.attention||counts.working||counts.done)out[String(item.workspaceId)]=counts;
+  }
+  return out;
+}
+// OPS opens the session that needs attention instead of its workspace's blank/new-session page.
+function opsWorkspaces(items,archived){
+  if(!archived?.length)return items;
+  const hidden=new Set(archived);
+  return items.map(item=>({...item,sessionIds:item.sessionIds?.filter(id=>!hidden.has(id))}));
+}
+// Match the native sidebar: nested conversations belong to the visible ancestor's row.
+function opsRootId(id,byId){
+  const seen=new Set();
+  while(byId[id]?.origin==='subagent'||byId[id]?.origin==='side'){
+    if(seen.has(id))return;
+    seen.add(id);id=byId[id].parentId;
+  }
+  return byId[id]?id:undefined;
+}
+// The badge counts its highest-priority state only. The picker also includes unread completions; a
+// session with several flags gets one row, at its highest priority.
+function opsSessionTargets(item,statuses,byId,projections,hasChildren){
+  const waiting=[],working=[],unread=[],parents=new Set(),members=new Set(item?.sessionIds);
+  for(const id of members){
+    const child=byId?.[id];
+    if(child?.origin!=='subagent'&&child?.origin!=='side')continue;
+    members.delete(id);
+    if(!child.blank&&child.origin==='subagent'&&(statuses.get(id)?.running??child.running)){
+      const root=opsRootId(id,byId);
+      if(root&&members.has(root))parents.add(root);
+    }
+  }
+  for(const id of members){
+    const summary=byId?.[id];
+    if(!summary||summary.blank||summary.archived)continue;
+    const status=statuses.get(id),state=WORKSPACE_ACTIVITY[sessionActivityRank(status)];
+    const subagents=projections?.[id]?.values?.subagentCatalog?.filter(child=>statuses.get(child.id)?.running??byId?.[child.id]?.running).length??0;
+    const row=state=>({id,title:summary.title?.trim(),state,unread:status?.completionUnread===true,subagents});
+    if(state==='attention')waiting.push(row(state));
+    else if(status?.running??summary.running)working.push(row('working'));
+    else if(parents.has(id)||hasChildren&&subagents>0){
+      // Only a known parent is a navigation target, never an aggregate child count.
+      working.push(row('agents'));
+    }else if(state==='done')unread.push(row(state));
+  }
+  return waiting.concat(working,unread);
+}
+function routeOps(props,item,rows,choose,selected){
+  if(!item)return;
+  if(selected!=null){
+    if(!props.openSession||!rows.some(row=>row.id===selected))return;
+    // The workspace-option pointer/key handler already captured the stage for this row.
+    choose(null);props.openSession(selected);return;
+  }
+  if(props.openSession&&rows.length>1){
+    props.sound?.('open');choose(String(item.workspaceId));return;
+  }
+  props.motion?.()?.captureStage();
+  if(props.openSession&&rows.length)props.openSession(rows[0].id);
+  else props.pickWorkspace(item.workspaceId);
+}
+function BackgroundOps({owner,items,ops,numbers,identity,marks,activity,counts,statuses,faction}){
+  const {t,useSessions}=owner;
+  const [picker,setPicker]=React.useState(null);
+  const watch=!!(picker||ops.length);
+  const byId=useSessions(state=>watch?state.byId:null);
+  const projections=useSessions(state=>watch?state.projectionsBySession:null);
+  const itemFor=id=>items.find(item=>String(item.workspaceId)===id);
+  const targets=(item,source=statuses)=>{
+    const hasChildren=!!projections?.[String(item?.workspaceId)]?.values?.subagentCatalog?.length;
+    return opsSessionTargets(item,source,byId,projections,hasChildren);
+  };
+  const live=()=>owner.statusSource?.getSnapshot?.()??statuses;
+  const open=(item,selected)=>routeOps(owner,item,targets(item,live()),setPicker,selected);
+  const target=picker==null?null:itemFor(picker),rows=target?targets(target):[];
+  const context=target?`${formatWorkspaceIndex(numbers[picker]??1)} / ${workspaceLabel(target)}`:'';
+  React.useEffect(()=>{if(picker!=null&&!target)setPicker(null);},[picker,target]);
+  const close=()=>{owner.sound?.('back');setPicker(null);};
+  return h(React.Fragment,null,
+    h('div',{className:'acid-hud-ops'},h('span',{className:'acid-hud-label'},'OPS'),
+      ops.length?ops.slice(0,4).map(id=>{
+        const item=itemFor(id),state=activity[id],number=formatWorkspaceIndex(numbers[id]??1),name=workspaceLabel(item);
+        const size=owner.openSession?targets(item).length:0,multi=size>1,expanded=picker===id;
+        const count=counts?.[id]?.[state]??0,label=hudOpLabel(state,faction)+(count?'·'+count:'');
+        const unit=state==='attention'?'pending':state==='working'?'running':'unread';
+        const title=[`${number} ${name}`,t(`ws.${state}`),count?`${count} ${unit}`:null].filter(Boolean).join(' · ');
+        const hint=title+' · '+(multi?`${t('ops.pick')} (${size})`:size?t('ops.open'):t('workspace'));
+        return h('button',{key:id,type:'button',className:'acid-hud-op','data-state':state,style:{'--acid-ws-id':identity[id]},title:hint,'aria-label':hint,'aria-haspopup':multi||expanded?'dialog':undefined,'aria-expanded':multi||expanded?expanded:undefined,'aria-controls':expanded?'acid-ops-dialog':undefined,onClick:()=>open(item)},
+          h(WorkspaceMark,{mark:marks[id],state,className:'acid-hud-op-mark'}),h('span',{className:'acid-hud-op-text'},h('b',null,number,multi?' ▾':''),h('span',null,label)));
+      }):h('span',{className:'acid-hud-quiet'},hudOpLabel('quiet',faction)),
+      ops.length>4?h('span',{className:'acid-hud-more'},`+${ops.length-4}`):null),
+    target?h(NativeDialog,{id:'acid-ops-dialog',title:`OPS · ${t('ops.pick')}`,label:`${t('ops.pick')} · ${context}`,closeLabel:t('ops.close'),
+      className:'acid-workspace-dialog acid-ops-dialog'+(rows.length<=2?' acid-ops-compact':''),onClose:close},
+      h('div',{className:'acid-ops-context',style:{'--acid-ws-id':identity[picker]}},context),
+      rows.length?rows.map(({id,title,state,unread,subagents},index)=>{
+        const name=title||t('ops.untitled');
+        const status=state==='done'?t('ops.unread'):t(state==='agents'?'ops.agents':`ws.${state}`);
+        const subagentText=subagents?` · ${subagents} ${t(subagents===1?'ops.subagent':'ops.subagents')}`:'';
+        return h('button',{key:id,type:'button',className:'acid-workspace-option acid-ops-session','data-state':state,'data-unread':unread?'':undefined,title:name,
+          onClick:()=>open(target,id)},
+          h('span',{className:'acid-workspace-number'},hudCount(index+1)),
+          h('span',{className:'acid-ops-detail'},h('strong',null,name),h('small',null,status,unread&&state!=='done'?` · ${t('ops.unread')}`:null,' · ',String(id).slice(-6),subagentText)),
+          h('span',{'aria-hidden':true},'↗'));
+      }):h('p',{role:'status'},t('ops.empty'))):null);
 }
 // 01 COLOR SYSTEM: workspace colours lead (colour sets + every workspace), then the reading canvas,
 // then interaction and the standby colour (the old acid accent, used only when no workspace is open).
@@ -170,7 +284,13 @@ function syncCaptionProbe(accent){
 }
 function Masthead(props){
   const items=props.useWorkspaces(state=>state.items);
-  const current=props.useSessions(state=>Object.values(state.byId).find(session=>(session.retainedBy?.mainView??0)>0)?.id);
+  // A subagent's own Session is folded into its visible ancestor's row, as the native sidebar does.
+  const current=props.useSessions(({byId})=>{
+    const id=Object.values(byId).find(session=>(session.retainedBy?.mainView??0)>0)?.id;
+    return opsRootId(id,byId)??id;
+  });
+  const archived=props.useWorkspaces(state=>state.archivedSessionIds??[]);
+  const opsItems=React.useMemo(()=>opsWorkspaces(items,archived),[items,archived]);
   const panel=props.usePanelInfo(state=>state.activePanelId),numbers=workspaceNumbers(items),ordered=sortByNumber(items,numbers),workspace=workspaceContext(items,current,numbers);
   const appearance=props.useAppearance();
   // Identity is resolved once for the whole list: the masthead paints the active workspace with it,
@@ -208,7 +328,8 @@ function Masthead(props){
   const accent=faction?FACTIONS[faction].palette.accent:identityColor??null;
   const statusSource=props.statusSource??idleStatusSource;
   const statuses=React.useSyncExternalStore(statusSource.subscribe,statusSource.getSnapshot,statusSource.getSnapshot);
-  const activity=workspaceActivity(items,statuses);
+  const activity=workspaceActivity(opsItems,statuses);
+  const sessionCounts=React.useMemo(()=>workspaceSessionCounts(opsItems,statuses),[opsItems,statuses]);
   // An agent at work anywhere sets data-acid-busy; the contract's house layer moves only then.
   const busy=Object.values(activity).includes('working');
   React.useEffect(()=>{const root=document.documentElement;if(busy)root.setAttribute('data-acid-busy','');else root.removeAttribute('data-acid-busy');return()=>root.removeAttribute('data-acid-busy');},[busy]);
@@ -218,7 +339,7 @@ function Masthead(props){
   const tokenStore=props.tokenStore??EMPTY_TOKEN_STORE;
   const tokenView=React.useSyncExternalStore(tokenStore.subscribe,tokenStore.getSnapshot,tokenStore.getSnapshot);
   const shownId=workspace?String(workspace.workspaceId):null;
-  const shownItem=shownId?items.find(item=>String(item.workspaceId)===shownId):null;
+  const shownItem=shownId?opsItems.find(item=>String(item.workspaceId)===shownId):null;
   let running=0,waiting=0;
   for(const status of statuses.values?.()??[]){if(status?.running===true)running++;if(status?.pendingInteraction!==undefined)waiting++;}
   const ops=hudOps(ordered.map(item=>String(item.workspaceId)),activity,shownId,numbers);
@@ -382,15 +503,7 @@ function Masthead(props){
           // Today's total with the live arrival rate beside it (dot-motion.js draws the meter).
           ?h('b',{className:'acid-hud-tokens'},h('span',null,value),h('canvas',{className:'acid-hud-rate','aria-hidden':true,ref:canvas=>props.dots?.()?.attachRate(canvas)}))
           :h('b',null,value)))),
-      h('div',{className:'acid-hud-ops'},h('span',{className:'acid-hud-label'},'OPS'),
-        ops.length?ops.slice(0,4).map(id=>{
-          const state=activity[id],number=formatWorkspaceIndex(numbers[id]??1),name=workspaceLabel(items.find(item=>String(item.workspaceId)===id));
-          return h('button',{key:id,type:'button',className:'acid-hud-op','data-state':state,style:{'--acid-ws-id':identity[id]},title:`${number} ${name} · ${props.t(`ws.${state}`)}`,'aria-label':`${number} ${name} · ${props.t(`ws.${state}`)}`,onClick:()=>{
-            if(id===workspace?.workspaceId){props.goHome();return;}
-            props.motion()?.captureStage();props.pickWorkspace(id);
-          }},h(WorkspaceMark,{mark:marks[id],state,className:'acid-hud-op-mark'}),h('span',{className:'acid-hud-op-text'},h('b',null,number),h('span',null,hudOpLabel(state,faction))));
-        }):h('span',{className:'acid-hud-quiet'},hudOpLabel('quiet',faction)),
-        ops.length>4?h('span',{className:'acid-hud-more'},`+${ops.length-4}`):null)),
+      h(BackgroundOps,{owner:props,items:opsItems,ops,numbers,identity,marks,activity,counts:sessionCounts,statuses,faction})),
     winChrome?h('div',{className:'acid-window-controls','data-acid-chrome':'vertical','data-acid-mac':macCaption&&!native?'true':undefined},
       // On macOS the desktop bridge offers no minimize or zoom channel at all, so those two
       // buttons are present but disabled rather than silently dead. Closing is wired, because
