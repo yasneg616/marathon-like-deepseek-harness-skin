@@ -3,6 +3,16 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
+// Host tests must never access the user's real session cache.
+const previousHome = process.env.DSH_HOME;
+const home = fs.mkdtempSync(path.join(process.cwd(), 'acid-activity-'));
+process.env.DSH_HOME = home;
+test.after(() => {
+  if (previousHome === undefined) delete process.env.DSH_HOME;
+  else process.env.DSH_HOME = previousHome;
+  fs.rmSync(home, { recursive: true, force: true });
+});
+
 const load = () => import('../src/token-activity-core.js');
 const event = (seq, time, input, output, extra = {}) => ({ seq, time, type: 'assistant/message', data: { usage: { inputTokens: input, outputTokens: output, ...extra } } });
 
@@ -124,4 +134,47 @@ test('calendar remains collapsible when persistent storage is unavailable', () =
   runtime.store.setCollapsed(true);assert.equal(runtime.store.getSnapshot().collapsed,true);
   runtime.store.setCollapsed(false);assert.equal(runtime.store.getSnapshot().collapsed,false);
   runtime.dispose();
+});
+
+test('warm starts only replay changed or live sessions and recover from damaged cache', async () => {
+  const { createTokenActivityAggregator } = await import('../src/token-activity-host.js');
+  const ids = ['session-a', 'session-b'], calls = [];
+  const file = id => path.join(home, 'sessions', 'workspace', id, 'session.v4.jsonl.zstd');
+  for (const id of ids) {
+    fs.mkdirSync(path.dirname(file(id)), { recursive: true });
+    fs.writeFileSync(file(id), 'fixture');
+  }
+  let live = false, amount = 2;
+  const ctx = { sessionQuery: {
+    listSessions: async () => ids.map(id => ({ header: { id }, live: live && id === ids[0] })),
+    observeSession: async id => {
+      calls.push(id);
+      return { source: live ? 'live' : 'prepared', cursor: amount, inheritedEventCount: 1,
+        events: [event(0, Date.now(), 100, 0), event(1, Date.now(), id === ids[0] ? amount : 3, 1)],
+        [Symbol.dispose]() {} };
+    }
+  } };
+  async function check(expected, total) {
+    calls.length = 0;
+    const host = createTokenActivityAggregator(ctx);
+    const [a, b] = await Promise.all([host.snapshot(), host.snapshot()]);
+    assert.equal(a, b);
+    assert.equal(a.failedSessions, 0);
+    assert.deepEqual(calls, expected);
+    assert.equal(a.days.find(day => day.today).input, total);
+  }
+  await check(ids, 5);
+  await check([], 5);
+  fs.appendFileSync(file(ids[0]), 'more');
+  amount = 5;
+  await check([ids[0]], 8);
+  ids.pop();
+  await check([], 5);
+  live = true;
+  amount = 6;
+  await check(ids, 6);
+  live = false;
+  await check(ids, 6);
+  fs.writeFileSync(path.join(home, 'cache', 'industrial-acid-activity-v1.json'), '{bad');
+  await check(ids, 6);
 });
