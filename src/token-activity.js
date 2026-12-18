@@ -35,15 +35,20 @@ function createTokenActivityStore(ctx) {
       try { publish({ collapsed: localStorage.getItem(ACTIVITY_COLLAPSED_PREF) === 'true' }); } catch {}
     }
   };
-  const onVisible = () => { if (document.visibilityState !== 'hidden') read(); };
+  let initial;
+  const onVisible = () => { if (!initial && document.visibilityState !== 'hidden') read(); };
   ctx.effect(() => {
     window.addEventListener('storage', onStorage); document.addEventListener('visibilitychange', onVisible);
     const disconnect = ctx.connection?.generation?.subscribe(onVisible);
     // The daily counter is a calendar, not a live meter: five minutes is enough for the HUD and
     // keeps the session-log rescan off the host while a turn is streaming.
-    if (ctx.connection?.rpc?.call) { read(); timer = setInterval(read, 300000); }
+    if (ctx.connection?.rpc?.call) {
+      if (typeof setTimeout === "function") initial = setTimeout(() => { initial = undefined; read(); }, 8500);
+      else read();
+      timer = setInterval(read, 300000);
+    }
     else publish({ status: 'unavailable' });
-    return () => { disposed = true; if (timer !== undefined) clearInterval(timer); controller?.abort(); disconnect?.(); listeners.clear(); window.removeEventListener('storage', onStorage); document.removeEventListener('visibilitychange', onVisible); };
+    return () => { disposed = true; if (initial !== undefined) clearTimeout(initial); if (timer !== undefined) clearInterval(timer); controller?.abort(); disconnect?.(); listeners.clear(); window.removeEventListener('storage', onStorage); document.removeEventListener('visibilitychange', onVisible); };
   }, `${ID}: daily token activity`);
   return {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }, getSnapshot: () => view, refresh: read,

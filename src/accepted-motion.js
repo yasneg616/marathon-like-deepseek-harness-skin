@@ -422,8 +422,9 @@ function createAcceptedMotionController(getMotion) {
     // Class only, for every button: a write with no style read. Any read forces a whole-document
     // recalc, and a streaming turn delivers batches far faster than that recalc can complete.
     if(root.matches('button'))markButton(root);
-    if(root.matches(composerSelector()))decorateComposer(root);
-    for(const node of root.querySelectorAll('button,'+composerSelector())){
+    const composer = composerSelector();
+    if(root.matches(composer))decorateComposer(root);
+    for(const node of root.querySelectorAll('button,'+composer)){
       if(node.localName==='button')markButton(node);else decorateComposer(node);
     }
   }
