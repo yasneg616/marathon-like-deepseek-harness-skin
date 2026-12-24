@@ -46,3 +46,9 @@ test('rows of menu-material lists (the composer / and @ menus) print in ink on t
   assert.ok(rows.some(line => /:is\(:hover,:focus-visible,\[data-highlighted\]\)\{background:var\(--mn-ink,#0B0C0D\)!important;color:var\(--mn-sheet,#ECECE8\)!important/.test(line)));
   assert.match(source, /\[data-menu-material\]\)/, 'a surface marked as menu material is a paper sheet too');
 });
+
+test('the plus signs inside a shortcut are type, not menu rules, and stay clear of the sheet print', () => {
+  assert.match(source, /\[class\*="_separator"\]:not\(kbd\)\{height:0/);
+  assert.doesNotMatch(source, /\[class\*="_separator"\]\{/);
+  assert.match(source, /\[class\*="_shortcutKeys"\]\{[^}]*background:var\(--mn-sheet\)/);
+});

@@ -52,9 +52,10 @@ html[data-acid-chrome=marathon] :is([class*="_surface"]:has(>[class*="_material"
 ${GLYPHS.map((g,i)=>glyphMask(`${MENU} [class*="_itemWrap"]:nth-child(${GLYPHS.length}n+${i+1})>${ITEM}:not([data-model-menu] *):before,${MENU} [class*="_viewport"]>${ITEM}:nth-child(${GLYPHS.length}n+${i+1}):not([data-model-menu] *):before`,svg(g))).join('\n')}
 ${MENU} ${ITEM}:is(:hover,:focus-visible,[data-highlighted]):not(:disabled):not([aria-disabled=true]){background:var(--mn-ink)!important;color:var(--mn-sheet)!important;--dsw-alias-menu-icon:var(--mn-sheet);--dsw-alias-label-primary:var(--mn-sheet);--dsw-alias-label-caption:var(--mn-sheet)}
 ${MENU} [class*="_danger"]${ITEM}:is(:hover,:focus-visible):not(:disabled){background:repeating-linear-gradient(135deg,var(--mn-ink) 0 8px,var(--mn-dim) 8px 16px)!important;color:var(--mn-sheet)!important}
-${MENU} [class*="_separator"]{height:0!important;margin:4px 8px!important;background:none!important;border-top:1.5px dashed var(--mn-rule)}
+${MENU} [class*="_separator"]:not(kbd){height:0!important;margin:4px 8px!important;background:none!important;border-top:1.5px dashed var(--mn-rule)}
 ${MENU} :is([class*="_label"]:not(${ITEM} *),[class*="_heading"]){font-family:var(--acid-mono);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mn-dim)!important}
-${MENU} [class*="_shortcutKeys"]{font-family:var(--acid-mono)}
+${MENU} [class*="_shortcutKeys"]{font-family:var(--acid-mono);background:var(--mn-sheet);box-shadow:0 -6px 0 3px var(--mn-sheet)}
+${MENU} ${ITEM}:is(:hover,:focus-visible,[data-highlighted]) [class*="_shortcutKeys"]{background:none;box-shadow:none;color:inherit!important}
 ${MENU} :is(input,[class*="_search"]:not(${ITEM})){border-radius:0!important}
 ${MENU} [class*="_search"]:has(input){border:1.5px solid var(--mn-ink)!important;background:transparent!important}
 ${MENU} input::placeholder{color:var(--mn-dim)}

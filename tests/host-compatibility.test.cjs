@@ -28,8 +28,8 @@ test('installed host maps right sidebar and font controls to their actual styles
   assert.equal(report.staleSelectors, 0);
 });
 
-test('the skin and theme peer both accept DSH 0.3.0-rc.4', () => {
+test('the skin and theme peer both accept the verified 0.3 and 0.4 hosts', () => {
   const pkg = require('../package.json');
-  assert.ok(pkg.engines.dsh.split(' || ').includes('0.3.0-rc.4'));
+  for (const version of ['0.3.0-rc.4', '0.4.0-alpha.1']) assert.ok(pkg.engines.dsh.split(' || ').includes(version), version);
   assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-client-ui-theme'], pkg.engines.dsh);
 });

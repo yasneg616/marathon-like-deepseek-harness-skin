@@ -64,8 +64,12 @@ html[data-industrial-acid] .md-code-block .shiki span{color:var(--shiki-dark,inh
 html[data-industrial-acid] [data-terminal]{--dsw-alias-markdown-code-block:#121711;--dsw-alias-markdown-code-block-banner:#121711;--dsw-alias-label-primary:#f0f0e6;--dsw-alias-label-secondary:#cbd5bf;--dsw-alias-label-tertiary:#a4b397;--shiki-light:#f0f0e6}
 html[data-industrial-acid] .WOwLGG_previewBadge{border-radius:1px;background:var(--acid-blue);color:var(--acid-blue-fore)}
 /* Plugins stay a native, searchable/configurable list. */
-html[data-industrial-acid] .V7pFBG_page{padding:clamp(18px,2vw,30px);width:100%;max-width:none;box-sizing:border-box;gap:20px}
+html[data-industrial-acid] .V7pFBG_page{--plugin-page-inset:clamp(18px,2vw,30px);padding:var(--plugin-page-inset);width:100%;max-width:none;box-sizing:border-box;gap:20px}
 html[data-industrial-acid] .V7pFBG_pageHead{padding-top:0}
+/* The host's page body bleeds by exactly --plugin-page-inset and sticks its bar to the top edge. Share the
+   variable instead of only repainting the padding, or the bar runs under the rack and off the right side. */
+html[data-industrial-acid] .V7pFBG_page:has(>.V7pFBG_pageBody){padding-block:0}
+html[data-industrial-acid] .V7pFBG_pageBarWorkspace>.V7pFBG_pageHead{padding-top:8px}
 html[data-industrial-acid] .V7pFBG_page>*{max-width:none}
 html[data-industrial-acid] .V7pFBG_pageTitle{font-size:18px;font-weight:700;line-height:1.3}
 html[data-industrial-acid] .V7pFBG_pageTitle:before{content:'PLUGINS';display:block;font:900 clamp(32px,4.7vw,66px)/1.05 var(--acid-display);font-synthesis:none;letter-spacing:-.025em;margin-bottom:8px}
@@ -83,7 +87,7 @@ html[data-industrial-acid] .AnXs9G_overlay{box-sizing:border-box;align-items:fle
 html[data-industrial-acid] .AnXs9G_mask{top:calc(var(--dsh-frame-chrome-top,0px) + var(--acid-header-height))}
 html[data-industrial-acid] .AnXs9G_panel{width:1050px;height:min(800px,calc(100vh - var(--dsh-frame-chrome-top,0px) - var(--acid-header-height) - 44px));border:1px solid var(--acid-rule);border-radius:2px;display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:72px minmax(0,1fr)}
 html[data-industrial-acid] .AnXs9G_nav{background:var(--acid-settings-nav-bg);color:var(--acid-settings-nav-fore);width:auto;padding:12px;counter-reset:acid-settings;grid-column:1;grid-row:2;min-height:0}
-html[data-industrial-acid] .AnXs9G_navTitle{color:var(--dsw-alias-label-primary);font-family:var(--acid-mono);position:absolute;top:0;left:0;height:72px;box-sizing:border-box;width:calc(100% - 220px);display:flex;align-items:center;padding:0 20px;z-index:1;pointer-events:none}
+html[data-industrial-acid] .AnXs9G_navTitle{grid-area:auto;white-space:nowrap;color:var(--dsw-alias-label-primary);font-family:var(--acid-mono);position:absolute;top:0;left:0;height:72px;box-sizing:border-box;width:calc(100% - 220px);display:flex;align-items:center;padding:0 20px;z-index:1;pointer-events:none}
 html[data-industrial-acid] .AnXs9G_content{display:contents}
 html[data-industrial-acid] .AnXs9G_navCell{color:var(--acid-settings-nav-fore);border-radius:2px;min-height:44px;counter-increment:acid-settings;padding-left:10px}
 html[data-industrial-acid] .AnXs9G_navCell:before{content:counter(acid-settings,decimal-leading-zero);font:14px/1 var(--acid-mono);margin-right:4px}

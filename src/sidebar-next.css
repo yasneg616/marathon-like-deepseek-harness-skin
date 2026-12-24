@@ -166,6 +166,8 @@ html[data-industrial-motion=off] .wtg9ga_footArea,html[data-industrial-motion=of
 @media(prefers-reduced-motion:reduce){.wtg9ga_footArea,.acid-ws-command{animation:none!important;transition:none!important}}
 /* strip area is its own scroll container ending exactly at the drawer's top edge */
 html[data-acid-sidebar=next] .wtg9ga_regionArea,html[data-acid-sidebar=next] [data-slot="sidebar.workspaces"] .GAkraW_root,html[data-acid-sidebar=next] .GAkraW_listArea,html[data-acid-sidebar=next] .GAkraW_treeBody{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0!important;max-height:100%}
+/* 0.4 hosts scroll one level up, in the list area, with a gutter that crops the second column. The grid scrolls here. */
+html[data-acid-sidebar=next] .GAkraW_listArea{margin:0!important;padding:0!important;overflow:visible!important;scrollbar-gutter:auto!important}
 html[data-acid-sidebar=next] .GAkraW_list[data-acid-ws-grid]{flex:1 1 auto;min-height:0!important;max-height:100%}
 /* drawer rows: one grey frame for every row; bracket accent only on the hovered/focused row */
 html[data-acid-sidebar=next] .wtg9ga_footArea ._5Qcc8a_root,html[data-acid-sidebar=next] .wtg9ga_footArea ._5Qcc8a_anchor{display:block!important;width:100%}

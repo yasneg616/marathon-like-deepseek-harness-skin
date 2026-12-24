@@ -41,6 +41,18 @@ test('caption transform preserves desktop guards and requires every known source
   assert.equal(SUPPORTED_DESKTOPS['a9d03513bcd6028132cb9e8061715a0ffb42267d027aff42a4a87f4d1b38ced1'],'0.3.0-rc.1');
   assert.equal(SUPPORTED_DESKTOPS['b2797da5153a08e465f13b1735590a516f289c6b6cebfa4422679bb3290e92c4'],'0.3.0-rc.2');
   assert.equal(SUPPORTED_DESKTOPS['027428d8f64dee22170ab782af96322358345a7fec0e1b81430fc730b3bf9e02'],'0.3.0-rc.4');
+  assert.equal(SUPPORTED_DESKTOPS['a04e4340e28146a6c893922849457fd9122cc4ca430cdff356de010cfadc2f0b'],'0.4.0-alpha.1');
+});
+
+test('caption transform follows the 0.4.0 scope and keeps the platform guard on the menu handler',()=>{
+  const main='\t\t...primary ? {\n\t\t\ttitleBarOverlay: {\n\t\t\t\theight: 40,\n\t\t\t\tcolor: chromeFallbackFill(),\n\t\t\t\tsymbolColor: nativeTheme.shouldUseDarkColors ? "#f9fafb" : "#0f1115"\n\t\t\t}\n\t\t} : {}\n\tif (process.platform === "win32" || process.platform === "linux") ipcMain.handle(DESKTOP_IPC.windowsMenu, (event) => {\n\t});\n\t\tif (validColor(color) && validColor(symbolColor)) mainWindow.setTitleBarOverlay({\n\t\t\tcolor,\n\t\t\tsymbolColor\n\t\t});';
+  const welcome='titleBarOverlay: {\n\t\t\t\tcolor: "#00000000",\n\t\t\t\tsymbolColor: "#0F1115",\n\t\t\t\theight: 42\n\t\t\t}\n';
+  const preload='function createProductApi() {\n\treturn {\n};}\n\t\tsyncWindowsAppearance();';
+  const changed=transform(welcome+main,preload)['lib/main.js'];
+  assert.ok(changed.startsWith(welcome),'the welcome window keeps its own caption');
+  assert.match(changed,/titleBarOverlay: false,\n\t\t\troundedCorners: false/);
+  assert.ok(changed.includes(MAIN_IPC+'\tif (process.platform === "win32" || process.platform === "linux") ipcMain.handle(DESKTOP_IPC.windowsMenu,'));
+  assert.ok(!changed.includes('setTitleBarOverlay('));
 });
 
 test('archive rebuild changes only named entries and preserves their integrity metadata',()=>{

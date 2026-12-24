@@ -123,6 +123,14 @@ function makeScheme(mode, palette) {
     '--dsw-alias-bg-layer-1': panel, '--dsw-alias-bg-layer-2': base, '--dsw-alias-bg-layer-3': chip,
     '--dsw-alias-bg-overlay': panel, '--dsw-alias-bg-module-platform': chip,
     // Native user-message bubbles must use the same palette as their text, even when DSH stays in dark mode.
+    // Cards, output wells, pressed rows and notice tints carry palette text, so they follow the canvas and not
+    // the host scheme. Highlighted code and terminals pin their own dark well in skin.css.
+    '--dsw-alias-card-fill': panel, '--dsw-alias-card-fill-hover': chip, '--dsw-alias-card-tile-fill': chip,
+    '--dsw-alias-illustration-background': chip,
+    '--dsw-alias-markdown-code-block': chip, '--dsw-alias-markdown-code-block-banner': chip,
+    '--dsw-alias-button-ghost-active-fill': chip, '--dsw-alias-interactive-bg-active': solidHover,
+    '--dsw-alias-state-warn-tertiary': safeSurface(base, '#F59E0B', night ? .14 : .18),
+    '--dsw-alias-state-success-tertiary': safeSurface(base, '#22A35A', night ? .16 : .14),
     '--dsw-specific-bubble': chip, '--dsw-specific-bubble-highlight': solidHover,
     '--dsw-specific-input-major': panel, '--dsw-specific-menu': panel, '--dsw-menu-surface-fill': panel,
     '--dsw-alias-menu-group-header-fill': panel, '--dsw-specific-selector': chip,

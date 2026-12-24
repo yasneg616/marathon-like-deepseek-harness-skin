@@ -18,7 +18,8 @@ const SUPPORTED_DESKTOPS = Object.freeze({
   '5ec8acd9e72b93b6680c953c1be44a729fd3a5170e472e8025690a1713d20f69': '0.2.2-rc.5',
   'a9d03513bcd6028132cb9e8061715a0ffb42267d027aff42a4a87f4d1b38ced1': '0.3.0-rc.1',
   'b2797da5153a08e465f13b1735590a516f289c6b6cebfa4422679bb3290e92c4': '0.3.0-rc.2',
-  '027428d8f64dee22170ab782af96322358345a7fec0e1b81430fc730b3bf9e02': '0.3.0-rc.4'
+  '027428d8f64dee22170ab782af96322358345a7fec0e1b81430fc730b3bf9e02': '0.3.0-rc.4',
+  'a04e4340e28146a6c893922849457fd9122cc4ca430cdff356de010cfadc2f0b': '0.4.0-alpha.1'
 });
 const CHANNEL = 'dsh-desktop:industrial-window-controls';
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
@@ -74,17 +75,20 @@ function installIndustrialCaptionFallback() {
 `;
 
 function replaceOnce(source, before, after) {
-  if (source.split(before).length !== 2) throw new Error('Unsupported desktop source; expected one caption anchor. No archive written.');
-  return source.replace(before, () => after);
+  const count = before instanceof RegExp ? [...source.matchAll(new RegExp(before.source, before.flags.replace('g', '') + 'g'))].length : source.split(before).length - 1;
+  if (count !== 1) throw new Error('Unsupported desktop source; expected one caption anchor. No archive written.');
+  return source.replace(before, typeof after === 'function' ? after : () => after);
 }
 
+// Anchors match statements, not indentation: 0.4.0 moved them one scope and guards the menu handler by platform.
+const OVERLAY = /titleBarOverlay: \{\s*height: 40,\s*color: chromeFallbackFill\(\),\s*symbolColor: nativeTheme\.shouldUseDarkColors \? "#f9fafb" : "#0f1115"\s*\}/;
+const MENU_HANDLER = /^[ \t]*(?:if \([^\n]*\) )?ipcMain\.handle\(DESKTOP_IPC\.windowsMenu,/m;
+const APPEARANCE = /if \(validColor\(color\) && validColor\(symbolColor\)\) mainWindow\.setTitleBarOverlay\(\{\s*color,\s*symbolColor\s*\}\);/;
+
 function transform(main, preload) {
-  main = replaceOnce(main,
-    'titleBarOverlay: {\n\t\t\t\theight: 40,\n\t\t\t\tcolor: chromeFallbackFill(),\n\t\t\t\tsymbolColor: nativeTheme.shouldUseDarkColors ? "#f9fafb" : "#0f1115"\n\t\t\t}',
-    'titleBarOverlay: false,\n\t\t\troundedCorners: false');
-  main = replaceOnce(main, '\t\tipcMain.handle(DESKTOP_IPC.windowsMenu,', MAIN_IPC + '\t\tipcMain.handle(DESKTOP_IPC.windowsMenu,');
-  main = replaceOnce(main, '\t\t\tif (validColor(color) && validColor(symbolColor)) mainWindow.setTitleBarOverlay({\n\t\t\t\tcolor,\n\t\t\t\tsymbolColor\n\t\t\t});',
-    '\t\t\t// The HTML caption uses the same theme tokens; native overlay is disabled.');
+  main = replaceOnce(main, OVERLAY, 'titleBarOverlay: false,\n\t\t\troundedCorners: false');
+  main = replaceOnce(main, MENU_HANDLER, anchor => MAIN_IPC + anchor);
+  main = replaceOnce(main, APPEARANCE, '// The HTML caption uses the same theme tokens; native overlay is disabled.');
   preload = replaceOnce(preload, 'function createProductApi() {\n\treturn {', PRELOAD_FALLBACK + '\nfunction createProductApi() {\n\treturn {' + PRELOAD_API);
   preload = replaceOnce(preload, '\tsyncWindowsAppearance();', '\tsyncWindowsAppearance();\n\tinstallIndustrialCaptionFallback();');
   return {'lib/main.js':main, 'lib/preload-app.cjs':preload};
