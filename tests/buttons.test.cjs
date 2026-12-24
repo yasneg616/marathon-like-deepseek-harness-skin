@@ -25,3 +25,17 @@ test('a button is only caught by its name and its size together, and never by a 
   assert.doesNotMatch(source, /\.[_A-Za-z0-9-]+_[a-z][A-Za-z0-9]*[\s{:,.[)>]/);
   assert.ok(source.includes('var(--mf-paper)') && source.includes('var(--mf-ink)'), 'built on the chrome tokens, so PAPER follows');
 });
+
+test('ink on a lime key stays dark in PAPER, where the chrome ink flips to light', () => {
+  const read = name => fs.readFileSync(path.join(root, 'src', name), 'utf8');
+  assert.match(source, /--mk-ink:var\(--mf-ink\)/);
+  assert.match(source, /--mk-ink:var\(--pp-ink\)/);
+  for (const [name, text] of [['buttons.css', source], ['chrome.css', read('chrome.css')]]) for (const line of text.split('\n'))
+    if (/background:var\(--(?:mf-send|mk-lime)\)/.test(line)) assert.doesNotMatch(line, /[^-]color:var\(--mf-ink\)/, `${name}: ${line.slice(0, 120)}`);
+});
+
+test('an underlined tab strip keeps the host label colours; only a filled strip gets ink on paper', () => {
+  const chosen = source.split('\n').find(line => line.includes('[aria-selected=true]{color:var(--mf-ink)'));
+  const face = source.split('\n').find(line => line.includes('>[class*="_indicator"]{border:0'));
+  for (const rule of [chosen, face]) assert.ok(rule.includes('[class*="_tabs"]:not([class*="_tabs "][class$="_tabs"],[class*="_pageTabList"])'), rule);
+});

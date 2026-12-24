@@ -33,3 +33,11 @@ test('the workspace strips retry until the native tree has mounted', () => {
   assert.ok(sidebar.includes("root.setAttribute('data-acid-sidebar-ready','')"));
   assert.ok(sidebar.includes("document.documentElement.removeAttribute('data-acid-sidebar-ready')"));
 });
+
+test('0.4 host layout: plugin pages keep one inset, the settings title spans its bar, the rail list is not clipped', () => {
+  const skin = read('skin.css'), rail = read('sidebar-next.css');
+  assert.match(skin, /\.V7pFBG_page\{[^}]*--plugin-page-inset:/);
+  assert.match(skin, /\.V7pFBG_page:has\(>\.V7pFBG_pageBody\)\{padding-block:0\}/);
+  assert.match(skin, /\.AnXs9G_navTitle\{grid-area:auto;white-space:nowrap;/);
+  assert.match(rail, /\.GAkraW_listArea\{[^}]*overflow:visible!important/);
+});

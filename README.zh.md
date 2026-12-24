@@ -8,7 +8,7 @@
 
 [![GitHub release](https://img.shields.io/github/v/release/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=A4C639)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/latest) [![Stars](https://img.shields.io/github/stars/yasneg616/marathon-like-deepseek-harness-skin?style=flat-square&color=252B31)](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/stargazers) [![MIT](https://img.shields.io/badge/license-MIT-A4C639?style=flat-square)](LICENSE)
 
-[**下载安装包 v3.6.1**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/dsh-industrial-acid-skin-3.6.1.tgz) · [发行版本](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [问题反馈](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
+[**下载安装包 v3.6.2**](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.2/dsh-industrial-acid-skin-3.6.2.tgz) · [发行版本](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases) · [问题反馈](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/issues)
 
 </div>
 
@@ -61,7 +61,7 @@ LED 编号翻牌、事件驱动点阵、可调动效及减少动态效果支持�
 3. 进入 **设置 → 通用设置 → 皮肤外观** 调整颜色、动效与音效。从受支持的旧版本升级可保留原外观偏好。
 
 ```text
-https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/dsh-industrial-acid-skin-3.6.1.tgz
+https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.2/dsh-industrial-acid-skin-3.6.2.tgz
 ```
 
 在 Harness 插件页停用即可恢复默认外观。卸载、源码安装及可选桌面适配器请参阅安装指南。
@@ -71,15 +71,15 @@ https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/downlo
 声明支持 Windows / macOS；标准 Windows 窗口按钮无需可选适配器。macOS 部分窗口操作可能需要辅助功能权限，欢迎 Mac 用户实机反馈。
 
 ```text
->=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0
+>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.4 || 0.3.0 || 0.4.0-alpha.1
 ```
 
 ## 文档与开发
 
 - [详细安装与回退](docs/INSTALL.md)
-- [更新说明 v3.6.1](docs/RELEASE-v3.6.1.md)
+- [更新说明 v3.6.2](docs/RELEASE-v3.6.2.md)
 - [完整项目历史 — 原完整中文介绍](README.history.zh.md)
-- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.1/SHA256SUMS.txt)
+- [SHA256SUMS.txt](https://github.com/yasneg616/marathon-like-deepseek-harness-skin/releases/download/v3.6.2/SHA256SUMS.txt)
 
 源码开发需要 Node.js 22 或更新版本；正式安装包不需要。
 

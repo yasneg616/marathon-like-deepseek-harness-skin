@@ -209,6 +209,17 @@ test('RAMPANCY // TERMINAL GREEN stays inside the palette pipeline and keeps tex
   deepEqual(api.normalizePalettes(api.MARATHON_THEME), JSON.parse(JSON.stringify(api.MARATHON_THEME)));
 });
 
+test('0.4 surfaces follow the canvas, not the host scheme, so palette text stays readable on them', () => {
+  const { api } = load();
+  const surfaces = ['card-fill', 'card-fill-hover', 'card-tile-fill', 'illustration-background', 'markdown-code-block', 'markdown-code-block-banner',
+    'button-ghost-active-fill', 'interactive-bg-active', 'state-warn-tertiary', 'state-success-tertiary'];
+  for (const canvas of ['paper', 'night', 'adaptive']) {
+    const tokens = api.tokenOverrides(canvas, api.MARATHON_THEME);
+    for (const scheme of ['light', 'dark']) for (const name of surfaces)
+      assert.ok(api.contrast(tokens['--dsw-alias-label-primary'][scheme], tokens[`--dsw-alias-${name}`][scheme]) >= 4.5, `${canvas}/${scheme} ${name}`);
+  }
+});
+
 test('glitch bursts and flashes share one photosensitivity budget; reduced motion has none', () => {
   // Expose the private timeline in this VM only, as random-max.test.cjs does for its component.
   let api;
