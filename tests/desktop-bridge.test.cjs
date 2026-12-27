@@ -42,6 +42,7 @@ test('caption transform preserves desktop guards and requires every known source
   assert.equal(SUPPORTED_DESKTOPS['b2797da5153a08e465f13b1735590a516f289c6b6cebfa4422679bb3290e92c4'],'0.3.0-rc.2');
   assert.equal(SUPPORTED_DESKTOPS['027428d8f64dee22170ab782af96322358345a7fec0e1b81430fc730b3bf9e02'],'0.3.0-rc.4');
   assert.equal(SUPPORTED_DESKTOPS['a04e4340e28146a6c893922849457fd9122cc4ca430cdff356de010cfadc2f0b'],'0.4.0-alpha.1');
+  assert.equal(SUPPORTED_DESKTOPS['70b1a19993b7e88595710c83748ce4d870ef8fb4e3b0158fde3a39110796fd9a'],'0.4.0-rc.1');
 });
 
 test('caption transform follows the 0.4.0 scope and keeps the platform guard on the menu handler',()=>{
