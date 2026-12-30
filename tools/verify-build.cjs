@@ -35,7 +35,8 @@ function report() {
   const authored = tokensOf(CSS);
   // Identity mappings are valid, and a host prefix can also be another authored prefix. Compare
   // each selector with its own expected result instead of treating either case as stale.
-  const selectorTokens = text => [...text.matchAll(/\.((?:_?[A-Za-z0-9][A-Za-z0-9_-]*?)_[a-z][A-Za-z0-9]*)/g)].map(m => m[1]);
+  // A hash can hold an underscore of its own (`pI_x6G_frame`), so a name only counts when nothing follows it.
+  const selectorTokens = text => [...text.matchAll(/\.((?:_?[A-Za-z0-9][A-Za-z0-9_-]*?)_[a-z][A-Za-z0-9]*)(?![\w-])/g)].map(m => m[1]);
   const before = selectorTokens(CSS), after = selectorTokens(out);
   const stale = before.filter((token, index) => {
     const { prefix, local } = parseToken(token);

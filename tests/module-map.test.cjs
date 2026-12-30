@@ -252,3 +252,12 @@ test('unchanged host hashes count as resolved when building the initial mapping'
   assert.equal(mapping.get('wtg9ga'), 'wtg9ga');
   assert.equal(rewrite('.wtg9ga_footArea', mapping), '.wtg9ga_footArea');
 });
+
+test('a build whose hash holds an underscore of its own is rewritten whole, once and again', () => {
+  const css = '.mP3x-q_frame[data-sidebar-collapsed]>.mP3x-q_sidebarCol .wtg9ga_footArea{color:red}';
+  const mapping = new Map([['mP3x-q', 'pI_x6G'], ['wtg9ga', 'hHd-Xa']]);
+  const expected = '.pI_x6G_frame[data-sidebar-collapsed]>.pI_x6G_sidebarCol .hHd-Xa_footArea{color:red}';
+  assert.equal(rewrite(css, mapping), expected);
+  assert.equal(rewrite(expected, mapping), expected);
+  assert.deepEqual([...tokensOf(expected).keys()], ['pI_x6G', 'hHd-Xa']);
+});
