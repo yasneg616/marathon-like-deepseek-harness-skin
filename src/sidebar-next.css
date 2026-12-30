@@ -26,6 +26,8 @@ html[data-acid-sidebar=next] [data-slot="sidebar.workspaces"] [class$="_exits"][
 /* 2 — v3 rail: 113px, two 46px columns, 5px gaps, 16px inset, half-strip offset. */
 html[data-industrial-acid]{--acid-next-bg:#1E2022;--acid-next-fore:#E4E5E1;--acid-next-block:#0B0C0D;--acid-next-line:rgba(226,228,224,.22);--acid-next-ink:#0B0C0D;--acid-next-card:#E4E5E1;--acid-next-card-row:#D2D4CF;--acid-next-hazard:var(--acid-lime);--acid-next-hazard-ink:var(--acid-accent-fore)}
 html[data-acid-sidebar=next] .mP3x-q_frame:not([data-sidebar-collapsed]){grid-template-columns:var(--acid-side-w) minmax(0,1fr) var(--acid-next-right,0px)!important;--dsh-windows-sidebar-width:var(--acid-side-w)!important}
+/* 0.4.1 writes the native sidebar width on the right column itself, so the frame's own value has to be taken back there. */
+html[data-acid-sidebar=next] .mP3x-q_frame:not([data-sidebar-collapsed])>[data-rightbar-col]{--dsh-windows-sidebar-width:inherit!important}
 html[data-acid-sidebar=next] .mP3x-q_frame:not([data-sidebar-collapsed])>.mP3x-q_handle[data-side=sidebar]{display:none!important}
 html[data-acid-sidebar=next] .mP3x-q_sidebarCol{width:var(--acid-side-w)!important;min-width:0!important;overflow:visible!important;position:relative;z-index:6;background:var(--acid-next-bg)!important;border-right:1px solid var(--acid-next-line)}
 html[data-acid-sidebar=next] .wtg9ga_root:not(.wtg9ga_collapsed){position:relative;box-sizing:border-box;width:113px!important;min-width:0!important;max-width:113px!important;height:100%;padding:16px 0 34px 16px!important;background:var(--acid-next-bg)!important;--dsh-sidebar-inline-padding:0px}
@@ -196,6 +198,7 @@ html[data-acid-sidebar=next] [data-acid-ws-strip]{transition:background-color .1
 html[data-acid-sidebar=next] [data-acid-ws-strip]:not([data-acid-ws-active]):not([data-acid-ws-open]):not(:hover):not(:focus-within):not([data-acid-ws-status=working]):not([data-acid-ws-status=attention]){background:var(--acid-next-idle);--acid-next-ink:var(--acid-next-idle-ink);--acid-strip-bg:var(--acid-next-idle)}
 /* 8 — collapsed (Ctrl+B or the fourth command key): one thin colour line per workspace */
 html[data-industrial-acid][data-acid-sidebar=thin]:not([data-acid-sidebar=next]) .mP3x-q_frame[data-sidebar-collapsed]{grid-template-columns:var(--acid-side-w) minmax(0,1fr) var(--acid-next-right,0px)!important;--dsh-windows-sidebar-width:var(--acid-side-w)!important}
+html[data-industrial-acid][data-acid-sidebar=thin]:not([data-acid-sidebar=next]) .mP3x-q_frame[data-sidebar-collapsed]>[data-rightbar-col]{--dsh-windows-sidebar-width:inherit!important}
 html[data-acid-sidebar=thin] .mP3x-q_frame[data-sidebar-collapsed]>.mP3x-q_handle[data-side=sidebar]{display:none!important}
 html[data-acid-sidebar=thin] .mP3x-q_sidebarCol{position:relative;width:var(--acid-side-w)!important;min-width:0!important;overflow:visible!important;background:var(--acid-next-bg)!important;border-right:1px solid var(--acid-next-line)}
 html[data-acid-sidebar=thin] .mP3x-q_sidebarCol>:not(.acid-thin-rail){display:none!important}

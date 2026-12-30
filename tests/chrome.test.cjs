@@ -75,3 +75,8 @@ test('flyout band ink is computed on the band, not inherited from the root colou
   assert.match(rule(`${ATTR} .acid-ws-fly-head`), /color:oklch\(from var\(--acid-ws-id/);
   assert.doesNotMatch(chrome, /--mf-band-ink/);
 });
+
+test('menu surfaces that hold switches or prose keep an inset of their own', () => {
+  assert.match(rule(`${ATTR} [class*="_advancedPanel"][data-menu-material]`), /padding:0 16px!important/);
+  assert.match(rule(`${ATTR} :is([class*="_warningPopover"],[class*="_typeFilterPanel"])[data-menu-material]`), /padding:14px 16px!important/);
+});

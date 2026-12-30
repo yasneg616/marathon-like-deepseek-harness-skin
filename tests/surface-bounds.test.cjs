@@ -37,3 +37,11 @@ test('a remounted native pane keeps its snapshot identity and cannot reuse anoth
   assert.notEqual(nativePaneKey(oldPane, sessionA), nativePaneKey(remounted, sessionB));
   assert.notEqual(nativePaneKey(oldPane, sessionA), nativePaneKey(floating, sessionA));
 });
+
+test('the right column takes the frame\'s sidebar width back from the host in every rail state', () => {
+  const read = name => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', name), 'utf8');
+  const css = read('accepted-motion.css') + '\n' + read('sidebar-next.css');
+  const frames = [...css.matchAll(/^(html[^{}]*_frame[^{}]*)\{[^{}]*--dsh-windows-sidebar-width:(?!inherit)[^{}]*\}/gm)].map(match => match[1]);
+  assert.equal(frames.length, 3);
+  for (const frame of frames) assert.ok(css.includes(`${frame}>[data-rightbar-col]{--dsh-windows-sidebar-width:inherit!important}`), frame);
+});
