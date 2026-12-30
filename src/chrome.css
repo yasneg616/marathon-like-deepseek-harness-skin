@@ -82,6 +82,9 @@ html[data-acid-chrome=marathon]{
    itself: a custom property on <html> would resolve against <html>'s colour, not the card's. */
 html[data-acid-chrome=marathon] .acid-ws-fly-head{color:oklch(from var(--acid-ws-id,#C5FA31) clamp(0, (0.6 - l) * 1000, 1) 0 0)!important}
 html[data-acid-chrome=marathon] :is(.acid-ws-flyout,[data-menu-material],.acid-dialog){background:var(--mf-panel)!important;color:var(--mf-text)!important;border:1px solid var(--mf-line-2)!important;border-radius:0!important;box-shadow:0 18px 44px rgba(0,0,0,.65)!important;padding:0!important;overflow:hidden}
+/* These surfaces hold switches or prose, not menu rows: rows bring their own inset, these do not. */
+html[data-acid-chrome=marathon] [class*="_advancedPanel"][data-menu-material]{padding:0 16px!important}
+html[data-acid-chrome=marathon] :is([class*="_warningPopover"],[class*="_typeFilterPanel"])[data-menu-material]{padding:14px 16px!important}
 
 /* Workspace flyout: header band in the workspace colour, ordinal as an inverted tag. */
 html[data-acid-chrome=marathon] .acid-ws-flyout{border-top:1px solid var(--mf-line-2)!important;width:min(300px,calc(100vw - 140px))}

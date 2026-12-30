@@ -28,6 +28,8 @@
 .acid-dialog,html[data-industrial-acid] .AnXs9G_panel,html[data-industrial-acid] .AnXs9G_options>*,html[data-industrial-acid] .V7pFBG_cardHead{animation:none!important}
 /* Keep the existing native icon controls when Windows hides its collapsed track. */
 html[data-industrial-acid][data-windows-titlebar] .mP3x-q_frame[data-sidebar-collapsed]{grid-template-columns:var(--acid-rail-columns,56px minmax(0,1fr) 0px)!important;--dsh-windows-sidebar-width:56px!important}
+/* 0.4.1 writes the native sidebar width on the right column itself, so the frame's own value has to be taken back there. */
+html[data-industrial-acid][data-windows-titlebar] .mP3x-q_frame[data-sidebar-collapsed]>[data-rightbar-col]{--dsh-windows-sidebar-width:inherit!important}
 html[data-industrial-acid][data-windows-titlebar] .mP3x-q_frame[data-sidebar-collapsed] .mP3x-q_handle[data-side=rightbar]{left:calc(100% - min(var(--acid-rail-right-width,0px),max(0px,calc(100% - 456px))))!important}
 html[data-industrial-acid][data-windows-titlebar] .wtg9ga_root.wtg9ga_collapsed{padding:23px 10px 6px;--dsh-sidebar-inline-padding:10px}
 html[data-industrial-acid] .wtg9ga_root.wtg9ga_collapsed .wtg9ga_regionArea{display:flex}
