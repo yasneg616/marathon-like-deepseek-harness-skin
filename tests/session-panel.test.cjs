@@ -35,3 +35,10 @@ test('a signed contract cuts its house layer away over the open panel', () => {
   vm.runInNewContext(bundle, { window: { __ModuleLoader__: { load: module => { api = module.factory(() => ({})); } } }, setTimeout, clearTimeout, performance });
   assert.equal(typeof api.installHouseClearance(), 'function', 'without a page it does nothing and hands back a no-op');
 });
+
+test('numbers and icons use a mark colour that the day sheet darkens and a lit row inverts', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'session-panel.css'), 'utf8');
+  assert.doesNotMatch(css, /[;{]color:var\(--sp-acc\)/);
+  assert.match(css, /\[data-industrial-mode=day\] \[data-session-panel\]\{--sp-mark:color-mix\(in oklab,var\(--sp-acc\) 40%,var\(--pp-ink\)\)\}/);
+  assert.equal(css.match(/--sp-acc:var\(--mf-ink\);--sp-mark:var\(--mf-ink\)/g).length, 2);
+});
