@@ -686,7 +686,15 @@ function SidebarNext({items,numbers,workspaceId,colors={},markChoices={},colorSe
       clear('open');timers.current.pending=group;
       timers.current.open=setTimeout(()=>open(group),delay);
     };
-    const leave=()=>{cancelOpen();clear('close');timers.current.close=setTimeout(()=>{if(!document.activeElement?.closest('.acid-ws-flyout'))close();},200);};
+    // A row's native menu hangs on the native row. Closing folds that row away again and takes the menu with it, so wait.
+    const leave=()=>{
+      cancelOpen();clear('close');
+      const settle=()=>{
+        if(document.querySelector('[data-context-menu]')){timers.current.close=setTimeout(settle,200);return;}
+        if(!document.activeElement?.closest('.acid-ws-flyout'))close();
+      };
+      timers.current.close=setTimeout(settle,200);
+    };
     const groupOf=node=>node?.closest?.('[data-acid-ws-strip]');
     const over=event=>{if(event.target.closest?.(moduleSelector('.wnFoaW_rowActions'))){leave();return;}const group=groupOf(event.target);if(group&&list.contains(group))schedule(group);};
     const out=event=>{const from=groupOf(event.target),to=groupOf(event.relatedTarget);if(from&&from!==to&&!event.relatedTarget?.closest?.('.acid-ws-flyout'))leave();};

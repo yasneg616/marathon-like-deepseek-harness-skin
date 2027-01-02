@@ -50,6 +50,8 @@ html[data-industrial-acid][data-windows-titlebar] .mP3x-q_frame[data-sidebar-col
 .acid-composer-fx .acid-composer-line{position:absolute;left:0;right:0;height:1px;background:currentColor;opacity:0}
 .acid-composer-fx .acid-composer-line.top{top:0;transform-origin:left}.acid-composer-fx .acid-composer-line.bottom{bottom:0;transform-origin:right}
 .acid-composer-lamp{position:absolute;right:17px;top:9px;width:5px;height:5px;border:1px solid currentColor;background:var(--dsw-alias-border-l2);opacity:.65}
+/* DSH 0.4.1-alpha.2 draws its expand button in this corner. */
+[data-composer-card]:is([data-composer-expanded],:has([data-draft-over-two-lines]))>.acid-composer-fx .acid-composer-lamp{display:none}
 .acid-composer-focused>.acid-composer-fx .acid-hover-corner,.acid-composer-focused>.acid-composer-fx .acid-composer-line{opacity:1}
 .acid-composer-focused>.acid-composer-fx .acid-composer-lamp{background:currentColor;opacity:1}
 /* 09: the native renderer continues to append actual provider chunks directly. */
