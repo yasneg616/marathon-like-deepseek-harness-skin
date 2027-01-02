@@ -39,3 +39,12 @@ test('an underlined tab strip keeps the host label colours; only a filled strip 
   const face = source.split('\n').find(line => line.includes('>[class*="_indicator"]{border:0'));
   for (const rule of [chosen, face]) assert.ok(rule.includes('[class*="_tabs"]:not([class*="_tabs "][class$="_tabs"],[class*="_pageTabList"])'), rule);
 });
+
+test('delete, uninstall and discard stay red, at rest and under the pointer', () => {
+  const danger = '[class*="_outline"]:is([class*="_danger"],[class*="_deleteAction"],[class*="_discard"])';
+  const rest = source.indexOf(danger + ':not(:disabled){'), hover = source.indexOf(danger + ':hover:not(:disabled){');
+  assert.ok(rest > source.indexOf('[class*="_outline"]{background:transparent}'), 'after the plain outline key');
+  assert.ok(hover > source.indexOf('[class*="_ghost"]):hover:not(:disabled){'), 'after the plain hover');
+  assert.match(source.slice(rest, rest + 260), /color:var\(--dsw-alias-state-error-primary\)\}/);
+  assert.match(source.slice(hover, hover + 260), /background:var\(--dsw-alias-state-error-primary\)!important/);
+});

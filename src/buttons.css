@@ -13,9 +13,12 @@ html[data-acid-chrome=marathon][data-industrial-mode=day]{--mk-ink:var(--pp-ink)
 html[data-acid-chrome=marathon] button:is([class*="_button"][class*="_md"],[class*="_button"][class*="_sm"]){border-radius:0!important;font-weight:700;letter-spacing:.03em;transition:background-color .08s,color .08s,box-shadow .08s}
 html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"]):is([class*="_outline"],[class*="_toolbar"]){border:1px solid var(--mf-line-2)!important;box-shadow:none!important;background:var(--mf-raised);color:var(--mf-text)}
 html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"])[class*="_outline"]{background:transparent}
+/* Delete, uninstall and discard keep the host's red, so they never read as a second Cancel. */
+html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"])[class*="_outline"]:is([class*="_danger"],[class*="_deleteAction"],[class*="_discard"]):not(:disabled){border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,transparent)!important;color:var(--dsw-alias-state-error-primary)}
 html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"])[class*="_primary"]{border:0!important;background:var(--mk-lime)!important;color:var(--mk-ink)!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
 @media(hover:hover){
   html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"]):is([class*="_outline"],[class*="_toolbar"],[class*="_ghost"]):hover:not(:disabled){border-color:var(--mf-paper)!important;background:var(--mf-paper)!important;color:var(--mf-ink)!important}
+  html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"])[class*="_outline"]:is([class*="_danger"],[class*="_deleteAction"],[class*="_discard"]):hover:not(:disabled){border-color:var(--dsw-alias-state-error-primary)!important;background:var(--dsw-alias-state-error-primary)!important;color:var(--mf-ink)!important}
   html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"])[class*="_primary"]:hover:not(:disabled){background:var(--mk-lime-hot)!important}
 }
 html[data-acid-chrome=marathon] button[class*="_button"]:is([class*="_md"],[class*="_sm"]):active:not(:disabled){transform:translateY(1px)}

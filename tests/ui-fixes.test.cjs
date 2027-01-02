@@ -41,3 +41,19 @@ test('0.4 host layout: plugin pages keep one inset, the settings title spans its
   assert.match(skin, /\.AnXs9G_navTitle\{grid-area:auto;white-space:nowrap;/);
   assert.match(rail, /\.GAkraW_listArea\{[^}]*overflow:visible!important/);
 });
+
+test('0.4.1-alpha.2 composer: the corner lamp makes way for the expand button, and an empty draft does not offer it', () => {
+  const fx = read('accepted-motion.css');
+  assert.ok(fx.includes('[data-composer-card]:is([data-composer-expanded],:has([data-draft-over-two-lines]))>.acid-composer-fx .acid-composer-lamp{display:none}'));
+  const hero = 'html[data-industrial-acid] [data-phase=hero] [data-composer-card=true][data-composer-expandable]';
+  // The host counts lines from the height of the draft itself, so only the scrollport may be padded out.
+  assert.ok(planar.includes(hero + ' .GRgSLq_input{min-height:0}'));
+  assert.ok(planar.includes(hero + ':not([data-composer-expanded]) [data-input-scroll]{min-height:76px}'));
+  assert.ok(planar.indexOf(hero) > planar.indexOf('[data-composer-card=true] .GRgSLq_input{min-height:76px}'), 'older hosts keep the padded draft');
+});
+
+test('a session flyout stays open under the native menu of one of its rows', () => {
+  const leave = sidebar.slice(sidebar.indexOf('const leave=()=>{'), sidebar.indexOf('const groupOf='));
+  assert.match(leave, /if\(document\.querySelector\('\[data-context-menu\]'\)\)\{timers\.current\.close=setTimeout\(settle,200\);return;\}/);
+  assert.ok(leave.indexOf('data-context-menu') < leave.indexOf('close();},') || leave.indexOf('data-context-menu') < leave.lastIndexOf('close();'));
+});

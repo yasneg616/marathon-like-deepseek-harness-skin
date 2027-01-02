@@ -224,6 +224,9 @@ html[data-industrial-acid] [data-phase=hero] .WOwLGG_headline{justify-content:fl
 html[data-industrial-acid] [data-phase=hero] .WOwLGG_headline [class$=_titleGroup]{justify-content:flex-start}
 html[data-industrial-acid] [data-phase=hero] [data-composer-card=true]{min-height:156px}
 html[data-industrial-acid] [data-phase=hero] [data-composer-card=true] .GRgSLq_input{min-height:76px}
+/* 0.4.1-alpha.2 measures the draft itself to offer its expand button, so there the room goes on the scrollport. */
+html[data-industrial-acid] [data-phase=hero] [data-composer-card=true][data-composer-expandable] .GRgSLq_input{min-height:0}
+html[data-industrial-acid] [data-phase=hero] [data-composer-card=true][data-composer-expandable]:not([data-composer-expanded]) [data-input-scroll]{min-height:76px}
 /* HUD masthead (v4): one colour slab (wordmark + workspace) that follows the current or previewed
    workspace, a quiet HUD (counts + an ops wall of the other workspaces' states), two HUD keys and the
    caption column. Older masthead rules stay in place underneath; this block overrides them. */
